@@ -1,0 +1,40 @@
+# OpenFlux Hub — 腾讯云 CNB (cnb.cool) 云原生构建与国内镜像分发基础配置
+# 文档参考：https://docs.cnb.cool/zh/build/quick-start.html
+
+main:
+  push:
+    - stages:
+        - name: verify-base-structure
+          image: node:22-alpine
+          script: |
+            echo "OpenFlux Hub CNB mirror sync on branch: ${CNB_BRANCH} (${CNB_COMMIT_SHORT})"
+            node -v
+            if [ -f "source/package.json" ]; then
+              node -e "const pkg = require('./source/package.json'); console.log('package:', pkg.name, pkg.version);"
+            elif [ -f "registry.json" ]; then
+              node -e "const r = require('./registry.json'); console.log('registry extensions:', (r.extensions || []).length);"
+            fi
+
+$:
+  tag_push:
+    - stages:
+        - name: git-release
+          type: git:release
+          options:
+            tag: $CNB_BRANCH
+            description: "OpenFlux Hub ${CNB_BRANCH} 国内高速镜像发布"
+
+        - name: detect-release-assets
+          image: alpine:latest
+          script: |
+            echo "Prepared tag ${CNB_BRANCH} for release attachment upload."
+            ls -la release-extensions 2>/dev/null || echo "No local release-extensions/ directory; upload artifacts via CI sync or manual attachment."
+
+        - name: upload-release-attachments
+          ifModify:
+            - "release-extensions/**"
+          image: cnbcool/attachments:latest
+          settings:
+            files:
+              - release-extensions/*.afext
+              - release-extensions/registry.json

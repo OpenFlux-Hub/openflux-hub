@@ -1,0 +1,86 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Node & Build caches
+node_modules/
+source/node_modules/
+pcb-probe/_build/node_modules/
+pcb-probe/_build/dist*/
+pcb-probe/_build/dist/
+source/dist/
+source/dist-electron/
+# Independent multi-repo extension workspaces (managed by their own .git repos) & .afext build output
+ext-repos/
+source/dist-extensions/
+source/release/
+source/release-v4/
+source/.asar-tmp/
+source/scratch/
+source/scratch_official/
+source/scratch_v2/
+source/tools/electron-bin/
+source/device_database/
+source/tools/temp_scripts/
+source/tests/e2e/.tmp/
+source/native/*/target/
+source/src/constants/*.bak
+pcb-probe/*.exe
+pcb-probe/_build/
+
+# Video, audio & clip projects
+sp/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.wav
+*.flac
+*.mp3
+
+# Temporary & system shortcuts / stray root files
+*.lnk
+EnhanceHidUSB_V140.exe
+vulkan-1.dll
+installers/**/*.exe
+
+# Excluded folders & local binaries (never commit directly to git)
+宣传/
+软件本体/
+UPDATE_WORKFLOW_RULES.md
+*SOP*.md
+docs/*
+!docs/index.html
+!docs/assets/
+!docs/extension-sdk/
+!docs/ROADMAP_HUB_ARCHITECTURE.md
+!docs/COMMUNITY_ORG_GUIDE.md
+!docs/theme-sdk/
+开发者云端发布工具/
+项目文档/
+旧版本存档/
+reference_docs/
+参考内容包/
+参考/
+demo/
+主题开发文档/
+软件本体(beta)/
+.workbuddy/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables
+.env
+.env.local
+.env.*.local
