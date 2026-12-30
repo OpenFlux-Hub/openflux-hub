@@ -1,7 +1,9 @@
-# OpenFlux Hub 扩展开发 SDK 完整规范 (v1.0 · 双插件互通与纯空壳基座架构)
+# OpenFlux Hub 扩展开发 SDK 完整规范 (v1.0 · 双插件互通、全品类接入与布局自由化底座)
 
+> **Language Notice / 多语言说明**：本文档当前以**简体中文**为权威规范版本，所有 API 名称、字段键名、协议 ID 与 JSON 示例均为英文标准标识符。客户端本体支持 `zh-CN` / `en-US` / `ja-JP` 三语；若第三方扩展暂未提供英文或日文界面，须在 `manifest.i18n` 中显式声明，宿主会自动向非中文用户展示非阻塞备注提示（详见第 11 节）。欢迎社区提交英文/日文文档翻译 PR。
+>
 > 规范版本：`sdkApiVersion: 1`（`1.0.0`）  
-> 适用对象：OpenFlux Hub 核心基座开发者、第三方设备扩展作者、社区功能插件作者、外部 AI 编程助手  
+> 适用对象：OpenFlux Hub 核心基座开发者、第三方设备扩展作者（键鼠/耳机/音箱/手柄/灯具）、社区功能插件作者、外部 AI 编程助手  
 > 配套路线图：[ROADMAP_HUB_ARCHITECTURE.md](../ROADMAP_HUB_ARCHITECTURE.md) · 主题规范：[THEME_SDK_SPEC.md](../theme-sdk/THEME_SDK_SPEC.md)  
 > 向后兼容约定：SDK v1 内部运行时共享键 `globalThis.__ASTRAFLUX_HOST_SHARED__`、外部模块名 `@astraflux/ui-kit`、`af-ext://` 只读协议、`.afext` 扩展包后缀与原生监测组件 `astraflux-watcher.exe` 均保持向后兼容不变。
 
@@ -89,8 +91,8 @@ OpenFlux Hub 不强制所有设备扩展采用“大而全”的单一模板，�
   ```
 
 ### 2.2 命名规范
-- **设备插件 ID**：强制满足 `^[a-z0-9]+-(keyboard|mouse|pad|other)$`
-  - 示例：`sparklink-keyboard`、`mchose-keyboard`、`mchose-mouse`、`atk-keyboard`、`via-keyboard`、`zmk-keyboard`
+- **设备插件 ID**：强制满足 `^[a-z0-9]+-(keyboard|mouse|pad|headset|speaker|controller|lighting|other)$`
+  - 示例：`sparklink-keyboard`、`mchose-keyboard`、`mchose-mouse`、`atk-keyboard`、`via-keyboard`、`zmk-keyboard`、`acme-headset`、`acme-speaker`、`acme-controller`、`acme-lighting`
 - **功能插件 ID**：强制满足 `^[a-z0-9][a-z0-9-]{2,48}$`（推荐带功能域前缀）
   - 示例：`feat-auto-switch`、`feat-gif-lighting`、`feat-audio-sync`、`feat-ambient-sync`、`feat-screen-studio`
 
@@ -106,7 +108,8 @@ OpenFlux Hub 不强制所有设备扩展采用“大而全”的单一模板，�
 | `minHubVersion` | `string` | 全部 | 是 | 最低兼容主程序版本（如 `"1.3.0"`） |
 | `entry` | `string` | 全部 | 是 | 相对入口文件路径，固定推荐 `"./entry.mjs"` |
 | `vendor` | `string` | `device` | 是 | 品牌标识（如 `"sparklink"`、`"mchose"`、`"atk"`） |
-| `category` | `"keyboard" \| "mouse" \| "pad" \| "other"` | `device` | 是 | 主设备品类（决定首页品类筛选归属） |
+| `category` | `"keyboard" \| "mouse" \| "pad" \| "headset" \| "speaker" \| "controller" \| "lighting" \| "other"` | `device` | 是 | 主设备品类（决定首页品类筛选归属，现已原生支持耳机、音箱、手柄、灯具等非键盘外设） |
+| `i18n` | `{ locales: string[], fallback?: string }` | 全部 | 否 | 声明扩展实际已适配的界面语言（如 `{ "locales": ["zh-CN", "en-US", "ja-JP"] }`）；若未声明或缺少当前系统语言，`verify-ext.mjs` 会给出非阻塞提醒，且宿主会在非中文界面自动显示「此扩展仅提供简体中文界面」备注徽标 |
 | `hidFilters` | `HidFilter[]` | `device` | 是 | 主设备 WebHID 静态过滤表（供 Electron 动态白名单聚合） |
 | `companionFilters` | `CompanionHidFilter[]` | `device` | 否 | 附属配件过滤表（如 `{ vendorId, productId, usagePage, role: "dock" }`） |
 | `provides` | `string[]` | `device` | 否 | 声明向能力总线提供的能力 ID 列表（如 `["cap:rgb.live-frame@1"]`）；允许省略或为空数组 `[]`（模式 B 纯独立驱动完全合法，不强制对接任何跨品牌插件） |
@@ -114,7 +117,7 @@ OpenFlux Hub 不强制所有设备扩展采用“大而全”的单一模板，�
 | `requires` | `string[]` | `feature` | 否 | 声明依赖的标准或自定义能力 ID 列表（满足任一或全部由 `matchMode` 控制） |
 | `targetExtensions` | `string[]` | `feature` | 否 | 可选：仅绑定到特定设备扩展 ID（定向专属插件） |
 | `contributes` | `ContributesSpec` | `feature` | 否 | 声明要注入的界面挂载槽（见第 6 节） |
-| `permissions` | `Permission[]` | 全部 | 是 | 最小权限声明：`webhid`、`storage`、`blobStorage`、`notify`、`windowWatcher`、`audioSpectrum` |
+| `permissions` | `Permission[]` | 全部 | 是 | 最小权限声明：`webhid`、`webserial`、`webbluetooth`、`storage`、`blobStorage`、`notify`、`windowWatcher`、`audioSpectrum` |
 | `author` | `string` | 全部 | 是 | 作者或维护团队名称 |
 | `license` | `string` | 全部 | 是 | SPDX 开源协议标识（推荐 `"MIT"`） |
 
@@ -415,7 +418,7 @@ export default {
 | `host.i18n` | 默认开放 | 读取当前语言（`zh-CN` / `en-US` / `ja-JP`），支持扩展注册本地多语言词条 |
 | `host.capabilities` | 默认开放 | 能力总线客户端：查询设备能力、跨设备检索、申请/释放独占能力租约 |
 | `host.windowWatcher` | `windowWatcher` | 只读订阅 Rust `astraflux-watcher.exe` 上报的前台进程名与已安装应用列表（供自动切板载插件使用） |
-| `host.audioSpectrum` | `audioSpectrum` | （v1.1/v2 落地）只读订阅基座 Loopback FFT 频谱数组（仅 32/64 段能量值，绝不暴露原始音频流） |
+| `host.audioSpectrum` | `audioSpectrum` | 订阅宿主经由 Rust `openflux-daemon.exe`（WASAPI 按软件内录）或 WebAudio 提供的 FFT 频谱能量数组（仅 32/64 段能量值，绝不暴露原始音频流） |
 | `host.navigation` | 默认开放 | 返回首页、跳转到扩展管理/扩展仓库、打开指定设备驱动页 |
 
 ---
@@ -471,3 +474,163 @@ export default {
 2. **契约结构检查**：校验 `manifest.json` 必填字段、ID 命名规范、`sdkApiVersion === 1`、必填脱敏 `mockDevices`（确保不含真实序列号 SN）。
 3. **跨品牌跨品类防串包矩阵测试**：使用基座内置的真实设备描述符测试库（星闪键盘、迈从 GT 75、迈从 A5 V3 Ultra+、MagDock、K20 GT、罗技/VGN 鼠标、普通 USB 耳机）批量测试 `match()`，严禁误命中任何非归属设备。
 4. **PR 真机自证清单**：新设备插件 PR 须附带脱敏模拟预览验收结果与 15 秒实机操作录屏（插拔识别、基础设置生效、关闭软件后硬件输入正常）。
+
+---
+
+## 11. 多语言（i18n）适配规范与未适配备注机制
+
+OpenFlux Hub 客户端本体支持 `zh-CN` / `en-US` / `ja-JP` 三套界面语言。为了兼顾国内快速开发与海外用户清晰预期，第三方扩展按如下机制处理多语言：
+
+1. **推荐做法：在 `manifest.json` 声明 `i18n.locales`**：
+   ```json
+   {
+     "i18n": {
+       "locales": ["zh-CN", "en-US", "ja-JP"],
+       "fallback": "zh-CN"
+     }
+   }
+   ```
+2. **运行时读取语言**：扩展可通过 `host.i18n`、`globalThis.__OPENFLUX_LANGUAGE__` 或监听 `document.documentElement.lang` 实时切换自身文案。
+3. **未适配多语言时的优雅提醒（零报错、不拦审）**：
+   - `verify-ext.mjs` 会检查 `manifest.i18n.locales`：若未声明或缺少 `en-US` / `ja-JP`，仅输出 **非阻塞 Warning 备注**，不会导致 6 项安全门禁失败；
+   - 当用户把客户端切换为英文或日文，而该扩展的 `i18nLocales` 不包含当前语言时，`<DriverWorkspaceShell>` 顶部会自动展示轻量备注徽标：**`此扩展仅提供简体中文界面`**（在英文/日文环境下自动显示 `Chinese UI only` / `中国語 UI のみ`）；
+   - 同时宿主内置的增量词典引擎会尽量兜底翻译通用术语（如连接状态、亮度、速度、开关等），但不替代扩展自身完整翻译。
+
+---
+
+## 12. 完整对接实战指南（键盘矩阵/灯光/GIF + 耳机/音箱自定义设备）
+
+OpenFlux Hub 定位为**开放的纯空壳外设底座**。开发者只需接入「设备识别 + 协议读写 + 能力回传」即可自动复用神光同步、GIF 灯效、音频律动、游戏联动、自动切板载、主题皮肤与权限沙盒。
+
+### 12.1 键盘类设备：回传矩阵坐标、多灯珠空格与实时 RGB / GIF 帧
+
+要让一把新键盘自动接入 **神光同步**、**GIF 逐键灯效**、**音乐律动** 与 **游戏安全联动**，只需在 `createCapabilityProviders(session, host)` 中实现 `cap:rgb.live-frame@1`：
+
+```js
+createCapabilityProviders(session, host) {
+  return {
+    'cap:rgb.live-frame@1': {
+      // 1) 回传真实键盘物理矩阵与归一化坐标（支持多灯珠大键，如 5 灯珠空格）
+      getMatrixMeta: () => ({
+        rows: 6,
+        cols: 16,
+        keyCount: 82,
+        ledCount: 86, // 若空格占 5 颗灯珠，总灯珠数 = 82 - 1 + 5
+        coords: [
+          { id: 'ESC', row: 0, col: 0, x: 0.0, y: 0.0, w: 1, h: 1, ledIndices: [0] },
+          // 示例：5 颗独立灯珠的空格键（横向排布，神光同步与 GIF 会逐颗采样渲染）
+          {
+            id: 'SPACE',
+            row: 5,
+            col: 3,
+            x: 0.25,
+            y: 0.85,
+            w: 6.25,
+            h: 1,
+            ledIndices: [71, 72, 73, 74, 75],
+          },
+        ],
+      }),
+
+      // 2) 接收宿主推流的连续 RGB 帧（长度 = ledCount * 3，按 R,G,B 排列）
+      writeLiveRgbFrame: async (rgbUint8Array) => {
+        // 将 rgbUint8Array 按你设备的 HID 协议分片下发至硬件灯效缓冲区
+        await session.protocol.sendDirectRgbFrame(rgbUint8Array);
+      },
+
+      // 3) 当用户关闭神光同步 / GIF 或退出租约时，恢复键盘原生板载灯效
+      restoreHardwareLighting: async () => {
+        await session.protocol.restoreOnboardLighting();
+      },
+    },
+
+    // 4) 可选：接入「跟随软件自动切板载」
+    'cap:profile.slot@1': {
+      getSlots: async () => [
+        { index: 0, name: '默认板载' },
+        { index: 1, name: 'FPS 配置' },
+        { index: 2, name: '办公配置' },
+      ],
+      getActiveSlot: async () => session.activeSlot,
+      switchSlot: async (slotIndex) => {
+        await session.protocol.setProfileSlot(slotIndex);
+      },
+    },
+  };
+}
+```
+
+### 12.2 非键盘外设（耳机 / 音箱 / 手柄 / 灯具）：底座托管 + 自定义前端页
+
+当你接入**耳机（`headset`）**、**音箱（`speaker`）**、**手柄（`controller`）** 或 **桌面灯具（`lighting`）** 等非键盘外设时：
+- **宿主提供底座能力**：WebHID 动态白名单、`.afext` 沙盒验签、`host.storage` 隔离存储、`host.toast` 通知、任务栏真实电量（若实现 `cap:battery.status@1`）、统一标题栏与主题布局切换；
+- **开发者自带专属页面**：在 `WorkspaceComponent` 中自行编写 EQ 均衡器、7.1 环绕声、麦克风降噪/侧音、低音增强或音箱氛围灯等任意业务界面，只需外层包裹 `<DriverWorkspaceShell>` 并复用 `@astraflux/ui-kit` 语义组件（`SettingGroup` / `ToggleSetting` / `SliderSetting` / `Select`），即可无痛融入浅/深双色与未来所有布局主题。
+
+```json
+{
+  "id": "acme-headset",
+  "type": "device",
+  "name": "Acme 无线电竞耳机驱动",
+  "vendor": "acme",
+  "category": "headset",
+  "supportMode": "full-driver",
+  "version": "1.0.0",
+  "sdkApiVersion": 1,
+  "minHubVersion": "1.3.0",
+  "entry": "./entry.mjs",
+  "hidFilters": [{ "vendorId": 4660, "productId": 22136, "usagePage": 65280 }],
+  "provides": ["cap:battery.status@1", "cap:rgb.live-frame@1"],
+  "i18n": { "locales": ["zh-CN"] },
+  "permissions": ["webhid", "storage", "notify"],
+  "author": "Community Developer",
+  "license": "MIT"
+}
+```
+
+> 提醒：音箱/耳机若暂未开放灯效协议，可将 `provides` 设为空数组 `[]`（或仅声明 `["cap:battery.status@1"]`），依然是完全合法的 `standalone-driver` 或 `full-driver` 扩展。
+
+---
+
+## 13. 布局解耦与主题驱动导航（侧边栏 <-> 底栏 Dock / 顶栏自由切换）
+
+OpenFlux Hub 的 UI 骨架**并非硬写死**。主应用与所有遵循 SDK v1 的扩展共享同一个主题布局属性：
+
+- **主题声明字段**：`layout.navPosition`（允许值：`"left"` | `"bottom"` | `"top"`，默认 `"left"`）
+- **运行时根属性**：`html[data-nav-position="left | bottom | top"]`
+- **工作区自动响应机制**：
+  1. `<DriverWorkspaceShell>` 内部内置 `useHostNavPosition()` 监听器，**零 Coupling、零改动扩展源码**：
+     - `"left"`（默认）：左侧同心悬浮导航栏 + 右侧舞台与配置区；
+     - `"bottom"`：上方全宽舞台与内容区 + 底部居中悬浮横向 **Dock 导航栏**；
+     - `"top"`：顶部居中横向胶囊导航栏 + 下方全宽舞台与内容区。
+  2. 主程序内置工作区同样通过 CSS 响应 `html[data-nav-position="bottom" | "top"]`，将 `.app-body` 与 `.sidebar` 平滑重排为横向底栏/顶栏，功能与状态 100% 保持不变。
+- **对扩展开发者的要求**：切勿在扩展内部写死 `position: fixed; left: 0; width: 220px` 的私有侧边栏；始终将 `tabs` 交给 `<DriverWorkspaceShell>` 托管，这样未来无论是官方改版还是社区主题把侧边栏改到底部、顶部，你的扩展都能**零代码修改自动跟随**。
+- **官方风格、专属工作台与第三方自由风格的共存原则**：
+  - 核心团队维护的复杂编辑工作台（如神光同步三栏画布编辑器、自动切板载规则器）保持专属布局，不强行压缩为单行底部 Dock；
+  - 第三方设备/主题作者既可复用 OpenFlux Hub 官方光学风格，也可通过 `.af-theme.json` 自定义配色/圆角/字体与 `layout.navPosition`，或在 `standalone-driver` / `full-driver` 中编写自己偏好的界面风格（只需严守安全沙盒与主题 CSS 变量规范）；
+  - 现有 4 个内置大工作区（星闪、迈从键鼠、VIA、ZMK）将在 **v1.4.0** 统一迁出透传模式，升级为 `deviceSummary` + `tabs` + `profileSwitcher` + `stage/panel` 四插槽无损布局架构。
+
+---
+
+## 14. 10 分钟从 0 到 1 快速上手与常见排障（Quickstart & Troubleshooting）
+
+### 14.1 端到端创建、校验与热加载
+1. **新建扩展目录**：复制 `source/src/modules/_template/` 作为起点，填好 `manifest.json`（含 `id`, `type`, `category`, `sdkApiVersion: 1`, `hidFilters`, `permissions`, `i18n`）与 `entry.mjs`。
+2. **执行 6 项安全与合规门禁**：
+   ```bash
+   node source/tools/verify-ext.mjs <extension-dir>
+   ```
+3. **打包 `.afext` 文件**：
+   ```bash
+   node source/tools/build-afext.mjs <extension-dir> --out-dir ./out
+   ```
+4. **在客户端本地热加载调试**：启动 OpenFlux Hub -> 进入 **设置 -> 扩展管理** -> 点击 **导入本地包** -> 选择生成的 `.afext` 文件即可免重启热加载；若无实体设备，可在 `mockDevices` 中提供脱敏模拟设备直接验收 UI。
+
+### 14.2 常见报错与排查速查
+| 现象 / 报错 | 原因与解决方法 |
+| :--- | :--- |
+| `E_HOST_PERMISSION_DENIED` | 调用了未在 `manifest.permissions` 声明的宿主服务（如 `storage` / `notify` / `webhid`），补齐权限后重新打包 |
+| `Unknown or forbidden permission "hid"` | 权限名须为 **`webhid`**（串口为 `webserial`，蓝牙为 `webbluetooth`），不是 `hid` |
+| `hid-filters` 门禁拦截 | 不可使用空通配 `{}`，也不可申请系统键鼠输入采集页 `0x0001:0x0002` 或 `0x0001:0x0006` |
+| `mock-truth` 门禁拦截 | `mockDevices` 不得包含真实 USB 序列号；纯有线设备必须声明 `hasBattery: false, batteryPercent: null` |
+| `anti-collision` 门禁拦截 | `match()` 必须纯同步且不得误命中 `HARDWARE_CONTROL_MATRIX` 中的他牌设备描述符 |
+| 切换英文/日文出现「Chinese UI only」 | 说明扩展在 `manifest.i18n.locales` 中未声明当前语言；属正常非阻塞提醒，补齐多语言词条即可消除 |
