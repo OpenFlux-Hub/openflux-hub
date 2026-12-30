@@ -1,6 +1,8 @@
-# AstraFlux-HUB 主题开发 SDK 完整规范 (v1.1 · 单文件主题包架构)
+# OpenFlux Hub 主题开发 SDK 完整规范 (v1.2 · 单文件主题包与布局自由化架构)
 
-本规范定义 **AstraFlux-HUB** 主题引擎（`sdkVersion: "1.0.0"`，向下兼容单文件集合包扩展）的完整开发协议。主题开发者仅需编写**单个 `.af-theme.json` 集合文件**，即可同时打包：
+> **Language Notice / 多语言说明**：本文档当前以**简体中文**为权威规范版本，所有 JSON 键名、枚举值与 CSS 变量均为标准英文标识符。欢迎社区提交英文/日文翻译 PR。
+
+本规范定义 **OpenFlux Hub** 主题引擎（`sdkVersion: "1.0.0"`，向下兼容 `AstraFlux-HUB` 单文件集合包扩展）的完整开发协议。主题开发者仅需编写**单个 `.af-theme.json` 集合文件**，即可同时打包：
 
 1. **色彩与明暗双套调色板**（`palette.light` / `palette.dark`）
 2. **离线内置字体与本机系统字体**（`typography`，原生支持 `system:<本机字体名>`）
@@ -14,7 +16,7 @@
 开发者完成单个 `.af-theme.json` 后，用户只需在软件内点击 **外观与主题 → 导入主题** 即可一键完成全部样式、缩略图、壁纸与自定义皮肤的导入与应用。
 
 - 入门模板：`source/src/theme/templates/starter-theme.af-theme.json`
-- 全特性单文件集合包示例：`主题开发文档/examples/cyber-gold-chamfer.af-theme.json`
+- 底部 Dock 布局最小示例：[`docs/theme-sdk/examples/bottom-dock-minimal.af-theme.json`](./examples/bottom-dock-minimal.af-theme.json)
 
 ---
 
@@ -70,7 +72,8 @@
 | `typography.baseSizeScale` | `number`（`0.85` ~ `1.25`，默认 `1.0`） | 全局字体缩放系数 |
 | `typography.textContrast` | `"standard"` \| `"enhanced"` \| `"high"` | 文字对比度档位（默认 `"enhanced"`） |
 
-**1) 5 套内置离线字体族与 CSS Font Stack 映射：**
+**1) 内置离线字体族与 CSS Font Stack 映射：**
+- `misans` / `misans-medium` / `misans-semibold` / `misans-heavy` → `"MiSans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif`（当前默认内置离线无衬线字体，覆盖 400/500/600/700/900）
 - `noto-sans` → `"Noto Sans SC", "Source Han Sans SC", "思源黑体", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif`
 - `smiley-sans` → `"Smiley Sans", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif`
 - `pangmen` → `"PangMenZhengDao", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif`
@@ -88,7 +91,7 @@
 ### 2.5 `style` 与 `surfaces` 界面风格、圆角、边框与光学参数
 | 字段 | 允许值 / 范围 | 说明 |
 |---|---|---|
-| `style.preset` | `"liquid-glass-2"` \| `"apple-glass"` \| `"solid-clean"` \| `"compact-pro"` | 整体材质预设（默认 `"liquid-glass-2"`；`compact-pro` 配合 `apple` 圆角自动启用紧凑圆角覆写） |
+| `style.preset` | `"minimal-optics"` \| `"liquid-glass-2"` \| `"apple-glass"` \| `"solid-clean"` \| `"compact-pro"` | 整体材质预设（默认 `"liquid-glass-2"`；`compact-pro` 配合 `apple` 圆角自动启用紧凑圆角覆写） |
 | `style.radiusScale` | `"apple"` \| `"sharp"` \| `"pill"` | 苹果嵌套圆角 / 利落方角 / 胶囊圆角 |
 | `style.glassOpacity` | `number`（`0.35` ~ `1.0`，默认 `1.0`） | 高性能模式下玻璃卡片不透明度 |
 | `style.glassBlur` | `number`（`0` ~ `32`，单位 `px`，默认 `0`） | 高性能模式下面板/胶囊的高斯模糊半径（联动 `--glass-blur` 与 `--glass-capsule-blur`） |
@@ -154,7 +157,7 @@
 
 > **自动微缩预览兜底**：若开发者未填写 `bannerSvg` / `bannerDataUrl`，软件会自动根据主题的 `palette`、`style.preset`、`style.radiusScale`、`components.sidebar.activeIndicator`、`components.tabs.variant` 与 `components.keycap.style` 实时绘制一套高还原度的**微缩 HUB 界面预览图**，不会留白。
 
-### 2.10 `bundledWallpaper` 单文件内置壁纸接口（可选）
+## 2.10 `bundledWallpaper` 单文件内置壁纸接口（可选）
 允许开发者把配套壁纸直接封装在同一个 `.af-theme.json` 文件中；用户导入或切换该主题时自动写入本地 IndexedDB 并立即激活，重启软件后依然自动恢复：
 
 | 字段 | 类型 | 限制 / 说明 |
@@ -348,7 +351,7 @@ AstraFlux-HUB 采用严格嵌套圆角公式（外层圆角 ≈ 内层圆角 + �
    - 修改 `meta.id`（全小写 kebab-case，避免与官方 6 套内置 ID 重名）与 `meta.name`；
    - 按第 2 节配置 `palette`、`typography`、`style`、`components`、`preview`、`bundledWallpaper` 与 `customCss`；
    - 确保 `accent` 与 `accentText` 对比度 ≥ `4.5:1`，单文件 UTF-8 体积 ≤ `512 KB`。
-3. **在 AstraFlux-HUB 中一键导入验证**：
+3. **在 OpenFlux Hub 中一键导入验证**：
    - 启动软件 → 点击顶栏右上角 **外观设置** → 点击左侧栏底部 **导入主题** → 选择你的 `.af-theme.json`；
    - 软件会自动完成：**校验与净化 → 注册自定义主题卡片并展示 `preview` 缩略演示图 → 自动安装并激活 `bundledWallpaper`（持久化至本地 IndexedDB）→ 实时热注入 `customCss` 作用域皮肤**；
    - 如需二次分享，可在「主题管理」卡片点击 **导出**，自动打包当前主题完整配置（含 `preview`、`bundledWallpaper` 与 `customCss`）。
@@ -372,7 +375,7 @@ AstraFlux-HUB 采用严格嵌套圆角公式（外层圆角 ≈ 内层圆角 + �
   - **`svg`（5 套动态矢量壁纸）**：`af-svg-frost-liquid`、`af-svg-obsidian-liquid`、`af-svg-aurora-prism`、`af-svg-crimson-orbit`、`af-svg-rog-20th`（ROG 20周年 · 黑金纪元）
   - **`webgl-optics`（4 套光学流体透镜）**：`af-gl-silver-prism`、`af-gl-midnight-cobalt`、`af-gl-crimson-obsidian`、`af-gl-spectral-fluted`
   - **`webgl-logo`（8 套液态玻璃品牌雕塑）**：`af-logo-silver-crystal`、`af-logo-midnight-cobalt`、`af-logo-crimson-horizon`、`af-logo-lavender-sheets`、`af-logo-titanium-mercury`、`af-logo-obsidian-holo`、`af-logo-tilted-porcelain`、`af-logo-tilted-obsidian`
-- **独立动态壁纸导入（`.svg` / `.af-wallpaper.json` / `.html` / `.htm`）**：完整协议详见 **[`主题开发文档/WALLPAPER_SDK_GUIDE.md`](../../主题开发文档/WALLPAPER_SDK_GUIDE.md)**。
+- **独立动态壁纸导入（`.svg` / `.af-wallpaper.json` / `.html` / `.htm`）**：可在「外观设置 -> 壁纸」中直接导入本地静态图片、视频或符合安全校验的动态 SVG/HTML 壁纸文件（运行时自动执行 XSS 净化与资源体积限制）。
 
 ---
 
@@ -387,3 +390,32 @@ AstraFlux-HUB 采用严格嵌套圆角公式（外层圆角 ≈ 内层圆角 + �
 5. **悬浮文字/状态条不可裸露在动态壁纸之上**：必须包裹在 `.af-lg-capsule` 或 `.af-segmented-capsule` 内。
 6. **Tailwind v4 未分层 CSS 级联陷阱**：附加 `position: relative` 的全局选择器必须显式排除 `:not(.absolute):not(.fixed):not(.sticky):not(.vtravel-bubble)`。
 7. **Chromium / Skia `backdrop-filter` 滤镜顺序红线**：`url(#af-lg-*-v2)` 必须写在 `blur(var(--glass-blur, 0px))` 之前；切勿在包含玻璃子元素的父容器上对 `opacity < 1` 做动画。
+
+---
+
+## 10. 布局与导航位置配置（`layout.navPosition` · 侧边栏 <-> 底栏 Dock / 顶栏）
+
+主题不仅能更换配色、材质与圆角，还能**直接声明设备工作台的功能导航位置**，让同一套软件与第三方扩展一键切换为「左侧边栏」「底部居中悬浮 Dock 栏」或「顶部横向胶囊栏」，无需修改任何业务页面代码：
+
+| 字段 | 允许值 | 默认值 | DOM 属性映射 | 视觉效果 |
+|---|---|---|---|---|
+| `layout.navPosition` | `"left"` \| `"bottom"` \| `"top"` | `"left"` | `html[data-nav-position]` | `"left"`：传统左侧同心悬浮导轨；`"bottom"`：全宽舞台 + 底部居中横向 Dock；`"top"`：顶部横向胶囊导航 + 下方全宽内容区 |
+
+### 最小示例：将界面切换为底部 Dock 布局
+
+```json
+{
+  "sdkVersion": "1.0.0",
+  "meta": {
+    "id": "bottom-dock-demo",
+    "name": "底部 Dock 扁平布局主题",
+    "version": "1.0.0",
+    "author": "Community"
+  },
+  "layout": {
+    "navPosition": "bottom"
+  }
+}
+```
+
+> **适配范围**：所有基于 `<DriverWorkspaceShell>` 构建的第三方扩展（VIA、ZMK、未来耳机/音箱等）及内置工作区（`.app-body` + `.sidebar`）均已原生监听并响应 `html[data-nav-position]`。
