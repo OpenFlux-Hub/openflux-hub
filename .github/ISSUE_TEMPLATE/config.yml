@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安全漏洞私密报告（SECURITY.md）
+    url: https://github.com/OpenFlux-Hub/openflux-hub/security/advisories/new
+    about: 涉及验签绕过、沙盒逃逸、危险硬件报文或密钥泄露时，请走私密漏洞通道，切勿公开发布。
+  - name: 官方网站与在线开发者文档
+    url: https://openflux.work/zh-hans/docs/
+    about: 查看安装指南、常见排查说明、扩展开发 SDK 文档与 WebHID 硬件探针。

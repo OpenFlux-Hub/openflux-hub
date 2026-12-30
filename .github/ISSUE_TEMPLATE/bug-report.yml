@@ -1,0 +1,83 @@
+name: Bug 反馈与异常报告
+description: 反馈桌面客户端崩溃、驱动异常、连接失败、灯效错乱或界面显示问题
+title: "[Bug] <模块或设备>: <简短描述问题>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题。**如涉及安全漏洞或密钥泄露，请勿在此公开发帖**，请改走仓库 `Security -> Advisories` 私密报告流程（详见 `SECURITY.md`）。
+
+  - type: input
+    id: app_version
+    attributes:
+      label: OpenFlux Hub 软件版本与构建码
+      description: 可在软件左下角/设置或托盘关于中查看
+      placeholder: 例如：v1.3.0 (26.12.31)
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: 操作系统版本
+      placeholder: 例如：Windows 11 24H2 (26100) / Windows 10 22H2
+    validations:
+      required: true
+
+  - type: input
+    id: affected_module
+    attributes:
+      label: 涉及的扩展或设备型号
+      placeholder: 例如：桌面底座 / mchose-keyboard@1.0.1 (GT 75) / feat-rgb-sync
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection_mode
+    attributes:
+      label: 连接方式（如涉及外设）
+      options:
+        - 不涉及具体外设
+        - 有线 USB
+        - 2.4G 无线接收器 (Dongle)
+        - 蓝牙
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ...
+        2. 切换到 ...
+        3. 点击 ... 后出现 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: 预期表现 vs 实际表现
+      placeholder: 预期应该是...，但实际发生了...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs_or_screenshots
+    attributes:
+      label: 报错日志、截图或录屏（可选）
+      description: 请勿上传真实 USB 序列号、个人路径、Token 或敏感信息；可直接拖拽图片或粘贴报错文本。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: bug_checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已确认当前为最新版本或已在最新 Release 下复现
+          required: false
+        - label: 已确认上传内容不含真实序列号、私钥、Token 或个人隐私
+          required: true

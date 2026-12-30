@@ -1,0 +1,24 @@
+# OpenFlux Hub 核心路径审核归属
+# 以下敏感或关键路径发生变更时，GitHub 将自动请求核心维护者 Review，防止安全门禁或发布配置被意外修改。
+
+# GitHub 工作流、模板与安全政策
+/.github/ @onekuta
+/SECURITY.md @onekuta
+/CONTRIBUTING.md @onekuta
+
+# 桌面端主进程、扩展沙盒与验签公钥
+/source/electron/ @onekuta
+/source/electron/extensionManager.js @onekuta
+/source/electron/bin/ @onekuta
+
+# 静态安全门禁、构建签名与发布脚本
+/source/tools/verify-ext.mjs @onekuta
+/source/tools/build-afext.mjs @onekuta
+/source/tools/check-push-ready.mjs @onekuta
+/source/tools/package-release.cjs @onekuta
+
+# 官方更新清单与发布链接汇总
+/software/ @onekuta
+/software(beta)/ @onekuta
+/database/ @onekuta
+/release-links/ @onekuta

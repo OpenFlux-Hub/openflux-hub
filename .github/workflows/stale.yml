@@ -1,0 +1,30 @@
+name: Mark Stale Issues
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          days-before-issue-stale: 60
+          days-before-issue-close: 14
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: 'stale'
+          stale-issue-message: |
+            该 Issue 已超过 60 天没有新动态，暂标记为 stale。
+            如果问题在最新版本中仍然存在，请补充复现情况或日志评论即可自动移除标记；否则将在 14 天后自动关闭。
+          close-issue-message: |
+            由于长时间未收到进一步反馈，该 Issue 已自动关闭。如问题仍存在，欢迎随时补充信息并重新打开。
+          exempt-issue-labels: 'pinned,security,help wanted,good first issue,device-request'
+          remove-stale-when-updated: true
