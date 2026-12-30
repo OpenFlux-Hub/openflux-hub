@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+# OpenFlux Hub 本地推送前自动安全门禁（通过 core.hooksPath=.githooks 启用）
+# 如遇特殊应急情况需临时排查，请先修复风险项而非绕过安全检查。
+
+set -e
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+CHECK_SCRIPT="$REPO_ROOT/source/tools/check-push-ready.mjs"
+
+if [ ! -f "$CHECK_SCRIPT" ]; then
+  echo "[pre-push] 未找到 $CHECK_SCRIPT，跳过本地自检。"
+  exit 0
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "[pre-push] 未检测到 Node.js，请先安装 Node.js 再执行推送。"
+  exit 1
+fi
+
+echo "[pre-push] 正在执行 OpenFlux Hub 推送前安全与身份自检..."
+node "$CHECK_SCRIPT" --strict
