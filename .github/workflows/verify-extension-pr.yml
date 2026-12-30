@@ -1,0 +1,121 @@
+name: Verify Extension PR
+
+on:
+  pull_request:
+    branches:
+      - main
+      - refactor/hub-architecture
+    paths:
+      - 'source/**'
+      - 'extensions/**'
+      - 'packages/**'
+      - '.github/workflows/verify-extension-pr.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-extension-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-theme-tests:
+    name: Unit & Theme Regression Suite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit and theme tests
+        run: node --test tests/unit/*.test.mjs tests/theme/*.test.mjs
+
+  verify-changed-extensions:
+    name: SDK v1 Extension Compliance Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        working-directory: source
+        run: npm install --no-audit --no-fund
+
+      - name: Detect changed extension directories
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHANGED_DIRS=()
+
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ -n "${{ github.base_ref }}" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1 || true
+            CHANGED_FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" || true)
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              case "$file" in
+                source/src/modules/*/*)
+                  dir=$(echo "$file" | cut -d'/' -f1-4)
+                  ;;
+                extensions/*/*|packages/*/*)
+                  dir=$(echo "$file" | cut -d'/' -f1-2)
+                  ;;
+                *)
+                  dir=""
+                  ;;
+              esac
+              if [ -n "$dir" ] && [ -d "$dir" ]; then
+                base_name=$(basename "$dir")
+                if [ "$base_name" = "_template" ] || [ "$base_name" = "sparklink-keyboard" ]; then
+                  continue
+                fi
+                if [ -f "$dir/manifest.json" ] || [ -f "$dir/index.js" ] || [ -f "$dir/entry.mjs" ]; then
+                  CHANGED_DIRS+=("$dir")
+                fi
+              fi
+            done <<< "$CHANGED_FILES"
+          fi
+
+          if [ ${#CHANGED_DIRS[@]} -eq 0 ]; then
+            UNIQUE_DIRS=$(printf "%s\n" \
+              "source/src/modules/mchose-keyboard" \
+              "source/src/modules/mchose-mouse" \
+              "source/src/modules/feat-auto-switch" \
+              "source/src/modules/feat-gif-lighting")
+          else
+            UNIQUE_DIRS=$(printf "%s\n" "${CHANGED_DIRS[@]}" | sort -u)
+          fi
+
+          {
+            echo "dirs<<EOF"
+            echo "$UNIQUE_DIRS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run verify-ext.mjs on target extensions
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r ext_dir; do
+            [ -z "$ext_dir" ] && continue
+            echo "=== Verifying extension: $ext_dir ==="
+            node source/tools/verify-ext.mjs "$ext_dir"
+          done <<< "${{ steps.detect.outputs.dirs }}"

@@ -1,0 +1,40 @@
+name: Sync Afdian Sponsors
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync sponsors from Afdian Open API
+        env:
+          AFDIAN_USER_ID: ${{ secrets.AFDIAN_USER_ID }}
+          AFDIAN_TOKEN: ${{ secrets.AFDIAN_TOKEN }}
+          AFDIAN_CREATOR_URL: ${{ vars.AFDIAN_CREATOR_URL || 'https://afdian.com' }}
+        run: node source/tools/sync-afdian-sponsors.mjs
+
+      - name: Commit updated sponsors.json
+        run: |
+          if [ -n "$(git status --porcelain software/sponsors.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add software/sponsors.json
+            git commit -m "chore(sponsors): sync afdian sponsors list"
+            git push
+          else
+            echo "No sponsor changes detected."
+          fi
