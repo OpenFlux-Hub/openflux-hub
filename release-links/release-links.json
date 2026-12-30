@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-30T17:02:55.838Z",
+  "project": {
+    "name": "OpenFlux Hub",
+    "license": "MIT",
+    "platform": "Windows 10 / 11 (x64)",
+    "qqGroup": "1131310645",
+    "afdianUrl": "https://afdian.com/a/Kutaze",
+    "repositories": {
+      "githubOrg": "https://github.com/OpenFlux-Hub",
+      "githubMain": "https://github.com/OpenFlux-Hub/openflux-hub",
+      "githubExtensionRegistry": "https://github.com/OpenFlux-Hub/extension-registry",
+      "githubExtensions": [
+        "https://github.com/OpenFlux-Hub/ext-sparklink-keyboard",
+        "https://github.com/OpenFlux-Hub/ext-mchose-keyboard",
+        "https://github.com/OpenFlux-Hub/ext-mchose-mouse",
+        "https://github.com/OpenFlux-Hub/ext-via-keyboard",
+        "https://github.com/OpenFlux-Hub/ext-zmk-keyboard",
+        "https://github.com/OpenFlux-Hub/feat-auto-switch",
+        "https://github.com/OpenFlux-Hub/feat-gif-lighting",
+        "https://github.com/OpenFlux-Hub/feat-rgb-sync"
+      ],
+      "cnbOrg": "https://cnb.cool/OpenFlux-Hub",
+      "cnbMain": "https://cnb.cool/OpenFlux-Hub/openflux-hub",
+      "cnbExtensionRegistry": "https://cnb.cool/OpenFlux-Hub/extension-registry",
+      "giteeShowcase": "https://gitee.com/Kutaze/openflux-hub"
+    }
+  },
+  "desktop": {
+    "version": "v1.3.0",
+    "rawVersion": "1.3.0",
+    "buildTimeCode": "26.12.30",
+    "buildDate": "2026-12-30",
+    "channel": "release",
+    "prerelease": false,
+    "fileName": "OpenFlux-Hub_Setup_v1.3.0.exe",
+    "fileSizeBytes": 121720904,
+    "fileSizeLabel": "116.08 MB",
+    "sha256": "953f2c8b74c0c20e842e8fc14d3e6c28096f836ff391ad07f96ef5e4770ef4fe",
+    "verifyCommand": "Get-FileHash -Algorithm SHA256 \".\\OpenFlux-Hub_Setup_v1.3.0.exe\"",
+    "localPaths": {
+      "installer": "installers/release/V1.3.0/OpenFlux-Hub_Setup_v1.3.0.exe",
+      "manifest": "installers/release/V1.3.0/manifest.json",
+      "sha256File": "installers/release/V1.3.0/SHA256.txt",
+      "changelogMd": "installers/release/V1.3.0/更新日志.md"
+    },
+    "releasePageUrl": "https://github.com/OpenFlux-Hub/openflux-hub/releases/tag/v1.3.0",
+    "cnbReleasesPageUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases",
+    "channels": {
+      "github": {
+        "label": "GitHub Official Release",
+        "url": "https://github.com/OpenFlux-Hub/openflux-hub/releases/download/v1.3.0/OpenFlux-Hub_Setup_v1.3.0.exe",
+        "status": "live",
+        "httpStatus": 206
+      },
+      "githubCdn": {
+        "label": "GitHub CDN Proxy (gh-fast.top)",
+        "url": "https://gh-fast.top/https://github.com/OpenFlux-Hub/openflux-hub/releases/download/v1.3.0/OpenFlux-Hub_Setup_v1.3.0.exe",
+        "status": "live",
+        "httpStatus": 206,
+        "note": "Optional 3rd-tier public proxy backup behind CNB and GitHub official channels."
+      },
+      "cnb": {
+        "label": "Tencent Cloud CNB Mirror",
+        "url": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/v1.3.0/OpenFlux-Hub_Setup_v1.3.0.exe",
+        "status": "live",
+        "httpStatus": 206,
+        "note": "Login-free China high-speed Release Asset mirror (supports anonymous Range GET)."
+      }
+    },
+    "database": {
+      "libVersion": "2026.12.07.1",
+      "totalDevices": 638,
+      "sizeBytes": 1991050,
+      "sizeLabel": "1.90 MB",
+      "sha256": "864055f7ec5c9ce63f5b74c10f9a58784c29c34f99163852150d23a58f504234",
+      "downloadUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/device_database.spkdb",
+      "giteeFallbackUrl": "https://gitee.com/Kutaze/openflux-hub/raw/main/database/device_database.spkdb",
+      "status": "live",
+      "httpStatus": 206
+    },
+    "otaChannels": {
+      "cnb": {
+        "databaseManifest": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/manifest.json",
+        "databaseAxis": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/axis_database.json",
+        "softwareManifest": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/channel-software/manifest.json",
+        "softwareSponsors": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/channel-software/sponsors.json",
+        "betaManifest": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/channel-beta/manifest.json",
+        "releaseLinks": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/channel-software/release-links.json"
+      },
+      "githubFallback": {
+        "databaseManifest": "https://raw.githubusercontent.com/OpenFlux-Hub/openflux-hub/main/database/manifest.json",
+        "softwareManifest": "https://raw.githubusercontent.com/OpenFlux-Hub/openflux-hub/main/software/manifest.json",
+        "betaManifest": "https://raw.githubusercontent.com/OpenFlux-Hub/openflux-hub/main/software(beta)/manifest.json",
+        "releaseLinks": "https://raw.githubusercontent.com/OpenFlux-Hub/openflux-hub/main/release-links/release-links.json"
+      },
+      "giteeLegacyBridge": {
+        "softwareManifest": "https://gitee.com/Kutaze/openflux-hub/raw/main/software/manifest.json",
+        "betaManifest": "https://gitee.com/Kutaze/openflux-hub/raw/main/software(beta)/manifest.json",
+        "databaseManifest": "https://gitee.com/Kutaze/openflux-hub/raw/main/database/manifest.json",
+        "legacyRedirectSoftwareManifest": "https://gitee.com/Kutaze/astra-flux-hub/raw/main/software/manifest.json",
+        "legacyRedirectBetaManifest": "https://gitee.com/Kutaze/astra-flux-hub/raw/main/software(beta)/manifest.json",
+        "legacyRedirectDatabaseManifest": "https://gitee.com/Kutaze/astra-flux-hub/raw/main/database/manifest.json"
+      }
+    },
+    "changelogSummary": "1. 【Rust 原生守护进程】openflux-daemon.exe 统一接管前台监测、WASAPI 按软件内录、DXGI/GDI 屏幕取色、离窗 OpenRGB 推流与无线电量缓存。\n2. 【神光同步与画布轮播】支持单图层/画布轮播、音乐节拍切段与延迟校准、蓝框自由变换、5 灯珠空格寻址及按已启用插件动态追加模拟演示外设。\n3. 【多协议扩展生态】独立拆分 8 个 .afext 扩展包与扩展市场索引（星闪 / 迈从键鼠 / VIA / ZMK / 自动切板载 / GIF 灯效 / 神光同步），新增可选桥接插件。\n4. 【多游戏安全联动与防护】新增欧卡 2/美卡官方遥测联动（scs-sdk-plugin）；零内存读写、零注入；游戏防护默认放行自动切板载，程序清单默认折叠。\n5. 【迈从完善与桌面体验】修复 GLW 休眠时长同步、重构快捷指令库与板载宏槽位分配；修复运行时 build-info 版本同步；新增 12 家 AI MCP 客户端预设、Octans 托盘电量参考与 OpenFlux-Hub 全组织贡献者头像墙。",
+    "changelogItems": [
+      {
+        "title": "Rust 原生守护进程",
+        "detail": "`openflux-daemon.exe` 统一接管前台监测、WASAPI 按软件内录、DXGI/GDI 原生屏幕取色、离窗 OpenRGB 推流与无线电量缓存。"
+      },
+      {
+        "title": "神光同步与画布轮播",
+        "detail": "支持单图层/画布轮播、音乐节拍切段与延迟校准、蓝框自由变换、5 灯珠空格寻址；修复幽灵真机键盘显示并移除未适配的 K20 GT 模拟设备。"
+      },
+      {
+        "title": "多协议扩展生态",
+        "detail": "拆分 8 个独立 `.afext` 扩展包与官方扩展市场索引（星闪 / 迈从键鼠 / VIA / ZMK / 自动切板载 / GIF 灯效 / 神光同步），新增可选桥接插件。"
+      },
+      {
+        "title": "多游戏安全联动与防护",
+        "detail": "新增欧卡 2/美卡官方遥测联动（`RenCloud/scs-sdk-plugin`）；严格零内存读写、零注入；游戏防护默认放行自动切板载，程序清单默认折叠。"
+      },
+      {
+        "title": "迈从完善与桌面体验",
+        "detail": "修复 GLW 休眠时长同步、重构快捷指令库与板载宏槽位分配；修复运行时 `build-info.json` 版本同步；接入 `OpenFlux-Hub` 组织全仓贡献者头像墙、精简托盘电量参考为 `Octans`、提供 12 家 AI MCP 客户端预设。"
+      }
+    ]
+  },
+  "extensions": {
+    "registryVersion": 1,
+    "sourceUpdatedAt": "2026-12-30T11:39:49.152Z",
+    "signingStatus": "ed25519-signed",
+    "mirrorWarning": null,
+    "registryEndpoints": {
+      "github": {
+        "url": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/registry.json",
+        "status": "live",
+        "httpStatus": 206
+      },
+      "githubCdn": {
+        "url": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/registry.json",
+        "status": "unverified-timeout",
+        "httpStatus": 0
+      },
+      "cnb": {
+        "url": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/registry.json",
+        "status": "live",
+        "httpStatus": 206
+      },
+      "rawGithub": {
+        "url": "https://raw.githubusercontent.com/OpenFlux-Hub/extension-registry/main/registry.json",
+        "status": "live",
+        "httpStatus": 206
+      }
+    },
+    "packages": [
+      {
+        "id": "sparklink-keyboard",
+        "type": "device",
+        "category": "keyboard",
+        "name": "星闪悦动磁轴键盘驱动",
+        "version": "1.0.0",
+        "fileName": "sparklink-keyboard-1.0.0.afext",
+        "sizeBytes": 14623,
+        "sizeLabel": "14 KB",
+        "sha256": "57e9f6e6c5f34946ea350f80a5dcf6fcdff8ad5e37d22a54f0b0dd2eaa58fd2b",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/sparklink-keyboard-1.0.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/sparklink-keyboard-1.0.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/sparklink-keyboard-1.0.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "mchose-keyboard",
+        "type": "device",
+        "category": "keyboard",
+        "name": "MCHOSE 迈从键盘驱动",
+        "version": "1.0.1",
+        "fileName": "mchose-keyboard-1.0.1.afext",
+        "sizeBytes": 202744,
+        "sizeLabel": "198 KB",
+        "sha256": "f9d49552c3bf58b8be00385a5be9e66b4808fb9f632e529486e0bdf3388c1034",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/mchose-keyboard-1.0.1.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/mchose-keyboard-1.0.1.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/mchose-keyboard-1.0.1.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "mchose-mouse",
+        "type": "device",
+        "category": "mouse",
+        "name": "MCHOSE 迈从鼠标驱动",
+        "version": "1.0.0",
+        "fileName": "mchose-mouse-1.0.0.afext",
+        "sizeBytes": 81649,
+        "sizeLabel": "80 KB",
+        "sha256": "5f8650ffa0d6f96504a3ef7625bb3c7d8708fb97789f9aba9fcba64571296382",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/mchose-mouse-1.0.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/mchose-mouse-1.0.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/mchose-mouse-1.0.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "via-keyboard",
+        "type": "device",
+        "category": "keyboard",
+        "name": "VIA / Vial 客制化键盘驱动",
+        "version": "0.4.0",
+        "fileName": "via-keyboard-0.4.0.afext",
+        "sizeBytes": 63040,
+        "sizeLabel": "62 KB",
+        "sha256": "f75a743b5656c3bf3fa7f2b4fb2537fea0827c5970daca4fb2210acd93906ea4",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/via-keyboard-0.4.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/via-keyboard-0.4.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/via-keyboard-0.4.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "zmk-keyboard",
+        "type": "device",
+        "category": "keyboard",
+        "name": "ZMK Studio 客制化键盘驱动",
+        "version": "0.3.0",
+        "fileName": "zmk-keyboard-0.3.0.afext",
+        "sizeBytes": 38305,
+        "sizeLabel": "37 KB",
+        "sha256": "0dae8cc982c44578f41d5f4d0f2d94b42d34043549ff854fe1694b4b5724555a",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/zmk-keyboard-0.3.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/zmk-keyboard-0.3.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/zmk-keyboard-0.3.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "feat-auto-switch",
+        "type": "feature",
+        "category": "feature",
+        "name": "跟随软件自动切板载",
+        "version": "1.0.0",
+        "fileName": "feat-auto-switch-1.0.0.afext",
+        "sizeBytes": 3681,
+        "sizeLabel": "4 KB",
+        "sha256": "f7ca6a568b6adca5b558bc4c6c99ecefc8cc2657ef1c5e3b247e357b88fdca83",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/feat-auto-switch-1.0.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/feat-auto-switch-1.0.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/feat-auto-switch-1.0.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "feat-gif-lighting",
+        "type": "feature",
+        "category": "feature",
+        "name": "GIF 实时灯效",
+        "version": "1.0.0",
+        "fileName": "feat-gif-lighting-1.0.0.afext",
+        "sizeBytes": 53018,
+        "sizeLabel": "52 KB",
+        "sha256": "272b22a9fe921220de248d1c8e0f59f013e712dc57bb3dee327e06094c1d9da2",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/feat-gif-lighting-1.0.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/feat-gif-lighting-1.0.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/feat-gif-lighting-1.0.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      },
+      {
+        "id": "feat-rgb-sync",
+        "type": "feature",
+        "category": "feature",
+        "name": "多品牌神光同步",
+        "version": "1.0.0",
+        "fileName": "feat-rgb-sync-1.0.0.afext",
+        "sizeBytes": 1967,
+        "sizeLabel": "2 KB",
+        "sha256": "40b169b7081bb29de0de0a38018fcbb5b93ff4f590266950881308844adf7f46",
+        "signed": true,
+        "verified": true,
+        "releaseStatus": "live",
+        "urls": {
+          "github": "https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/feat-rgb-sync-1.0.0.afext",
+          "githubCdn": "https://gh-fast.top/https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/feat-rgb-sync-1.0.0.afext",
+          "cnbMirror": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/feat-rgb-sync-1.0.0.afext"
+        },
+        "legacySeedMirrorUrl": null
+      }
+    ]
+  },
+  "syncTargets": [
+    "installers/release/V1.3.0/manifest.json",
+    "software/manifest.json",
+    "website/src/data/siteData.js",
+    "website/src/data/i18n.js",
+    "ext-repos/extension-registry/registry.json"
+  ]
+}
