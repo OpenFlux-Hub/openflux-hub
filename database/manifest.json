@@ -1,0 +1,12 @@
+{
+  "manifestVersion": "1.4.1",
+  "libVersion": "2026.12.07.1",
+  "libDownloadUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/device_database.spkdb",
+  "axisDownloadUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/axis_database.json",
+  "githubDownloadUrl": "https://gitee.com/Kutaze/openflux-hub/raw/main/database/device_database.spkdb",
+  "githubAxisDownloadUrl": "https://raw.githubusercontent.com/OpenFlux-Hub/openflux-hub/main/database/axis_database.json",
+  "totalDevices": 638,
+  "totalAxes": 286,
+  "libChangelog": "新增适配星瞳磁轴的支持",
+  "updatedAt": "2026-12-30T16:50:00.000Z"
+}
