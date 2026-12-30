@@ -1,7 +1,7 @@
 <div align="center">
   <img src="logo/logo.png" width="84" height="84" alt="OpenFlux Hub Logo" />
   <h1>OpenFlux Hub</h1>
-  <p><strong>模块化电竞外设开源底座 · 0 内置驱动 · 插件化按需扩展 · 液态玻璃 2.0</strong></p>
+  <p><strong>模块化电竞外设开源底座 · 0 内置驱动 · 插件化按需扩展 · 液态玻璃2.0</strong></p>
   <p>面向多品牌磁轴键盘与电竞外设打造的轻量桌面基座：设备驱动与进阶功能全面插件化按需分发，即装即用、独立启停、卸载零残留。</p>
   <p>
     <a href="https://github.com/OpenFlux-Hub/openflux-hub/releases"><img src="https://img.shields.io/badge/Release-v2.0.0-2563eb?style=flat-square" height="20" alt="Release v2.0.0" /></a>
