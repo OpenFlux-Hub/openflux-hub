@@ -1,0 +1,81 @@
+name: 新设备或接收器适配申请
+description: 提交新品牌外设、2.4G 无线接收器或伴随底座的支持申请（建议附带脱敏探测报告）
+title: "[设备适配] <品牌> <型号>"
+labels: ["device-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢提交设备适配申请。请注意：OpenFlux Hub 是全功能外设驱动平台，复杂私有功能无法仅靠盲测自动推断。
+        请在提交前先用 `tools/ai-adapter-kit/hid-fingerprint.html` 导出脱敏指纹报告（切勿上传真实 USB 序列号）。
+
+  - type: input
+    id: device_model
+    attributes:
+      label: 品牌与完整型号
+      placeholder: 例如：ATK RS7 Pro / MCHOSE A7 Ultra
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection_types
+    attributes:
+      label: 连接方式与配件（可多选）
+      multiple: true
+      options:
+        - 有线 USB
+        - 2.4G 无线接收器 (Dongle)
+        - 蓝牙
+        - 磁吸充电底座 / 伴随配件
+    validations:
+      required: true
+
+  - type: dropdown
+    id: protocol_tier
+    attributes:
+      label: 已知协议类型（L1 / L2 / L3 分流）
+      options:
+        - L1：同方案新款（星闪 / 迈从同协议）
+        - L1：开源标准固件（QMK / VIA / Vial / ZMK Studio）
+        - L2：有官方 WebHID 网页驱动（可录制协议包）
+        - L3：仅闭源桌面驱动 / 暂不清楚
+    validations:
+      required: true
+
+  - type: dropdown
+    id: support_mode
+    attributes:
+      label: 期望接入模式
+      options:
+        - 模式 A：纯能力桥接（仅接入自动切板载 / 神光同步 / 真实电量）
+        - 模式 B：纯独立驱动（独立驱动页面，不要求接跨品牌插件）
+        - 模式 C：全栈驱动（完整驱动页 + 跨品牌插件能力）
+    validations:
+      required: true
+
+  - type: input
+    id: official_driver_url
+    attributes:
+      label: 官方网页驱动地址（如为 L2 请填写，可选）
+      placeholder: https://...
+    validations:
+      required: false
+
+  - type: textarea
+    id: probe_data
+    attributes:
+      label: 脱敏探测 JSON / 在线报告编号 / VID:PID 信息
+      description: 粘贴脱敏后的 `01_fingerprint.json` 关键字段或拖拽上传附件（务必确认已剔除真实序列号）
+      placeholder: "VID: 0x....  PID: 0x....  UsagePage: 0x...."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已确认提交内容不包含真实 USB 序列号或个人敏感路径
+          required: true
+        - label: 如后续开发需要真机录包或测试，我愿意协助验证（可选）
+          required: false
