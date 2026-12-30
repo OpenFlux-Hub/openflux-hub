@@ -1,0 +1,77 @@
+{
+  "sdkVersion": "1.0.0",
+  "meta": {
+    "id": "bottom-dock-minimal",
+    "name": "底部 Dock 极简光学主题",
+    "version": "1.0.0",
+    "author": "OpenFlux Hub",
+    "description": "演示如何通过 layout.navPosition 将设备导航栏切换为底部居中悬浮 Dock 栏，无需改动任何业务代码。"
+  },
+  "colorMode": "light",
+  "palette": {
+    "modeType": "neutral",
+    "light": {
+      "accent": "#3C61F2",
+      "accentHover": "#2E52DF",
+      "accentText": "#FFFFFF",
+      "surfaceCanvas": "#EBEDF0",
+      "surfaceCard": "#FFFFFF",
+      "surfaceElevated": "#F5F6F8",
+      "textPrimary": "#1A1C1F",
+      "textSecondary": "#52565E",
+      "textMuted": "#7F8590",
+      "borderHairline": "rgba(26, 28, 31, 0.10)"
+    },
+    "dark": {
+      "accent": "#4F74FF",
+      "accentHover": "#6687FF",
+      "accentText": "#FFFFFF",
+      "surfaceCanvas": "#06080A",
+      "surfaceCard": "#0F131A",
+      "surfaceElevated": "#161B24",
+      "textPrimary": "#F5F7FA",
+      "textSecondary": "#9EA0A8",
+      "textMuted": "#757680",
+      "borderHairline": "rgba(255, 255, 255, 0.10)"
+    }
+  },
+  "typography": {
+    "uiFont": "misans",
+    "titleFont": "misans-heavy",
+    "monoFont": "jetbrains-mono",
+    "baseSizeScale": 1.0,
+    "textContrast": "enhanced"
+  },
+  "style": {
+    "preset": "liquid-glass-2",
+    "radiusScale": "apple",
+    "glassOpacity": 0.92,
+    "glassBlur": 18,
+    "borderStyle": "hairline",
+    "borderWidth": 1
+  },
+  "surfaces": {
+    "glassOptics": "balanced",
+    "glassOverlayMode": "liquid"
+  },
+  "layout": {
+    "navPosition": "bottom"
+  },
+  "components": {
+    "sidebar": {
+      "activeIndicator": "pill",
+      "density": "comfortable"
+    },
+    "tabs": {
+      "variant": "pill"
+    }
+  },
+  "motion": {
+    "enabled": true,
+    "pageTransition": "slide-fade",
+    "componentEntrance": true,
+    "pressFeedback": true,
+    "sidebarSlide": true,
+    "hoverLift": true
+  }
+}
