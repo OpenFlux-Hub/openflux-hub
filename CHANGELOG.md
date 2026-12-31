@@ -15,15 +15,23 @@
 - 建立本地推送与发版标准文档（`docs/RELEASE_AND_PUSH_STANDARD.md`）、社区贡献指南（`CONTRIBUTING.md`）、PR 模板（`.github/PULL_REQUEST_TEMPLATE.md`）与推送前安全自检脚本（`source/tools/check-push-ready.mjs`）。
 - 新增项目级开发工作流 Skill（`.agents/skills/openflux-release-flow/SKILL.md`），统一开发 AI 的记账、自检、PR 与双线发版交接流程。
 - 补齐社区治理与运维套件：`SECURITY.md`、`.github/CODEOWNERS`、`.github/ISSUE_TEMPLATE/bug-report.yml`、`.github/ISSUE_TEMPLATE/config.yml`、`.github/workflows/stale.yml`、`.githooks/pre-push` 及 `docs/BETA_ROLLOUT_AND_ROLLBACK.md`（Beta -> Stable 灰度与 5 分钟回滚手册）。
+- 新增三角色发版接力套件：`release-links/RELEASE_RELAY_PLAYBOOK.md` 与固定接力单 `release-links/CURRENT_RELEASE_HANDOFF.md`（串联「软件本体开发 -> 仓库管理 -> 网站维护」三个会话）。
+- 新增「仓库管理」专属 Skill（`.agents/skills/openflux-repo-release/SKILL.md`），沉淀 GitHub/CNB 双线上传避坑、2-pass 覆盖、Range GET 校验、sudo 交接与 Ruleset 基线。
 
 ### 修复
-- （待补充）
+- 微调神光同步底部「同步设备」卡片缩略图顶部间距，修复 MagDock 预览图略微压住 L2 徽标的问题。
 
 ### 优化
-- （待补充）
+- 按方案 B 完成 `source/` 首次上云前清理：归档 `source/` 根目录与 `source/tools/` 下 438 个旧逆向脚本、第三方官方压缩 JS 切片、旧 Gitee 发布脚本与一次性调试脚本至本地忽略目录 `参考/source-legacy-archive/`（完整保留运行时必需的 `officialAxisCache.json`、`officialLightingIcons.js`、`pack-afext.cjs` 及本地运行 `.exe`）。
+- 适配 7 个引用仓库外私有或归档目录的单元测试（`afdianSponsorSync`、`cfApiWorker`、`probeCloudUpload`、`pcbProbeHardening`、`hidProbeService`、`themeEngine`、`extReposMultiPack`），在公开仓缺失外部目录时优雅跳过，保障云端 `Verify Extension PR` 工作流兼容。
+- 彻底解耦主仓对 `source/src/modules/` 的跨模块硬依赖（抽离共享几何、键盘配列、鼠标模具与调色器组件，新增 `gifLightingBridge.js` 与探针运行时适配器桥接，并将空闲预加载改为注册表驱动），新增 `moduleDecoupling.test.mjs` 静态架构门禁测试，为纯净 `source/` 上云做好准备。
+- 清理 `afdianSponsorSync.test.mjs` 中已废弃的 `sync-afdian-sponsors.yml` 存在性断言。
+- 移除已废弃的 `.github/workflows/sync-afdian-sponsors.yml` 定时工作流（爱发电赞助名录已迁至 Cloudflare Workers `api.openflux.work`），消除无效定时报错邮件。
 
 ### 安全
-- （待补充）
+- 清理保留源码中全部 26 个文件的 Emoji 与门禁命中符号（保留 `source/` 文本文件零命中，`check-push-ready.mjs` 保持 `FAIL=0`）。
+- 调整前端开发者实验室（DevLab）内置调试解锁口令为独立值，彻底与云端管理密钥隔离。
+- 脱敏单元测试中的历史公网 IP 字面量，升级为通用公网 IPv4 静态防泄漏门禁，并在 `.gitignore` 中排除 `source/electron/bin/*.exe` 编译产物。
 
 ---
 

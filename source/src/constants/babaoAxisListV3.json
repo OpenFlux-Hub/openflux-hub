@@ -1,0 +1,770 @@
+[
+  {
+    "type_id": 431,
+    "type_name": "WuqueStudio",
+    "type_name_en": "WuqueStudio",
+    "type_sort": 0,
+    "list": [
+      {
+        "axis_id": 771,
+        "axis_name": "八宝轴α",
+        "axis_range_max": 3500,
+        "magnetic_flux": 646,
+        "axis_color": "#f2f2f2",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 12336,
+            "axis_range_max": 3500,
+            "axis_coefficient": 22000
+          }
+        ]
+      },
+      {
+        "axis_id": 840,
+        "axis_name": "八宝轴鼓动版",
+        "axis_range_max": 3500,
+        "magnetic_flux": 480,
+        "axis_color": "#f5e2e2",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 13440,
+            "axis_range_max": 3500,
+            "axis_coefficient": 22016
+          }
+        ]
+      },
+      {
+        "axis_id": 890,
+        "axis_name": "粉藕轴",
+        "axis_range_max": 3443,
+        "magnetic_flux": 610,
+        "axis_color": "#f4c9cc",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 14240,
+            "axis_range_max": 3443,
+            "axis_coefficient": 21888
+          }
+        ]
+      },
+      {
+        "axis_id": 891,
+        "axis_name": "深海低语者",
+        "axis_range_max": 3450,
+        "magnetic_flux": 610,
+        "axis_color": "#d9e2f4",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 14256,
+            "axis_range_max": 3450,
+            "axis_coefficient": 21888
+          }
+        ]
+      },
+      {
+        "axis_id": 916,
+        "axis_name": "海洋之心",
+        "axis_range_max": 3555,
+        "magnetic_flux": 585,
+        "axis_color": "#eaf0f7",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 14656,
+            "axis_range_max": 3555,
+            "axis_coefficient": 24576
+          }
+        ]
+      },
+      {
+        "axis_id": 917,
+        "axis_name": "库里南",
+        "axis_range_max": 3534,
+        "magnetic_flux": 580,
+        "axis_color": "#f8f5f5",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 14672,
+            "axis_range_max": 3534,
+            "axis_coefficient": 24576
+          }
+        ]
+      },
+      {
+        "axis_id": 979,
+        "axis_name": "碧海之梦",
+        "axis_range_max": 3560,
+        "magnetic_flux": 450,
+        "axis_color": "#4baa9a",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 15665,
+            "axis_range_max": 3500,
+            "axis_coefficient": 22016
+          }
+        ]
+      },
+      {
+        "axis_id": 980,
+        "axis_name": "星河之吻",
+        "axis_range_max": 3400,
+        "magnetic_flux": 450,
+        "axis_color": "#e0baba",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 15681,
+            "axis_range_max": 3500,
+            "axis_coefficient": 24063
+          }
+        ]
+      },
+      {
+        "axis_id": 981,
+        "axis_name": "太阳之泪",
+        "axis_range_max": 3460,
+        "magnetic_flux": 450,
+        "axis_color": "#dadab6",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 15697,
+            "axis_range_max": 3500,
+            "axis_coefficient": 25088
+          }
+        ]
+      },
+      {
+        "axis_id": 982,
+        "axis_name": "皇家紫心",
+        "axis_range_max": 3470,
+        "magnetic_flux": 450,
+        "axis_color": "#7258d9",
+        "image_url": "#",
+        "brand": "WuqueStudio",
+        "type_id": 431,
+        "type_name": "WuqueStudio",
+        "type_name_en": "WuqueStudio",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 15713,
+            "axis_range_max": 3500,
+            "axis_coefficient": 23024
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type_id": 931,
+    "type_name": "环诺",
+    "type_name_en": "huannuo",
+    "type_sort": 0,
+    "list": [
+      {
+        "axis_id": 974,
+        "axis_name": "拿铁磁轴",
+        "axis_range_max": 3600,
+        "magnetic_flux": 350,
+        "axis_color": "",
+        "image_url": "https://api.sparklinkplayjoy.com/images/202607/5uXRNXCpbGxEdTArT2LucIdrwC9hlQlxV1MFIHXM.jpg",
+        "brand": "other",
+        "type_id": 931,
+        "type_name": "环诺",
+        "type_name_en": "huannuo",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 15584,
+            "axis_range_max": 3600,
+            "axis_coefficient": 20480
+          }
+        ]
+      },
+      {
+        "axis_id": 561,
+        "axis_name": "胧玉磁轴",
+        "axis_range_max": 3500,
+        "magnetic_flux": 400,
+        "axis_color": "",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 931,
+        "type_name": "环诺",
+        "type_name_en": "huannuo",
+        "type_sort": 0,
+        "aixsDetail": [
+          {
+            "axis_id": 8976,
+            "axis_range_max": 3500,
+            "axis_coefficient": 18688
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type_id": 432,
+    "type_name": "佳达隆",
+    "type_name_en": "GATERON",
+    "type_sort": 1,
+    "list": [
+      {
+        "axis_id": 257,
+        "axis_name": "磁玉轴",
+        "axis_range_max": 3430,
+        "magnetic_flux": 451,
+        "axis_color": "#dbfdcd",
+        "image_url": "#",
+        "brand": "GATERON",
+        "type_id": 432,
+        "type_name": "佳达隆",
+        "type_name_en": "GATERON",
+        "type_sort": 1,
+        "aixsDetail": [
+          {
+            "axis_id": 4113,
+            "axis_range_max": 3300,
+            "axis_coefficient": 20736
+          }
+        ]
+      },
+      {
+        "axis_id": 258,
+        "axis_name": "磁玉Pro",
+        "axis_range_max": 3300,
+        "magnetic_flux": 458,
+        "axis_color": "#adfb8c",
+        "image_url": "#",
+        "brand": "GATERON",
+        "type_id": 432,
+        "type_name": "佳达隆",
+        "type_name_en": "GATERON",
+        "type_sort": 1,
+        "aixsDetail": [
+          {
+            "axis_id": 4128,
+            "axis_range_max": 3390,
+            "axis_coefficient": 20000
+          }
+        ]
+      },
+      {
+        "axis_id": 259,
+        "axis_name": "磁玉Gaming",
+        "axis_range_max": 3400,
+        "magnetic_flux": 470,
+        "axis_color": "#69ff51",
+        "image_url": "#",
+        "brand": "GATERON",
+        "type_id": 432,
+        "type_name": "佳达隆",
+        "type_name_en": "GATERON",
+        "type_sort": 1,
+        "aixsDetail": [
+          {
+            "axis_id": 4144,
+            "axis_range_max": 3400,
+            "axis_coefficient": 19000
+          }
+        ]
+      },
+      {
+        "axis_id": 264,
+        "axis_name": "磁玉Max",
+        "axis_range_max": 3410,
+        "magnetic_flux": 471,
+        "axis_color": "#f9e892",
+        "image_url": "#",
+        "brand": "GATERON",
+        "type_id": 432,
+        "type_name": "佳达隆",
+        "type_name_en": "GATERON",
+        "type_sort": 1,
+        "aixsDetail": [
+          {
+            "axis_id": 4224,
+            "axis_range_max": 3410,
+            "axis_coefficient": 19500
+          }
+        ]
+      },
+      {
+        "axis_id": 276,
+        "axis_name": "双轨磁白轴",
+        "axis_range_max": 4015,
+        "magnetic_flux": 495,
+        "axis_color": "#fff3f3",
+        "image_url": "#",
+        "brand": "GATERON",
+        "type_id": 432,
+        "type_name": "佳达隆",
+        "type_name_en": "GATERON",
+        "type_sort": 1,
+        "aixsDetail": [
+          {
+            "axis_id": 4416,
+            "axis_range_max": 4015,
+            "axis_coefficient": 13300
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type_id": 433,
+    "type_name": "正牌科电",
+    "type_name_en": "TTC",
+    "type_sort": 2,
+    "list": [
+      {
+        "axis_id": 513,
+        "axis_name": "万磁王",
+        "axis_range_max": 3300,
+        "magnetic_flux": 474,
+        "axis_color": "#fb4848",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8208,
+            "axis_range_max": 3420,
+            "axis_coefficient": 20500
+          }
+        ]
+      },
+      {
+        "axis_id": 514,
+        "axis_name": "万磁王RGB",
+        "axis_range_max": 3300,
+        "magnetic_flux": 473,
+        "axis_color": "#ff2121",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8224,
+            "axis_range_max": 3390,
+            "axis_coefficient": 20100
+          }
+        ]
+      },
+      {
+        "axis_id": 515,
+        "axis_name": "Pom万磁王",
+        "axis_range_max": 3400,
+        "magnetic_flux": 476,
+        "axis_color": "#e3dcff",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8240,
+            "axis_range_max": 3390,
+            "axis_coefficient": 21400
+          }
+        ]
+      },
+      {
+        "axis_id": 522,
+        "axis_name": "天王轴",
+        "axis_range_max": 3460,
+        "magnetic_flux": 482,
+        "axis_color": "#60daff",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8352,
+            "axis_range_max": 3460,
+            "axis_coefficient": 20900
+          }
+        ]
+      },
+      {
+        "axis_id": 523,
+        "axis_name": "天王轴电竞",
+        "axis_range_max": 3300,
+        "magnetic_flux": 483,
+        "axis_color": "#f9a748",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8368,
+            "axis_range_max": 3450,
+            "axis_coefficient": 20100
+          }
+        ]
+      },
+      {
+        "axis_id": 524,
+        "axis_name": "天王SE",
+        "axis_range_max": 3440,
+        "magnetic_flux": 465,
+        "axis_color": "#e8fff4",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8384,
+            "axis_range_max": 3440,
+            "axis_coefficient": 18352
+          }
+        ]
+      },
+      {
+        "axis_id": 537,
+        "axis_name": "反斗万磁王轴",
+        "axis_range_max": 3600,
+        "magnetic_flux": 390,
+        "axis_color": "#a117b7",
+        "image_url": "#",
+        "brand": "TTC",
+        "type_id": 433,
+        "type_name": "正牌科电",
+        "type_name_en": "TTC",
+        "type_sort": 2,
+        "aixsDetail": [
+          {
+            "axis_id": 8592,
+            "axis_range_max": 3600,
+            "axis_coefficient": 21376
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type_id": 461,
+    "type_name": "冠泰",
+    "type_name_en": "Unionwell",
+    "type_sort": 3,
+    "list": [
+      {
+        "axis_id": 818,
+        "axis_name": "极磁轴Pro+",
+        "axis_range_max": 3650,
+        "magnetic_flux": 510,
+        "axis_color": "#fcc4b5",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 13088,
+            "axis_range_max": 3650,
+            "axis_coefficient": 17300
+          }
+        ]
+      },
+      {
+        "axis_id": 819,
+        "axis_name": "极磁轴Pro",
+        "axis_range_max": 3585,
+        "magnetic_flux": 505,
+        "axis_color": "#fedada",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 13104,
+            "axis_range_max": 3585,
+            "axis_coefficient": 18500
+          }
+        ]
+      },
+      {
+        "axis_id": 822,
+        "axis_name": "极磁-混元轴",
+        "axis_range_max": 3655,
+        "magnetic_flux": 500,
+        "axis_color": "#e4e4e4",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 13152,
+            "axis_range_max": 3655,
+            "axis_coefficient": 19200
+          }
+        ]
+      },
+      {
+        "axis_id": 847,
+        "axis_name": "极磁-晶刃轴",
+        "axis_range_max": 3500,
+        "magnetic_flux": 500,
+        "axis_color": "#565576",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 13552,
+            "axis_range_max": 3500,
+            "axis_coefficient": 18432
+          }
+        ]
+      },
+      {
+        "axis_id": 854,
+        "axis_name": "冰曜轴",
+        "axis_range_max": 3200,
+        "magnetic_flux": 360,
+        "axis_color": "#54a9e1",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 13664,
+            "axis_range_max": 3200,
+            "axis_coefficient": 20480
+          }
+        ]
+      },
+      {
+        "axis_id": 855,
+        "axis_name": "雪曜轴",
+        "axis_range_max": 3200,
+        "magnetic_flux": 360,
+        "axis_color": "#ffffff",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 13680,
+            "axis_range_max": 3200,
+            "axis_coefficient": 20480
+          }
+        ]
+      },
+      {
+        "axis_id": 911,
+        "axis_name": "极磁-晶曜轴",
+        "axis_range_max": 3400,
+        "magnetic_flux": 460,
+        "axis_color": "#ede8cb",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 461,
+        "type_name": "冠泰",
+        "type_name_en": "Unionwell",
+        "type_sort": 3,
+        "aixsDetail": [
+          {
+            "axis_id": 14576,
+            "axis_range_max": 3400,
+            "axis_coefficient": 18432
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type_id": 434,
+    "type_name": "其它",
+    "type_name_en": "other",
+    "type_sort": 4,
+    "list": [
+      {
+        "axis_id": 769,
+        "axis_name": "泰山轴",
+        "axis_range_max": 3430,
+        "magnetic_flux": 492,
+        "axis_color": "#90e9ff",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 434,
+        "type_name": "其它",
+        "type_name_en": "other",
+        "type_sort": 4,
+        "aixsDetail": [
+          {
+            "axis_id": 12304,
+            "axis_range_max": 3430,
+            "axis_coefficient": 21900
+          }
+        ]
+      },
+      {
+        "axis_id": 777,
+        "axis_name": "UR冰磁轴",
+        "axis_range_max": 3310,
+        "magnetic_flux": 486,
+        "axis_color": "#ffd9d9",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 434,
+        "type_name": "其它",
+        "type_name_en": "other",
+        "type_sort": 4,
+        "aixsDetail": [
+          {
+            "axis_id": 12432,
+            "axis_range_max": 3310,
+            "axis_coefficient": 20500
+          }
+        ]
+      },
+      {
+        "axis_id": 826,
+        "axis_name": "海木轴",
+        "axis_range_max": 3500,
+        "magnetic_flux": 420,
+        "axis_color": "#e8dfdf",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 434,
+        "type_name": "其它",
+        "type_name_en": "other",
+        "type_sort": 4,
+        "aixsDetail": [
+          {
+            "axis_id": 13216,
+            "axis_range_max": 3500,
+            "axis_coefficient": 20480
+          }
+        ]
+      },
+      {
+        "axis_id": 844,
+        "axis_name": "泰山轴GT",
+        "axis_range_max": 3450,
+        "magnetic_flux": 477,
+        "axis_color": "#e7e2e2",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 434,
+        "type_name": "其它",
+        "type_name_en": "other",
+        "type_sort": 4,
+        "aixsDetail": [
+          {
+            "axis_id": 13504,
+            "axis_range_max": 3450,
+            "axis_coefficient": 20480
+          }
+        ]
+      },
+      {
+        "axis_id": 317,
+        "axis_name": "Gravastar Ufo",
+        "axis_range_max": 3450,
+        "magnetic_flux": 400,
+        "axis_color": "#777777",
+        "image_url": "#",
+        "brand": "other",
+        "type_id": 434,
+        "type_name": "其它",
+        "type_name_en": "other",
+        "type_sort": 4,
+        "aixsDetail": [
+          {
+            "axis_id": 5072,
+            "axis_range_max": 3450,
+            "axis_coefficient": 17152
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>OpenFlux Hub Notification Overlay</title>
+  <style>
+    :root {
+      --r-card: 18px;
+      --r-pill: 11px;
+      --r-badge: 8px;
+      --r-tag: 999px;
+      --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 246, 249, 0.90) 100%);
+      --card-border: transparent;
+      --card-blur: blur(14px) saturate(130%);
+      --card-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.065),
+        0 3px 10px -2px rgba(15, 23, 42, 0.065),
+        0 14px 30px -10px rgba(15, 23, 42, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --pill-bg: rgba(15, 23, 42, 0.042);
+      --pill-border: rgba(15, 23, 42, 0.065);
+      --badge-bg: rgba(15, 23, 42, 0.048);
+      --badge-border: rgba(15, 23, 42, 0.075);
+      --badge-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --text-primary: #141518;
+      --text-secondary: #525866;
+      --text-muted: #8a909e;
+      --accent: #1b1c1d;
+      --accent-text: #ffffff;
+      --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+      --accent-border: color-mix(in srgb, var(--accent) 18%, transparent);
+      --accent-glow: color-mix(in srgb, var(--accent) 26%, transparent);
+      --osd-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 246, 249, 0.91) 100%);
+      --osd-border: transparent;
+      --osd-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.065),
+        0 14px 34px -8px rgba(15, 23, 42, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      --keycap-bg: rgba(15, 23, 42, 0.06);
+      --keycap-border: rgba(15, 23, 42, 0.08);
+      --keycap-off-text: #64748b;
+      --countdown-track: rgba(15, 23, 42, 0.11);
+      --countdown-stroke: color-mix(in srgb, var(--accent) 62%, var(--text-muted));
+    }
+
+    html[data-theme="dark"] {
+      --card-bg: linear-gradient(180deg, rgba(28, 32, 39, 0.94) 0%, rgba(20, 23, 29, 0.91) 100%);
+      --card-border: transparent;
+      --card-blur: blur(14px) saturate(125%);
+      --card-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.085),
+        0 4px 12px -2px rgba(0, 0, 0, 0.42),
+        0 16px 34px -10px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --pill-bg: rgba(255, 255, 255, 0.055);
+      --pill-border: rgba(255, 255, 255, 0.075);
+      --badge-bg: rgba(255, 255, 255, 0.075);
+      --badge-border: rgba(255, 255, 255, 0.10);
+      --badge-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --text-primary: #f4f5f7;
+      --text-secondary: #a8b0bf;
+      --text-muted: #7b8394;
+      --accent: #f4f5f7;
+      --accent-text: #111318;
+      --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+      --accent-border: color-mix(in srgb, var(--accent) 20%, transparent);
+      --accent-glow: color-mix(in srgb, var(--accent) 28%, transparent);
+      --osd-bg: linear-gradient(180deg, rgba(28, 32, 39, 0.95) 0%, rgba(20, 23, 29, 0.92) 100%);
+      --osd-border: transparent;
+      --osd-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.09),
+        0 18px 40px -8px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --keycap-bg: rgba(255, 255, 255, 0.08);
+      --keycap-border: rgba(255, 255, 255, 0.12);
+      --keycap-off-text: #94a3b8;
+      --countdown-track: rgba(255, 255, 255, 0.14);
+      --countdown-stroke: color-mix(in srgb, var(--accent) 68%, var(--text-muted));
+    }
+
+    /* 同步主界面圆角体系（apple / pill / sharp） */
+    html[data-radius-preset="pill"] {
+      --r-card: 22px;
+      --r-pill: 14px;
+      --r-badge: 10px;
+      --r-tag: 999px;
+    }
+
+    html[data-radius-preset="sharp"] {
+      --r-card: 6px;
+      --r-pill: 4px;
+      --r-badge: 4px;
+      --r-tag: 4px;
+    }
+
+    /* 同步液态玻璃 2.0 主题材质（高通透微折射 + 柔和镜面内高光） */
+    html[data-style-preset="liquid-glass-2"]:not([data-performance-mode="concise"]) {
+      --card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 250, 254, 0.68) 100%);
+      --card-blur: blur(22px) saturate(180%) brightness(1.03);
+      --card-shadow:
+        inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.92),
+        inset -1px -1px 1px -1px rgba(255, 255, 255, 0.50),
+        0 0 0 0.5px rgba(15, 23, 42, 0.09),
+        0 14px 32px -10px rgba(15, 23, 42, 0.18);
+      --osd-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.80) 0%, rgba(248, 250, 254, 0.70) 100%);
+    }
+
+    html[data-theme="dark"][data-style-preset="liquid-glass-2"]:not([data-performance-mode="concise"]) {
+      --card-bg: linear-gradient(155deg, rgba(28, 31, 42, 0.78) 0%, rgba(20, 22, 30, 0.72) 100%);
+      --card-blur: blur(22px) saturate(165%);
+      --card-shadow:
+        inset 1px 1px 0.5px -0.5px rgba(255, 255, 255, 0.36),
+        inset -1px -1px 0.5px -0.5px rgba(255, 255, 255, 0.12),
+        0 0 0 0.5px rgba(0, 0, 0, 0.36),
+        0 16px 36px -10px rgba(0, 0, 0, 0.56);
+      --osd-bg: linear-gradient(155deg, rgba(28, 31, 42, 0.80) 0%, rgba(20, 22, 30, 0.74) 100%);
+    }
+
+    /* 简洁模式零模糊低耗降级 */
+    html[data-performance-mode="concise"] {
+      --card-bg: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.10);
+      --card-blur: none;
+      --card-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.14);
+      --osd-bg: #ffffff;
+      --osd-border: rgba(15, 23, 42, 0.10);
+      --osd-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.16);
+    }
+
+    html[data-theme="dark"][data-performance-mode="concise"] {
+      --card-bg: #191c22;
+      --card-border: rgba(255, 255, 255, 0.10);
+      --card-blur: none;
+      --card-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.48);
+      --osd-bg: #191c22;
+      --osd-border: rgba(255, 255, 255, 0.10);
+      --osd-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: "MiSans Semibold", "MiSans", "Microsoft YaHei UI", "Segoe UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      pointer-events: none;
+    }
+
+    /* ================= Toast Stack Mode (Bottom-Right, Unified OpenFlux Hub Card) ================= */
+    .toast-stage {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding: 12px 14px 12px 14px;
+      gap: 10px;
+    }
+    body[data-mode="toast"] .toast-stage {
+      display: flex;
+    }
+
+    .toast-card {
+      position: relative;
+      width: 316px;
+      border-radius: var(--r-card);
+      background: var(--card-bg);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      padding: 11px 13px 10px 13px;
+      overflow: hidden;
+      transform: translate3d(38px, 6px, 0) scale(0.95);
+      opacity: 0;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+      will-change: transform, opacity;
+    }
+
+    .toast-card.visible {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .toast-card.leaving {
+      transform: translate3d(28px, -4px, 0) scale(0.96);
+      opacity: 0;
+      transition: transform 210ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease;
+    }
+
+    .toast-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .toast-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--r-badge);
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--badge-shadow);
+    }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: "MiSans Medium", "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: var(--r-tag);
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .toast-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: var(--r-pill);
+      padding: 7px 10px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .toast-pill-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .toast-pill-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toast-pill-text strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .toast-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+      padding: 0 2px;
+    }
+
+    .toast-device-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    /* 嵌入页脚右侧的极简微圆环倒计时（完全贴合同心圆角卡片与当前主题色，无贴边条裁切感） */
+    .toast-countdown {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.85;
+    }
+
+    .toast-countdown-svg {
+      display: block;
+      transform: rotate(-90deg);
+    }
+
+    .toast-countdown-track {
+      fill: none;
+      stroke: var(--countdown-track);
+      stroke-width: 1.8;
+    }
+
+    .toast-countdown-arc {
+      fill: none;
+      stroke: var(--countdown-stroke);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-dasharray: 34.56;
+      stroke-dashoffset: 0;
+    }
+
+    /* ================= Lock Key OSD Mode (Bottom-Center, Unified OpenFlux Hub Pill) ================= */
+    .osd-stage {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    body[data-mode="osd"] .osd-stage {
+      display: flex;
+    }
+
+    .osd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 184px;
+      max-width: 244px;
+      padding: 11px 18px 11px 12px;
+      border-radius: 999px;
+      background: var(--osd-bg);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1px solid var(--osd-border);
+      box-shadow: var(--osd-shadow);
+      transform: translate3d(0, 14px, 0) scale(0.92);
+      opacity: 0;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 170ms ease;
+      will-change: transform, opacity;
+    }
+
+    .osd-pill.visible {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    .osd-pill.bump {
+      transform: translate3d(0, -2px, 0) scale(1.035);
+    }
+
+    .osd-keycap {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--keycap-bg);
+      border: 1px solid var(--keycap-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "MiSans Medium", "JetBrains Mono", "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--keycap-off-text);
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .osd-pill.is-on .osd-keycap {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .osd-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .osd-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .osd-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .osd-pill.is-on .osd-status {
+      color: var(--accent);
+    }
+
+    .osd-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    .osd-pill.is-on .osd-dot {
+      background: var(--accent);
+      opacity: 1;
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+  </style>
+</head>
+<body data-mode="toast">
+  <div id="toast-stage" class="toast-stage"></div>
+
+  <div id="osd-stage" class="osd-stage">
+    <div id="osd-pill" class="osd-pill">
+      <div id="osd-keycap" class="osd-keycap">AA</div>
+      <div class="osd-meta">
+        <div id="osd-label" class="osd-label">Caps Lock</div>
+        <div class="osd-status">
+          <span class="osd-dot"></span>
+          <span id="osd-state-text">已开启</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const bodyModeAttr = document.body.getAttribute('data-mode');
+      const mode = params.get('mode') === 'osd' || bodyModeAttr === 'osd' ? 'osd' : 'toast';
+      document.body.setAttribute('data-mode', mode);
+
+      const htmlThemeAttr = document.documentElement.getAttribute('data-theme');
+      const initialTheme =
+        params.get('theme') === 'dark' || (!params.get('theme') && htmlThemeAttr === 'dark')
+          ? 'dark'
+          : 'light';
+      document.documentElement.setAttribute('data-theme', initialTheme);
+
+      const toastStage = document.getElementById('toast-stage');
+      const osdPill = document.getElementById('osd-pill');
+      const osdKeycap = document.getElementById('osd-keycap');
+      const osdLabel = document.getElementById('osd-label');
+      const osdStateText = document.getElementById('osd-state-text');
+
+      const MAX_TOASTS = 3;
+      const activeToasts = [];
+      let toastUidSeq = 0;
+      let latestToastSeq = 0;
+      let latestOsdSeq = 0;
+      let toastIdleTimer = null;
+      let osdHideTimer = null;
+      let osdIdleTimer = null;
+      let osdBumpTimer = null;
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function applyOverlayTheme(themeInput) {
+        const root = document.documentElement;
+        if (typeof themeInput === 'string') {
+          const nextMode = themeInput === 'dark' ? 'dark' : 'light';
+          root.setAttribute('data-theme', nextMode);
+          root.style.removeProperty('--accent');
+          root.style.removeProperty('--accent-text');
+          return;
+        }
+        if (!themeInput || typeof themeInput !== 'object') return;
+        const nextMode = themeInput.mode === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-theme', nextMode);
+        if (themeInput.stylePreset) {
+          root.setAttribute('data-style-preset', String(themeInput.stylePreset));
+        }
+        if (themeInput.radiusScale) {
+          root.setAttribute('data-radius-preset', String(themeInput.radiusScale));
+        }
+        if (themeInput.performanceMode) {
+          root.setAttribute('data-performance-mode', themeInput.performanceMode === 'concise' ? 'concise' : 'high');
+        }
+        if (themeInput.accent) {
+          root.style.setProperty('--accent', String(themeInput.accent));
+        }
+        if (themeInput.accentText) {
+          root.style.setProperty('--accent-text', String(themeInput.accentText));
+        }
+      }
+
+      function buildBrandSvg() {
+        return (
+          '<svg width="18" height="18" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<rect x="14" y="28" width="60" height="18" rx="9" fill="currentColor"/>' +
+            '<rect x="26" y="54" width="60" height="18" rx="9" fill="currentColor" fill-opacity="0.42"/>' +
+          '</svg>'
+        );
+      }
+      const COUNTDOWN_CIRCUMFERENCE = 34.56;
+      const KEYBOARD_SVG = '<svg class="toast-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8 15h8"/></svg>';
+
+      function scheduleToastIdleCheck() {
+        clearTimeout(toastIdleTimer);
+        if (activeToasts.length === 0) {
+          const seqAtSchedule = latestToastSeq;
+          toastIdleTimer = setTimeout(() => {
+            if (activeToasts.length === 0 && latestToastSeq === seqAtSchedule) {
+              window.overlayAPI?.notifyIdle('toast', seqAtSchedule);
+            }
+          }, 240);
+        }
+      }
+
+      function removeToastEntry(entry) {
+        if (!entry || entry.removed) return;
+        entry.removed = true;
+        clearTimeout(entry.timer);
+        entry.el.classList.remove('visible');
+        entry.el.classList.add('leaving');
+        const idx = activeToasts.indexOf(entry);
+        if (idx >= 0) activeToasts.splice(idx, 1);
+        setTimeout(() => {
+          entry.el.remove();
+          scheduleToastIdleCheck();
+        }, 220);
+      }
+
+      function pushToast(payload) {
+        clearTimeout(toastIdleTimer);
+        if (typeof payload?.seq === 'number') {
+          latestToastSeq = payload.seq;
+        }
+        const title = String(payload?.title || 'OpenFlux Hub');
+        const body = String(payload?.body || '');
+        const badge = payload?.badge ? String(payload.badge) : '';
+        const subtitle = payload?.subtitle ? String(payload.subtitle) : '';
+        const duration = Math.max(1200, Math.min(8000, Number(payload?.duration) || 2800));
+
+        // Trim oldest if stack exceeds MAX_TOASTS
+        while (activeToasts.length >= MAX_TOASTS) {
+          removeToastEntry(activeToasts[0]);
+        }
+
+        const card = document.createElement('div');
+        card.className = 'toast-card';
+        const formattedBody = escapeHtml(body).replace(/([「【][^」】]+[」】])/g, '<strong>$1</strong>');
+
+        toastUidSeq += 1;
+        card.innerHTML =
+          '<div class="toast-header">' +
+            '<div class="toast-title-group">' +
+              '<div class="brand-badge">' + buildBrandSvg() + '</div>' +
+              '<div class="toast-title">' + escapeHtml(title) + '</div>' +
+            '</div>' +
+            (badge ? '<div class="toast-tag">' + escapeHtml(badge) + '</div>' : '') +
+          '</div>' +
+          '<div class="toast-pill">' +
+            KEYBOARD_SVG +
+            '<div class="toast-pill-text">' + formattedBody + '</div>' +
+          '</div>' +
+          '<div class="toast-footer">' +
+            '<div class="toast-device-sub">' + escapeHtml(subtitle || 'OpenFlux Hub') + '</div>' +
+            '<div class="toast-countdown" aria-hidden="true">' +
+              '<svg class="toast-countdown-svg" width="13" height="13" viewBox="0 0 16 16">' +
+                '<circle class="toast-countdown-track" cx="8" cy="8" r="5.5" />' +
+                '<circle class="toast-countdown-arc" cx="8" cy="8" r="5.5" />' +
+              '</svg>' +
+            '</div>' +
+          '</div>';
+
+        toastStage.appendChild(card);
+
+        const arc = card.querySelector('.toast-countdown-arc');
+        const entry = {
+          el: card,
+          removed: false,
+          timer: null,
+        };
+        activeToasts.push(entry);
+
+        requestAnimationFrame(() => {
+          card.classList.add('visible');
+          if (arc) {
+            arc.style.transition = 'stroke-dashoffset ' + duration + 'ms linear';
+            requestAnimationFrame(() => {
+              arc.style.strokeDashoffset = String(COUNTDOWN_CIRCUMFERENCE);
+            });
+          }
+        });
+
+        entry.timer = setTimeout(() => {
+          removeToastEntry(entry);
+        }, duration);
+      }
+
+      function showLockOsd(payload) {
+        if (typeof payload?.seq === 'number') {
+          latestOsdSeq = payload.seq;
+        }
+        const seqForThisOsd = latestOsdSeq;
+        const key = String(payload?.key || 'CapsLock');
+        const active = Boolean(payload?.active);
+        const label = String(payload?.label || key);
+        const stateText = String(payload?.stateText || (active ? '已开启' : '已关闭'));
+        const duration = Math.max(900, Math.min(4000, Number(payload?.duration) || 1450));
+
+        let glyph = active ? 'AA' : 'aa';
+        if (key === 'NumLock') glyph = active ? '1' : '1';
+        if (key === 'ScrollLock') glyph = '⇳';
+
+        osdKeycap.textContent = glyph;
+        osdLabel.textContent = label;
+        osdStateText.textContent = stateText;
+        osdPill.classList.toggle('is-on', active);
+
+        clearTimeout(osdHideTimer);
+        clearTimeout(osdIdleTimer);
+        clearTimeout(osdBumpTimer);
+
+        if (osdPill.classList.contains('visible')) {
+          osdPill.classList.add('bump');
+          osdBumpTimer = setTimeout(() => osdPill.classList.remove('bump'), 130);
+        } else {
+          requestAnimationFrame(() => {
+            osdPill.classList.add('visible');
+          });
+        }
+
+        osdHideTimer = setTimeout(() => {
+          osdPill.classList.remove('visible');
+          osdPill.classList.remove('bump');
+          osdIdleTimer = setTimeout(() => {
+            if (latestOsdSeq === seqForThisOsd) {
+              window.overlayAPI?.notifyIdle('osd', seqForThisOsd);
+            }
+          }, 220);
+        }, duration);
+      }
+
+      function clearAll() {
+        clearTimeout(toastIdleTimer);
+        while (activeToasts.length > 0) {
+          const entry = activeToasts.shift();
+          clearTimeout(entry.timer);
+          entry.removed = true;
+          entry.el.remove();
+        }
+        clearTimeout(osdHideTimer);
+        clearTimeout(osdIdleTimer);
+        clearTimeout(osdBumpTimer);
+        osdPill.classList.remove('visible', 'bump');
+      }
+
+      if (window.overlayAPI) {
+        window.overlayAPI.onToast((payload) => {
+          if (mode === 'toast') pushToast(payload);
+        });
+        window.overlayAPI.onLockOsd((payload) => {
+          if (mode === 'osd') showLockOsd(payload);
+        });
+        window.overlayAPI.onTheme((theme) => {
+          applyOverlayTheme(theme);
+        });
+        window.overlayAPI.onClear(() => {
+          clearAll();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

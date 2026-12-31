@@ -1,0 +1,261 @@
+// USB HID Keyboard Usage -> 键码映射表 (对齐星闪官方 @sparklinkplayjoy/protocol-keyboard-v2 与官网键值规范)
+// 包含 16-bit 完整键码：基础键 (0x0004~0x00E7)、特殊键 (0x0000~0x0001, 0xF100~0xF103)、多媒体 (0x206F~0x2223)、
+// 灯效控制 (0xF300~0xF318)、系统控制 (0xF200~0xF209)、宏按键 (0xF500~0xF50F) 与鼠标动作 (0x4100~0x4B01)。
+
+export const HID_KEYCODES = {
+  // 字母
+  KeyA: 0x04, KeyB: 0x05, KeyC: 0x06, KeyD: 0x07, KeyE: 0x08, KeyF: 0x09,
+  KeyG: 0x0a, KeyH: 0x0b, KeyI: 0x0c, KeyJ: 0x0d, KeyK: 0x0e, KeyL: 0x0f,
+  KeyM: 0x10, KeyN: 0x11, KeyO: 0x12, KeyP: 0x13, KeyQ: 0x14, KeyR: 0x15,
+  KeyS: 0x16, KeyT: 0x17, KeyU: 0x18, KeyV: 0x19, KeyW: 0x1a, KeyX: 0x1b,
+  KeyY: 0x1c, KeyZ: 0x1d,
+  // 数字行
+  Digit1: 0x1e, Digit2: 0x1f, Digit3: 0x20, Digit4: 0x21, Digit5: 0x22,
+  Digit6: 0x23, Digit7: 0x24, Digit8: 0x25, Digit9: 0x26, Digit0: 0x27,
+  // 控制键与符号
+  Enter: 0x28, Escape: 0x29, Backspace: 0x2a, Tab: 0x2b, Space: 0x2c,
+  Minus: 0x2d, Equal: 0x2e, BracketLeft: 0x2f, BracketRight: 0x30,
+  Backslash: 0x31, Semicolon: 0x33, Quote: 0x34, Backquote: 0x35,
+  Comma: 0x36, Period: 0x37, Slash: 0x38, CapsLock: 0x39,
+  // 修饰键
+  ControlLeft: 0xe0, ShiftLeft: 0xe1, AltLeft: 0xe2, MetaLeft: 0xe3,
+  ControlRight: 0xe4, ShiftRight: 0xe5, AltRight: 0xe6, MetaRight: 0xe7,
+  ContextMenu: 0x65,
+  // 功能键 F1 ~ F12
+  F1: 0x3a, F2: 0x3b, F3: 0x3c, F4: 0x3d, F5: 0x3e, F6: 0x3f,
+  F7: 0x40, F8: 0x41, F9: 0x42, F10: 0x43, F11: 0x44, F12: 0x45,
+  // 导航与编辑
+  PrintScreen: 0x46, ScrollLock: 0x47, Pause: 0x48, Insert: 0x49,
+  Home: 0x4a, PageUp: 0x4b, Delete: 0x4c, End: 0x4d, PageDown: 0x4e,
+  ArrowRight: 0x4f, ArrowLeft: 0x50, ArrowDown: 0x51, ArrowUp: 0x52,
+  // 小键盘
+  NumLock: 0x53, NumpadDivide: 0x54, NumpadMultiply: 0x55, NumpadSubtract: 0x56,
+  NumpadAdd: 0x57, NumpadEnter: 0x58, Numpad1: 0x59, Numpad2: 0x5a,
+  Numpad3: 0x5b, Numpad4: 0x5c, Numpad5: 0x5d, Numpad6: 0x5e,
+  Numpad7: 0x5f, Numpad8: 0x60, Numpad9: 0x61, Numpad0: 0x62,
+  NumpadDecimal: 0x63,
+
+  // 1. 特殊键 (星闪官方私有 16-bit 规范)
+  None: 0x0000, PassThrough: 0x0001, Trans: 0x0001, Transparent: 0x0001,
+  Fn0: 0xf100, Fn1: 0xf101, Fn2: 0xf102, Fn3: 0xf103, Fn: 0xf101,
+
+  // 2. 系统功能 (System, 0x1152~0x1815)
+  MCON: 0x1152, WTMG: 0x1329, TaskView: 0x1329,
+  WDSK: 0x1807, WFIL: 0x1808, WCMD: 0x1815,
+
+  // 3. 多媒体按键 (Consumer / Media, 0x206F ~ 0x2223)
+  BrightnessUp: 0x206f,
+  BrightnessDown: 0x2070,
+  MediaNext: 0x20b5,
+  MediaPrev: 0x20b6,
+  MediaStop: 0x20b7,
+  MediaPlay: 0x20cd,
+  MediaPause: 0x20cd,
+  MediaPlayPause: 0x20cd,
+  VolumeMute: 0x20e2,
+  VolumeUp: 0x20e9,
+  VolumeDown: 0x20ea,
+  MediaMusic: 0x2183,
+  Mail: 0x218a,
+  Calculator: 0x2192,
+  MyComputer: 0x2194,
+  BrowserHome: 0x2223,
+
+  // 4. 灯效按键 (主键盘灯效 0xF300 ~ 0xF308)
+  LightModeNext: 0xf300,
+  LightColorCycle: 0xf301,
+  LightBrightUp: 0xf302,
+  LightBrightDown: 0xf303,
+  LightSpeedUp: 0xf304,
+  LightSpeedDown: 0xf305,
+  LightModePrev: 0xf306,
+  LightToggle: 0xf307,
+  LightDirCycle: 0xf308,
+
+  // 装饰灯1 / 底板氛围灯 (0xF310 ~ 0xF318)
+  UnderglowModeNext: 0xf310,
+  UnderglowColor: 0xf311,
+  UnderglowBrightUp: 0xf312,
+  UnderglowBrightDown: 0xf313,
+  UnderglowSpeedUp: 0xf314,
+  UnderglowSpeedDown: 0xf315,
+  UnderglowModePrev: 0xf316,
+  UnderglowToggle: 0xf317,
+  UnderglowDir: 0xf318,
+  SleepDelay: 0xf300,
+  LightBreathStatic: 0xf300,
+  LightReset: 0xf300,
+
+  // 5. 控制类按键 (0xF200 ~ 0xF209)
+  ResetFactory: 0xf200,
+  SystemWin: 0xf201,
+  SystemMac: 0xf202,
+  CalibrationAxis: 0xf203,
+  Profile1: 0xf205,
+  Profile2: 0xf206,
+  Profile3: 0xf207,
+  Profile4: 0xf208,
+  WinLock: 0xf209,
+  LoopMode: 0xf20a,
+
+  // 6. 鼠标动作 (0x4100 ~ 0x4B01)
+  MouseLeft: 0x4100,
+  MouseRight: 0x4200,
+  MouseMiddle: 0x4300,
+  MouseForward: 0x4400,
+  MouseBackward: 0x4500,
+  MouseMoveLeft: 0x4600,
+  MouseMoveRight: 0x4700,
+  MouseMoveUp: 0x4800,
+  MouseMoveDown: 0x4900,
+  MouseScrollUp: 0x4a01,
+  MouseScrollDown: 0x4b01,
+
+  // 7. 宏按键 (M0 ~ M15, 0xF500 ~ 0xF50F)
+  M0: 0xf500, M1: 0xf501, M2: 0xf502, M3: 0xf503, M4: 0xf504,
+  M5: 0xf505, M6: 0xf506, M7: 0xf507, M8: 0xf508, M9: 0xf509,
+  M10: 0xf50a, M11: 0xf50b, M12: 0xf50c, M13: 0xf50d, M14: 0xf50e,
+  M15: 0xf50f,
+  Macro0: 0xf500, Macro1: 0xf501, Macro2: 0xf502, Macro3: 0xf503,
+  Macro4: 0xf504, Macro5: 0xf505, Macro6: 0xf506, Macro7: 0xf507,
+  Macro8: 0xf508, Macro9: 0xf509, Macro10: 0xf50a, Macro11: 0xf50b,
+  Macro12: 0xf50c, Macro13: 0xf50d, Macro14: 0xf50e, Macro15: 0xf50f,
+};
+
+// 依据 keycode 反查显示标签 (兼容星闪官方 16-bit 编码与标准 HID)
+export const KEYCODE_LABELS = {
+  0x0000: '无',
+  0x0001: '△',
+  0x0004: 'A', 0x0005: 'B', 0x0006: 'C', 0x0007: 'D', 0x0008: 'E', 0x0009: 'F',
+  0x000a: 'G', 0x000b: 'H', 0x000c: 'I', 0x000d: 'J', 0x000e: 'K', 0x000f: 'L',
+  0x0010: 'M', 0x0011: 'N', 0x0012: 'O', 0x0013: 'P', 0x0014: 'Q', 0x0015: 'R',
+  0x0016: 'S', 0x0017: 'T', 0x0018: 'U', 0x0019: 'V', 0x001a: 'W', 0x001b: 'X',
+  0x001c: 'Y', 0x001d: 'Z',
+  0x001e: '1', 0x001f: '2', 0x0020: '3', 0x0021: '4', 0x0022: '5',
+  0x0023: '6', 0x0024: '7', 0x0025: '8', 0x0026: '9', 0x0027: '0',
+  0x0028: 'Enter', 0x0029: 'Esc', 0x002a: 'Backspace', 0x002b: 'Tab', 0x002c: 'Space',
+  0x002d: '-', 0x002e: '=', 0x002f: '[', 0x0030: ']', 0x0031: '\\',
+  0x0033: ';', 0x0034: "'", 0x0035: '`', 0x0036: ',', 0x0037: '.', 0x0038: '/',
+  0x0039: 'Caps', 0x003a: 'F1', 0x003b: 'F2', 0x003c: 'F3', 0x003d: 'F4',
+  0x003e: 'F5', 0x003f: 'F6', 0x0040: 'F7', 0x0041: 'F8', 0x0042: 'F9',
+  0x0043: 'F10', 0x0044: 'F11', 0x0045: 'F12',
+  0x0046: 'PrtScr', 0x0047: 'Scroll', 0x0048: 'Pause',
+  0x0049: 'Ins', 0x004a: 'Home', 0x004b: 'PgUp', 0x004c: 'Del',
+  0x004d: 'End', 0x004e: 'PgDn', 0x004f: '→', 0x0050: '←', 0x0051: '↓', 0x0052: '↑',
+  0x0053: 'NumLock', 0x0054: 'P/', 0x0055: 'P*', 0x0056: 'P-',
+  0x0057: 'P+', 0x0058: 'PEnter', 0x0059: 'P1', 0x005a: 'P2',
+  0x005b: 'P3', 0x005c: 'P4', 0x005d: 'P5', 0x005e: 'P6',
+  0x005f: 'P7', 0x0060: 'P8', 0x0061: 'P9', 0x0062: 'P0', 0x0063: 'P.',
+  0x0065: 'Menu',
+  0x00e0: 'L-Ctrl', 0x00e1: 'L-Shift', 0x00e2: 'L-Alt', 0x00e3: 'L-Gui',
+  0x00e4: 'R-Ctrl', 0x00e5: 'R-Shift', 0x00e6: 'R-Alt', 0x00e7: 'R-Gui',
+
+  // 特殊
+  0xf100: 'Fn0', 0xf101: 'Fn', 0xf102: 'Fn2', 0xf103: 'Fn3',
+
+  // 多媒体 (星闪官方 16-bit 规范)
+  0x206f: '亮度+',
+  0x2070: '亮度-',
+  0x20b5: '下一曲',
+  0x20b6: '上一曲',
+  0x20b7: '停止播放',
+  0x20cd: '播/暂',
+  0x20e2: '静音',
+  0x20e9: '音量+',
+  0x20ea: '音量-',
+  0x2183: '音乐',
+  0x218a: '邮件',
+  0x2192: '计算器',
+  0x2194: '我的电脑',
+  0x2223: '浏览器',
+
+  // 灯效
+  0xf300: '灯效+',
+  0xf301: '颜色',
+  0xf302: '亮度+',
+  0xf303: '亮度-',
+  0xf304: '速度+',
+  0xf305: '速度-',
+  0xf306: '灯效-',
+  0xf307: '背光开关',
+  0xf308: '方向',
+  0xf310: '底灯模式+',
+  0xf311: '底灯颜色',
+  0xf312: '底灯亮度+',
+  0xf313: '底灯亮度-',
+  0xf314: '底灯速度+',
+  0xf315: '底灯速度-',
+  0xf316: '底灯模式-',
+  0xf317: '底灯开关',
+  0xf318: '底灯方向',
+
+  // 控制
+  0xf200: '恢复出厂',
+  0xf201: 'Win模式',
+  0xf202: 'Mac模式',
+  0xf203: '磁轴校准',
+  0xf205: '配置 1',
+  0xf206: '配置 2',
+  0xf207: '配置 3',
+  0xf208: '配置 4',
+  0xf209: '锁Win',
+  0xf20a: '循环模式',
+
+  // 鼠标
+  0x4100: '鼠标左键', 0x4200: '鼠标右键', 0x4300: '鼠标中键',
+  0x4400: '前进', 0x4500: '后退',
+
+  // 宏
+  0xf500: 'M0', 0xf501: 'M1', 0xf502: 'M2', 0xf503: 'M3', 0xf504: 'M4',
+  0xf505: 'M5', 0xf506: 'M6', 0xf507: 'M7', 0xf508: 'M8', 0xf509: 'M9',
+  0xf50a: 'M10', 0xf50b: 'M11', 0xf50c: 'M12', 0xf50d: 'M13', 0xf50e: 'M14',
+  0xf50f: 'M15',
+
+  // 容错兼容旧单字节键码反查
+  0x70: '亮度-', 0x71: '亮度+', 0x72: '下一曲', 0x73: '上一曲',
+  0x74: '播放', 0x75: '暂停', 0x76: '播/暂', 0x77: '静音',
+  0x78: '音量+', 0x79: '音量-', 0x7a: '音乐', 0x7b: '邮件',
+  0x7c: '计算器', 0x7d: '我的电脑', 0x7e: '浏览器',
+  0x90: '背光开关', 0x91: '灯效+', 0x92: '灯效-',
+  0x93: '亮度+', 0x94: '亮度-', 0x95: '速度+', 0x96: '速度-',
+  0x97: '颜色', 0x98: '方向', 0x99: '底灯开关', 0xb0: '恢复出厂',
+  0xb1: 'Win模式', 0xb2: 'Mac模式',
+};
+
+// 依据 16-bit 硬件键码逆向解密为完整的 UI 按键项 (用于硬件回读后还原 UI 显示)
+export function resolveHwKeycodeToItem(keycode) {
+  if (keycode === undefined || keycode === null) return null;
+  const num = Number(keycode);
+  if (num === 0) return { id: 'None', label: '无', isBlank: true, keycode: 0 };
+  if (num === 1) return { id: 'PassThrough', label: '△', isPassThrough: true, keycode: 1 };
+
+  // 查 KEYCODE_LABELS
+  const label = KEYCODE_LABELS[num];
+  
+  // 查 HID_KEYCODES 反查 keyId
+  let matchedId = null;
+  for (const [id, code] of Object.entries(HID_KEYCODES)) {
+    if (code === num) {
+      matchedId = id;
+      break;
+    }
+  }
+
+  // 严格合法性门禁：若既无标签、又无标准 keyId，且属于明显错位的非物理键码 (如 0x100, 0x300, 0x3230 等固件/SN误报伪键码)
+  // 坚决判定为无效非法键码 (null)，严禁作为用户自定义改键展示
+  const isLegitHidRange = (num >= 0x04 && num <= 0x9F) || (num >= 0xE0 && num <= 0xE7);
+  const isLegitMediaRange = (num >= 0x2000 && num <= 0x21FF);
+  const isLegitSparkLinkFunc = (num >= 0xF100 && num <= 0xF3FF);
+
+  if (!label && !matchedId && !isLegitHidRange && !isLegitMediaRange && !isLegitSparkLinkFunc) {
+    return null;
+  }
+
+  return {
+    id: matchedId || `Key_${num.toString(16).toUpperCase()}`,
+    label: label || `0x${num.toString(16).toUpperCase()}`,
+    isPassThrough: num === 1,
+    isBlank: num === 0,
+    keycode: num,
+  };
+}

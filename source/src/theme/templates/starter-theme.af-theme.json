@@ -1,0 +1,85 @@
+{
+  "sdkVersion": "1.0.0",
+  "meta": {
+    "id": "studio-cobalt",
+    "name": "Studio Cobalt 钴蓝工作室",
+    "version": "1.1.0",
+    "author": "AstraFlux SDK",
+    "description": "面向精密外设调校的 SDK 入门示例主题：融合苹果圆角毛玻璃、庞门正道标题与机械斜角键帽。"
+  },
+  "colorMode": "system",
+  "palette": {
+    "modeType": "tinted",
+    "light": {
+      "accent": "#2563EB",
+      "accentHover": "#1D4ED8",
+      "accentText": "#FFFFFF",
+      "surfaceCanvas": "#E9EEF6",
+      "surfaceCard": "#FFFFFF",
+      "surfaceElevated": "#F3F6FB",
+      "textPrimary": "#111827",
+      "textSecondary": "#4B5563",
+      "textMuted": "#6B7280",
+      "borderHairline": "rgba(17, 24, 39, 0.10)"
+    },
+    "dark": {
+      "accent": "#60A5FA",
+      "accentHover": "#3B82F6",
+      "accentText": "#0B1220",
+      "surfaceCanvas": "#10141C",
+      "surfaceCard": "#171D28",
+      "surfaceElevated": "#202838",
+      "textPrimary": "#F1F5F9",
+      "textSecondary": "#94A3B8",
+      "textMuted": "#64748B",
+      "borderHairline": "rgba(148, 163, 184, 0.14)"
+    }
+  },
+  "typography": {
+    "uiFont": "noto-sans",
+    "titleFont": "pangmen",
+    "monoFont": "jetbrains-mono",
+    "baseSizeScale": 1.0,
+    "textContrast": "enhanced"
+  },
+  "style": {
+    "preset": "apple-glass",
+    "radiusScale": "apple",
+    "glassOpacity": 0.76,
+    "glassBlur": 20,
+    "borderStyle": "hairline",
+    "borderWidth": 1
+  },
+  "surfaces": {
+    "glassOptics": "balanced",
+    "glassOverlayMode": "liquid"
+  },
+  "components": {
+    "button": { "variant": "soft", "radiusMode": "inherit" },
+    "card": { "elevation": "glass", "borderStyle": "hairline" },
+    "panel": { "variant": "glass" },
+    "sidebar": { "activeIndicator": "left-bar", "density": "comfortable" },
+    "input": { "variant": "filled" },
+    "switch": { "trackStyle": "apple-pill" },
+    "slider": { "thumbStyle": "pill" },
+    "badge": { "variant": "soft" },
+    "modal": { "backdropStyle": "blur" },
+    "tabs": { "variant": "pill" },
+    "keycap": { "style": "mechanical-bevel" }
+  },
+  "motion": {
+    "enabled": true,
+    "pageTransition": "slide-fade",
+    "componentEntrance": true,
+    "pressFeedback": true,
+    "sidebarSlide": true,
+    "hoverLift": true
+  },
+  "switchSvgStyle": "crystal",
+  "switchDotGrid": false,
+  "switchMagneticLines": false,
+  "preview": {
+    "tagline": "STUDIO COBALT",
+    "badge": "SDK STARTER"
+  }
+}

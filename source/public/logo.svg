@@ -1,0 +1,35 @@
+<svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 底座微晶白竖向微渐变（零阴影、极简通透） -->
+    <linearGradient id="sq_bg" x1="256" y1="32" x2="256" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#F8F9FB" />
+      <stop offset="100%" stop-color="#F1F3F6" />
+    </linearGradient>
+
+    <!-- 底座细腻中性灰描边 -->
+    <linearGradient id="sq_stroke" x1="256" y1="32" x2="256" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E3E6EC" />
+      <stop offset="100%" stop-color="#D2D6DF" />
+    </linearGradient>
+  </defs>
+
+  <!-- 1. 圆角底座：448x448（四周留白 32px，防止系统裁切） -->
+  <rect
+    x="32" y="32"
+    width="448" height="448"
+    rx="108" ry="108"
+    fill="url(#sq_bg)"
+    stroke="url(#sq_stroke)"
+    stroke-width="3.5"
+  />
+
+  <!-- 2. 双子极简黑白灰胶囊（视觉居中于 256, 256） -->
+  <g>
+    <!-- 上轨：墨黑主胶囊 -->
+    <rect x="112" y="168" width="240" height="72" rx="36" ry="36" fill="#18191C" />
+
+    <!-- 下轨：中性灰伴胶囊（0.42 不透明度，浅底合成约 #9B9CA0） -->
+    <rect x="160" y="272" width="240" height="72" rx="36" ry="36" fill="#18191C" fill-opacity="0.42" />
+  </g>
+</svg>

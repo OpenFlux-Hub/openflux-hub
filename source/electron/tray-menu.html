@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <title>OpenFlux Hub Tray Menu</title>
+  <style>
+    :root {
+      --r-card: 16px;
+      --r-item: 11px;
+      --r-pill: 999px;
+      --menu-bg: linear-gradient(180deg, rgba(252, 253, 255, 0.985) 0%, rgba(244, 246, 249, 0.985) 100%);
+      --menu-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        0 4px 12px -3px rgba(15, 23, 42, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      --divider: rgba(15, 23, 42, 0.08);
+      --item-hover: rgba(15, 23, 42, 0.055);
+      --item-bg: rgba(15, 23, 42, 0.032);
+      --pill-bg: rgba(15, 23, 42, 0.06);
+      --text-primary: #141518;
+      --text-secondary: #525866;
+      --text-muted: #848b99;
+      --accent: #1b1c1d;
+      --accent-text: #ffffff;
+      --accent-soft: color-mix(in srgb, var(--accent) 11%, transparent);
+      --switch-off: rgba(15, 23, 42, 0.18);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.1);
+      --warn: #f97316;
+      --ok: #22c55e;
+      --track-bg: rgba(15, 23, 42, 0.1);
+    }
+
+    html[data-theme="dark"] {
+      --menu-bg: linear-gradient(180deg, rgba(26, 30, 37, 0.985) 0%, rgba(19, 22, 28, 0.985) 100%);
+      --menu-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.10),
+        0 4px 12px -3px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --divider: rgba(255, 255, 255, 0.08);
+      --item-hover: rgba(255, 255, 255, 0.075);
+      --item-bg: rgba(255, 255, 255, 0.042);
+      --pill-bg: rgba(255, 255, 255, 0.085);
+      --text-primary: #f4f5f7;
+      --text-secondary: #a8b0bf;
+      --text-muted: #7b8394;
+      --accent: #f4f5f7;
+      --accent-text: #111318;
+      --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+      --switch-off: rgba(255, 255, 255, 0.2);
+      --track-bg: rgba(255, 255, 255, 0.12);
+    }
+
+    html[data-radius-preset="pill"] {
+      --r-card: 20px;
+      --r-item: 13px;
+    }
+
+    html[data-radius-preset="sharp"] {
+      --r-card: 6px;
+      --r-item: 4px;
+      --r-pill: 4px;
+    }
+
+    html[data-style-preset="liquid-glass-2"]:not([data-performance-mode="concise"]) {
+      --menu-bg: linear-gradient(155deg, rgba(252, 253, 255, 0.985) 0%, rgba(244, 247, 252, 0.985) 100%);
+    }
+
+    html[data-theme="dark"][data-style-preset="liquid-glass-2"]:not([data-performance-mode="concise"]) {
+      --menu-bg: linear-gradient(155deg, rgba(26, 29, 39, 0.985) 0%, rgba(18, 20, 28, 0.985) 100%);
+    }
+
+    html[data-performance-mode="concise"] {
+      --menu-bg: rgba(252, 253, 255, 0.99);
+    }
+
+    html[data-theme="dark"][data-performance-mode="concise"] {
+      --menu-bg: rgba(24, 28, 35, 0.99);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "MiSans", "Noto Sans SC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .shell {
+      padding: 14px 16px 18px;
+    }
+
+    .card {
+      background: var(--menu-bg);
+      border-radius: var(--r-card);
+      box-shadow: var(--menu-shadow);
+      overflow: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      isolation: isolate;
+      transform: translateZ(0);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--item-bg);
+      border: 1px solid var(--divider);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      background: var(--pill-bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--item-hover);
+      color: var(--text-primary);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 0 2px;
+    }
+
+    .devices {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 224px;
+      overflow-y: auto;
+      padding-right: 1px;
+    }
+
+    .devices::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .devices::-webkit-scrollbar-thumb {
+      background: var(--divider);
+      border-radius: 99px;
+    }
+
+    .device-row {
+      width: 100%;
+      border: none;
+      text-align: left;
+      background: var(--item-bg);
+      border-radius: var(--r-item);
+      padding: 8px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--text-primary);
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .device-row:hover {
+      background: var(--item-hover);
+    }
+
+    .device-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .device-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .dot.online {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+    }
+
+    .device-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conn-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: var(--r-pill);
+      background: var(--pill-bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .battery-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .battery-track {
+      flex: 1;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      overflow: hidden;
+    }
+
+    .battery-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 180ms ease;
+    }
+
+    .battery-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .battery-muted {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pin-btn {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--divider);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 140ms ease;
+    }
+
+    .pin-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+
+    .pin-btn.pinned {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .sleep-pill {
+      font-size: 9.5px;
+      font-weight: 500;
+      padding: 1px 5px;
+      border-radius: var(--r-pill);
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .demo-pill {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: var(--r-pill);
+      background: rgba(56, 189, 248, 0.16);
+      color: #0284c7;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .demo-pill {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .empty-box {
+      padding: 14px 10px;
+      border-radius: var(--r-item);
+      background: var(--item-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .menu-row {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      border-radius: var(--r-item);
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .menu-row:hover {
+      background: var(--item-hover);
+    }
+
+    .menu-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .menu-row.danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .switch-pill {
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background-color 160ms ease;
+    }
+
+    .switch-pill.on {
+      background: var(--accent);
+    }
+
+    .switch-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 160ms ease;
+    }
+
+    .switch-pill.on .switch-thumb {
+      transform: translateX(13px);
+      background: var(--accent-text);
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 2px 9px 3px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .meta-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    .link-btn:hover {
+      color: var(--text-primary);
+      text-decoration: underline;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="rootShell">
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="28" width="60" height="18" rx="9" fill="currentColor" />
+              <rect x="26" y="54" width="60" height="18" rx="9" fill="currentColor" fill-opacity="0.42" />
+            </svg>
+          </div>
+          <span class="brand-title">OpenFlux Hub</span>
+        </div>
+        <div class="header-right">
+          <span class="badge" id="deviceCountBadge">0 在线</span>
+          <button type="button" class="icon-btn" id="refreshBtn" title="立即刷新设备电量" style="display: none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="devices" id="devicesContainer"></div>
+
+      <div class="divider"></div>
+
+      <button type="button" class="menu-row" id="autoSwitchBtn">
+        <span class="menu-row-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <path d="M10 17.5H6a2 2 0 0 1-2-2V14" />
+          </svg>
+          <span>自动切换板载</span>
+        </span>
+        <span class="switch-pill" id="autoSwitchPill"><span class="switch-thumb"></span></span>
+      </button>
+
+      <div class="meta-strip" id="batteryMetaStrip" style="display: none;">
+        <span id="batteryRefreshLabel">每 2 分钟刷新 · 休眠暂停</span>
+        <div class="meta-links">
+          <button type="button" class="link-btn" id="batterySettingsBtn">电量设置</button>
+          <button type="button" class="link-btn" id="rgbLowBatteryBtn" style="display: none;">低电灯效</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="footer-actions">
+        <button type="button" class="menu-row" id="openMainBtn">
+          <span class="menu-row-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <path d="M3 9h18" />
+            </svg>
+            <span id="openMainLabel">打开 OpenFlux Hub</span>
+          </span>
+        </button>
+        <button type="button" class="menu-row danger" id="quitBtn">
+          <span class="menu-row-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span id="quitLabel">退出程序</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const api = window.trayMenuAPI;
+      const rootShell = document.getElementById('rootShell');
+      const devicesContainer = document.getElementById('devicesContainer');
+      const deviceCountBadge = document.getElementById('deviceCountBadge');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const autoSwitchBtn = document.getElementById('autoSwitchBtn');
+      const autoSwitchPill = document.getElementById('autoSwitchPill');
+      const batteryMetaStrip = document.getElementById('batteryMetaStrip');
+      const batteryRefreshLabel = document.getElementById('batteryRefreshLabel');
+      const batterySettingsBtn = document.getElementById('batterySettingsBtn');
+      const rgbLowBatteryBtn = document.getElementById('rgbLowBatteryBtn');
+      const openMainBtn = document.getElementById('openMainBtn');
+      const quitBtn = document.getElementById('quitBtn');
+      const autoSwitchLabel = autoSwitchBtn.querySelector('.menu-row-left > span');
+      const openMainLabel = document.getElementById('openMainLabel');
+      const quitLabel = document.getElementById('quitLabel');
+
+      const TRAY_I18N = {
+        'zh-CN': {
+          online: (n) => `${n} 在线`,
+          refreshTitle: '立即刷新设备电量',
+          autoSwitch: '自动切换板载',
+          batterySettings: '电量设置',
+          rgbLowBattery: '低电灯效',
+          openMain: '打开 OpenFlux Hub',
+          quit: '退出程序',
+          empty: '未检测到兼容外设（等待接入）',
+          fallbackDev: '兼容外设',
+          demo: '演示',
+          wired: '有线',
+          wireless: '无线',
+          wiredPower: '有线供电',
+          noBattery: '无电量上报',
+          sleeping: '休眠',
+          pin: '钉选',
+          pinned: '已钉选',
+          pinTitle: '钉选此设备电量到任务栏图标',
+          unpinTitle: '取消钉选（恢复自动显示最低电量）',
+          paused: '已暂停（休眠/锁屏）',
+          refreshFmt: (m, l, c) => `每 ${m} 分钟刷新 · 提醒 ${l}%/${c}%`,
+        },
+        'en-US': {
+          online: (n) => `${n} online`,
+          refreshTitle: 'Refresh device battery now',
+          autoSwitch: 'Auto Profile Switch',
+          batterySettings: 'Battery Settings',
+          rgbLowBattery: 'Low Battery RGB',
+          openMain: 'Open OpenFlux Hub',
+          quit: 'Quit',
+          empty: 'No compatible devices detected',
+          fallbackDev: 'Peripheral',
+          demo: 'Demo',
+          wired: 'Wired',
+          wireless: 'Wireless',
+          wiredPower: 'USB Powered',
+          noBattery: 'No battery report',
+          sleeping: 'Sleep',
+          pin: 'Pin',
+          pinned: 'Pinned',
+          pinTitle: 'Pin this device battery to tray icon',
+          unpinTitle: 'Unpin (auto-show lowest battery)',
+          paused: 'Paused (Sleep/Lock)',
+          refreshFmt: (m, l, c) => `Every ${m}m · Alert ${l}%/${c}%`,
+        },
+        'ja-JP': {
+          online: (n) => `${n} オンライン`,
+          refreshTitle: 'バッテリー残量を今すぐ更新',
+          autoSwitch: 'プロファイル自動切替',
+          batterySettings: '電池設定',
+          rgbLowBattery: '低残量 LED',
+          openMain: 'OpenFlux Hub を開く',
+          quit: '終了',
+          empty: '対応デバイスが検出されていません',
+          fallbackDev: '周辺機器',
+          demo: 'デモ',
+          wired: '有線',
+          wireless: 'ワイヤレス',
+          wiredPower: 'USB 給電',
+          noBattery: '残量通知なし',
+          sleeping: 'スリープ',
+          pin: '固定',
+          pinned: '固定中',
+          pinTitle: 'この機器の残量をトレイに表示',
+          unpinTitle: '固定解除（最小残量を自動表示）',
+          paused: '一時停止（スリープ/ロック）',
+          refreshFmt: (m, l, c) => `${m} 分間隔 · 通知 ${l}%/${c}%`,
+        },
+      };
+
+      function getDict(lang) {
+        return TRAY_I18N[lang] || TRAY_I18N['zh-CN'];
+      }
+
+      function applyTheme(theme) {
+        if (!theme || typeof theme !== 'object') return;
+        const html = document.documentElement;
+        html.setAttribute('data-theme', theme.mode === 'dark' ? 'dark' : 'light');
+        if (theme.stylePreset) html.setAttribute('data-style-preset', theme.stylePreset);
+        if (theme.radiusScale) html.setAttribute('data-radius-preset', theme.radiusScale);
+        if (theme.performanceMode) html.setAttribute('data-performance-mode', theme.performanceMode);
+        if (theme.accent) html.style.setProperty('--accent', theme.accent);
+        if (theme.accentText) html.style.setProperty('--accent-text', theme.accentText);
+      }
+
+      function formatConnLabel(dev, tr) {
+        const raw = String(dev.connectionMode || dev.connectionLabel || '').toLowerCase();
+        if (raw.includes('2.4')) return '2.4G';
+        if (raw.includes('ble') || raw.includes('bluetooth') || raw.includes('蓝牙')) return 'BLE';
+        if (raw.includes('wireless') || raw.includes('无线')) return tr.wireless;
+        return tr.wired;
+      }
+
+      function getBatteryColor(percent, charging) {
+        if (charging) return '#22c55e';
+        if (percent <= 15) return '#ef4444';
+        if (percent <= 30) return '#f97316';
+        if (percent < 60) return '#eab308';
+        return '#10b981';
+      }
+
+      let lastRenderSig = '';
+      let lastReportedHeight = 0;
+      let syncHeightRaf = 0;
+
+      function syncHeight() {
+        if (!api || !rootShell) return;
+        if (syncHeightRaf) cancelAnimationFrame(syncHeightRaf);
+        syncHeightRaf = requestAnimationFrame(() => {
+          syncHeightRaf = 0;
+          const rect = rootShell.getBoundingClientRect();
+          const h = Math.max(180, Math.min(500, Math.ceil(rect.height)));
+          if (Math.abs(h - lastReportedHeight) >= 2) {
+            lastReportedHeight = h;
+            api.reportContentHeight(h);
+          }
+        });
+      }
+
+      function createSvgIcon(kind) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', kind === 'bolt' ? '11' : '14');
+        svg.setAttribute('height', kind === 'bolt' ? '11' : '14');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', kind === 'bolt' ? 'currentColor' : 'none');
+        svg.setAttribute('stroke', kind === 'bolt' ? 'none' : 'currentColor');
+        svg.setAttribute('stroke-width', '1.9');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+
+        if (kind === 'bolt') {
+          const p = document.createElementNS(ns, 'polygon');
+          p.setAttribute('points', '13 2 3 14 12 14 11 22 21 10 12 10 13 2');
+          svg.appendChild(p);
+        } else {
+          const r = document.createElementNS(ns, 'rect');
+          r.setAttribute('x', '2');
+          r.setAttribute('y', '6');
+          r.setAttribute('width', '20');
+          r.setAttribute('height', '12');
+          r.setAttribute('rx', '2');
+          svg.appendChild(r);
+          const l = document.createElementNS(ns, 'path');
+          l.setAttribute('d', 'M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8');
+          svg.appendChild(l);
+        }
+        return svg;
+      }
+
+      function renderState(state) {
+        const s = state || {};
+        const lang = TRAY_I18N[s.language] ? s.language : 'zh-CN';
+        const tr = getDict(lang);
+        const devices = Array.isArray(s.devices) ? s.devices : [];
+        const batteryEnabled = Boolean(s.batteryPluginEnabled);
+        const autoOn = Boolean(s.autoSwitchEnabled);
+        const onlineCount = devices.filter((d) => d && d.connected !== false).length;
+        const intervalMin = Number(s.refreshIntervalMin) || 2;
+        const lowTh = Number(s.lowBatteryThreshold) || 20;
+        const critTh = Number(s.criticalBatteryThreshold) || 10;
+        const pinnedKey = typeof s.pinnedDeviceKey === 'string' && s.pinnedDeviceKey ? s.pinnedDeviceKey : null;
+
+        const nextSig = JSON.stringify({
+          lang,
+          batteryEnabled,
+          autoOn,
+          rgbSyncEnabled: Boolean(s.rgbSyncEnabled),
+          powerPaused: Boolean(s.powerPaused),
+          intervalMin,
+          lowTh,
+          critTh,
+          pinnedKey,
+          devices: devices.map((d) => d && ({
+            id: d.id || '',
+            deviceKey: d.deviceKey || '',
+            name: d.name || d.displayName || '',
+            connected: d.connected !== false,
+            connectionMode: d.connectionMode || '',
+            connectionLabel: d.connectionLabel || '',
+            hasBattery: d.hasBattery === true,
+            batteryPercent: Number.isInteger(d.batteryPercent) ? d.batteryPercent : null,
+            charging: Boolean(d.charging),
+            sleeping: Boolean(d.sleeping),
+            isDemoPreview: Boolean(d.isDemoPreview),
+          })),
+        });
+        if (nextSig === lastRenderSig) return;
+        lastRenderSig = nextSig;
+
+        document.documentElement.lang = lang;
+        deviceCountBadge.textContent = tr.online(onlineCount);
+        refreshBtn.title = tr.refreshTitle;
+        if (autoSwitchLabel) autoSwitchLabel.textContent = tr.autoSwitch;
+        batterySettingsBtn.textContent = tr.batterySettings;
+        rgbLowBatteryBtn.textContent = tr.rgbLowBattery;
+        if (openMainLabel) openMainLabel.textContent = tr.openMain;
+        if (quitLabel) quitLabel.textContent = tr.quit;
+        autoSwitchPill.classList.toggle('on', autoOn);
+        refreshBtn.style.display = batteryEnabled ? 'inline-flex' : 'none';
+        batteryMetaStrip.style.display = batteryEnabled ? 'flex' : 'none';
+        rgbLowBatteryBtn.style.display = batteryEnabled && s.rgbSyncEnabled ? 'inline' : 'none';
+        batteryRefreshLabel.textContent = s.powerPaused
+          ? tr.paused
+          : tr.refreshFmt(intervalMin, lowTh, critTh);
+
+        devicesContainer.innerHTML = '';
+        if (devices.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.appendChild(createSvgIcon('keyboard'));
+          const span = document.createElement('span');
+          span.textContent = tr.empty;
+          empty.appendChild(span);
+          devicesContainer.appendChild(empty);
+          syncHeight();
+          return;
+        }
+
+        devices.forEach((dev) => {
+          if (!dev) return;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'device-row';
+          row.addEventListener('click', () => {
+            if (dev.isDemoPreview) return;
+            api?.invokeAction('open-device', dev.id || dev.model || 'active');
+          });
+
+          const top = document.createElement('div');
+          top.className = 'device-top';
+
+          const left = document.createElement('div');
+          left.className = 'device-left';
+          const dot = document.createElement('span');
+          dot.className = dev.connected !== false ? 'dot online' : 'dot';
+          const name = document.createElement('span');
+          name.className = 'device-name';
+          name.textContent = dev.name || dev.displayName || tr.fallbackDev;
+          left.appendChild(dot);
+          left.appendChild(name);
+          if (dev.isDemoPreview) {
+            const demoTag = document.createElement('span');
+            demoTag.className = 'demo-pill';
+            demoTag.textContent = tr.demo;
+            left.appendChild(demoTag);
+          }
+
+          const connLabel = formatConnLabel(dev, tr);
+          const conn = document.createElement('span');
+          conn.className = 'conn-pill';
+          conn.textContent = connLabel;
+
+          top.appendChild(left);
+          top.appendChild(conn);
+          row.appendChild(top);
+
+          if (batteryEnabled) {
+            const hasRealBattery =
+              dev.hasBattery === true &&
+              Number.isInteger(dev.batteryPercent) &&
+              dev.batteryPercent >= 0 &&
+              dev.batteryPercent <= 100;
+
+            const batRow = document.createElement('div');
+            batRow.className = 'battery-row';
+
+            if (hasRealBattery) {
+              const color = getBatteryColor(dev.batteryPercent, Boolean(dev.charging));
+              const track = document.createElement('div');
+              track.className = 'battery-track';
+              const fill = document.createElement('div');
+              fill.className = 'battery-fill';
+              fill.style.width = `${Math.max(2, dev.batteryPercent)}%`;
+              fill.style.backgroundColor = color;
+              track.appendChild(fill);
+
+              const text = document.createElement('span');
+              text.className = 'battery-text';
+              text.style.color = color;
+              if (dev.charging) {
+                text.appendChild(createSvgIcon('bolt'));
+              }
+              const pct = document.createElement('span');
+              pct.textContent = `${dev.batteryPercent}%`;
+              text.appendChild(pct);
+
+              batRow.appendChild(track);
+              if (dev.sleeping) {
+                const sleepTag = document.createElement('span');
+                sleepTag.className = 'sleep-pill';
+                sleepTag.textContent = tr.sleeping;
+                batRow.appendChild(sleepTag);
+              }
+              batRow.appendChild(text);
+
+              const devKey = dev.deviceKey || dev.id;
+              const isPinned = Boolean(pinnedKey && devKey === pinnedKey);
+              const pinBtn = document.createElement('button');
+              pinBtn.type = 'button';
+              pinBtn.className = isPinned ? 'pin-btn pinned' : 'pin-btn';
+              pinBtn.textContent = isPinned ? tr.pinned : tr.pin;
+              pinBtn.title = isPinned ? tr.unpinTitle : tr.pinTitle;
+              pinBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                api?.invokeAction('pin-battery-device', isPinned ? null : devKey);
+              });
+              batRow.appendChild(pinBtn);
+            } else {
+              const muted = document.createElement('span');
+              muted.className = 'battery-muted';
+              muted.textContent = connLabel === tr.wired ? tr.wiredPower : tr.noBattery;
+              batRow.appendChild(muted);
+            }
+            row.appendChild(batRow);
+          }
+
+          devicesContainer.appendChild(row);
+        });
+
+        syncHeight();
+      }
+
+      refreshBtn.addEventListener('click', () => api?.invokeAction('refresh-battery'));
+      autoSwitchBtn.addEventListener('click', () => api?.invokeAction('toggle-auto-switch'));
+      batterySettingsBtn.addEventListener('click', () => api?.invokeAction('open-battery-settings'));
+      rgbLowBatteryBtn.addEventListener('click', () => api?.invokeAction('open-rgb-low-battery'));
+      openMainBtn.addEventListener('click', () => api?.invokeAction('open-main'));
+      quitBtn.addEventListener('click', () => api?.invokeAction('quit'));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          api?.requestClose();
+        }
+      });
+
+      if (api) {
+        api.onTheme(applyTheme);
+        api.onState(renderState);
+      }
+      renderState({ devices: [], autoSwitchEnabled: false, batteryPluginEnabled: false });
+    })();
+  </script>
+</body>
+</html>
