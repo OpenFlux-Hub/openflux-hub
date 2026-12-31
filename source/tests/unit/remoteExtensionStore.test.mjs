@@ -119,7 +119,10 @@ function buildRawZipUnsafe(entries) {
 }
 
 async function startLocalServer(handler) {
-  const server = http.createServer(handler);
+  const server = http.createServer((req, res) => {
+    res.setHeader('Connection', 'close');
+    handler(req, res);
+  });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => resolve());
@@ -128,7 +131,12 @@ async function startLocalServer(handler) {
   return {
     server,
     baseUrl: `http://127.0.0.1:${addr.port}`,
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    close: () =>
+      new Promise((resolve) => {
+        server.closeIdleConnections?.();
+        server.close(() => resolve());
+        server.closeAllConnections?.();
+      }),
   };
 }
 

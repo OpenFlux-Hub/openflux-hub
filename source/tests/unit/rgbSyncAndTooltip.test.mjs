@@ -508,7 +508,10 @@ test('RGB Sync enforces upright defaults, locked device aspect ratio, draggable 
   ];
 
   const receivedPkts = [];
+  const sockets = new Set();
   const server = net.createServer((sock) => {
+    sockets.add(sock);
+    sock.on('close', () => sockets.delete(sock));
     let rx = Buffer.alloc(0);
     sock.on('data', (chunk) => {
       rx = Buffer.concat([rx, chunk]);
@@ -550,11 +553,20 @@ test('RGB Sync enforces upright defaults, locked device aspect ratio, draggable 
 
     assert.equal(client.setCustomMode(0), true);
     assert.equal(client.updateLeds(0, new Uint8Array(16 * 3).fill(180)), true);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    const waitDeadline = Date.now() + 1000;
+    while (Date.now() < waitDeadline) {
+      const hasCustom = receivedPkts.some((p) => p.hdr.packetId === OPENRGB_PKT.RGBCONTROLLER_SETCUSTOMMODE);
+      const hasLeds = receivedPkts.some((p) => p.hdr.packetId === OPENRGB_PKT.RGBCONTROLLER_UPDATELEDS);
+      if (hasCustom && hasLeds) break;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
     assert.ok(receivedPkts.some((p) => p.hdr.packetId === OPENRGB_PKT.RGBCONTROLLER_SETCUSTOMMODE));
     assert.ok(receivedPkts.some((p) => p.hdr.packetId === OPENRGB_PKT.RGBCONTROLLER_UPDATELEDS));
   } finally {
     client.disconnect();
+    for (const sock of sockets) {
+      sock.destroy();
+    }
     await new Promise((resolve) => server.close(resolve));
   }
 });

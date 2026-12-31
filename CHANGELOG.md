@@ -19,6 +19,8 @@
 - 新增「仓库管理」专属 Skill（`.agents/skills/openflux-repo-release/SKILL.md`），沉淀 GitHub/CNB 双线上传避坑、2-pass 覆盖、Range GET 校验、sudo 交接与 Ruleset 基线。
 
 ### 修复
+- 补齐 `source/package.json` 与 `source/package-lock.json` 中缺失的运行时依赖 `jszip`（`^3.10.2`），修复干净 `npm install` 后 `customDeviceRegistry.js` 与 `updaterService.js` 报 `Cannot find package 'jszip'` 的 15 项 CI 失败。
+- 修复 `remoteExtensionStore.test.mjs` 本地 HTTP 测试服务关闭时未释放 keep-alive 连接导致 Node 22 取消后续 3 个用例的问题，并将 `rgbSyncAndTooltip.test.mjs` OpenRGB 回环包断言由固定 `30ms` 等待改为轮询等待（含 socket 清理）。
 - 修复云端 CI 与隔离 worktree 下的 8 项测试失败：`nativeDaemonAndAudio`、`pollingFlickerAnd16kDrivers`、`rtStabilityAndDedup` 在缺失本地忽略产物（`openflux-daemon.exe`、`public/exe/*.exe`、`source/device_database/`）或非 Windows 平台时优雅跳过且保留全部静态断言；同步 `appVersion`（对齐 `software/manifest.json` 的 `buildTimeCode`）、`buildAfextPipeline`（`mchose-keyboard@1.0.1`）、`advancedMacroSidebarParity`（迈从两栏快捷指令库工作台）、`concentricSquircleCorners`（注册表驱动预加载）与 `m1LiquidGlassMotion`（`Modal` Portal 挂载到 `document.body`）。
 - 微调神光同步底部「同步设备」卡片缩略图顶部间距，修复 MagDock 预览图略微压住 L2 徽标的问题。
 
