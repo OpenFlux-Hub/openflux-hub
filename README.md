@@ -206,36 +206,79 @@ OpenFlux Hub 采用**核心底座 + 独立扩展分仓**拓扑，各品牌设备
 
 ## 开发者指南
 
-主页仅保留核心入口与规范索引，完整开发细节与适配流程请前往对应专题文档：
+> 以下内容面向开发者、扩展作者或希望自行从源码编译与验证的用户。完整在线文档亦可访问 [openflux.work/zh-hans/docs/](https://openflux.work/zh-hans/docs/)。
+
+### 目录结构
+
+```text
+source/
+  electron/            Electron 主进程、af-ext:// 沙盒协议、Ed25519 验签、IPC 与 OpenRGB / MCP 桥接
+  src/                 React 19 + Tailwind CSS v4 前端工作台、主题引擎、UI-Kit 与设备能力总线
+    modules/           各品牌设备协议与跨品牌功能扩展模块源码及脚手架 (_template)
+  native/              Rust 轻量化原生守护进程 (openflux-daemon) 与前台窗口监听器 (astraflux-watcher)
+  tests/               550+ 项单元与主题回归测试 (tests/unit/*.test.mjs & tests/theme/*.test.mjs)
+  tools/               扩展 6 项门禁体检 (verify-ext.mjs)、.afext 打包、推送前安全自检与安装脚本
+docs/                  Extension SDK v1、Theme SDK、Rust 守护进程架构、MCP 指南与社区分仓规范
+tools/ai-adapter-kit/  零安装 WebHID 设备指纹探针与非开发者 5 步 AI 协同适配提示词
+software/              正式版 OTA 更新清单 (manifest.json) 与版本更新日志
+release-links/         多渠道下载链接与 SHA-256 哈希汇总索引
+```
+
+### 从源码构建与运行测试
+
+前置环境：`Windows 10 / 11 (x64)`、`Node.js 22+`（可选：编译原生守护进程需 `Rust stable` 工具链；打包安装向导需 `Inno Setup 6`）。
+
+```powershell
+# 1. 进入主程序源码目录并安装依赖
+cd source
+npm install
+
+# 2. 启动前端开发调试服务 / 生产构建
+npm run dev
+npm run build
+
+# 3. 运行 550+ 项单元与主题回归测试（与 GitHub Actions CI 一致）
+npm test
+```
+
+```powershell
+# 对单个扩展源码目录或 .afext 归档执行 6 项安全与防串包门禁体检
+npm run verify:ext -- src/modules/mchose-keyboard
+
+# 编译单个扩展为单文件 ESM 并打包为 .afext（默认开启 verify-ext 门禁）
+node tools/build-afext.mjs src/modules/mchose-keyboard
+
+# 可选：启用仓库本地 pre-push 安全自检钩子（在仓库根目录执行）
+git config --local core.hooksPath .githooks
+```
+
+<details>
+<summary><b>可选：从源码编译 Rust 原生守护进程</b></summary>
+
+```powershell
+# 首次编译需联网拉取 Cargo 依赖（产物位于 target/release/openflux-daemon.exe）
+cd source/native/openflux-daemon
+cargo build --release
+
+# 如本地已有离线 crate 缓存，也可直接运行一键编译并同步至 source/electron/bin/
+node source/tools/build-native-daemon.mjs
+```
+
+</details>
+
+### 专题规范与贡献入口
 
 | 专题文档 | 适用对象与内容概要 |
 | :--- | :--- |
+| **[贡献指南](CONTRIBUTING.md)** | 社区分仓协作、分支与 PR 流程、代码自检与提交红线 |
+| **[安全政策](SECURITY.md)** | 安全漏洞私密上报通道、版本支持范围与沙盒安全边界 |
 | **[Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md)** | 扩展清单、Capability Bus 能力总线、UI Slots 与生命周期契约 |
 | **[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md)** | 多仓协作拓扑、PR 6 项门禁与腾讯云 CNB 签名发包流水线 |
 | **[AI 协同适配工具箱](tools/ai-adapter-kit/README.md)** | 零安装硬件指纹探针与非开发者 5 步 AI 协同适配流程 |
 | **[Theme SDK 规范](docs/theme-sdk/THEME_SDK_SPEC.md)** | 语义组件与皮肤解耦、主题令牌及 `.af-theme.json` 规范 |
+| **[Rust 原生守护进程架构](docs/NATIVE_DAEMON_ARCHITECTURE.md)** | 前台监测、WASAPI 内录、屏幕取色与低开销本机通信分层 |
+| **[AI MCP 接入指南](docs/MCP_INTEGRATION_GUIDE.md)** | 12 家 AI 客户端预设配置与离线安全控灯协议说明 |
 | **[架构演进路线图](docs/ROADMAP_HUB_ARCHITECTURE.md)** | 双插件纯空壳底座总体设计与各阶段里程碑 |
-
-<details>
-<summary><b>展开查看本地调试与扩展打包常用命令</b></summary>
-
-```bash
-# 进入主程序源码目录并安装依赖
-cd source
-npm install
-
-# 启动前端开发服务器 / 生产构建
-npm run dev
-npm run build
-
-# 对单个扩展目录或 .afext 归档执行 6 项安全与防串包门禁体检
-node tools/verify-ext.mjs <ext-dir>
-
-# 编译单个扩展为单文件 ESM 并打包 .afext（默认开启 verify-ext 门禁）
-node tools/build-afext.mjs <ext-dir>
-```
-
-</details>
 
 ---
 
@@ -265,9 +308,10 @@ node tools/build-afext.mjs <ext-dir>
 
 ## 鸣谢与协议
 
-- **协议与视觉参考**：[sparklinkplayjoy/keyboard-docs](https://github.com/sparklinkplayjoy/keyboard-docs) · [Duoasa/QuotaView](https://github.com/Duoasa/QuotaView)
+- **协议与视觉参考**：[sparklinkplayjoy/keyboard-docs](https://github.com/sparklinkplayjoy/keyboard-docs) · [Octans](https://github.com/s0ng1v/Octans) · [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB) · [Duoasa/QuotaView](https://github.com/Duoasa/QuotaView)
 - **基础技术栈与工具**：React · Vite · Electron · Rust · Tailwind CSS · Lucide Icons · [KeyCheck](https://keycheck.online/)
 - **开源协议**：本项目基于 [MIT License](LICENSE) 开源。
+- **品牌与视觉说明**：项目名称 `OpenFlux Hub`、Logo 及品牌视觉资产归属项目维护团队；社区二次分发或衍生构建请使用独立名称与图标，避免与官方发行版混淆。
 - **免责声明**：本项目为第三方社区开源项目，与任何外设商业品牌或联盟均无官方隶属或授权关系；文中品牌与商标仅用于客观兼容性描述，请在硬件额定规格内合理使用。
 
 ---
