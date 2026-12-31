@@ -1,0 +1,44 @@
+name: Sync Docs Site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/README.md'
+      - 'docs/llms.txt'
+      - 'docs/COMMUNITY_ORG_GUIDE.md'
+      - 'docs/extension-sdk/**'
+      - 'docs/theme-sdk/**'
+      - 'docs/MCP_INTEGRATION_GUIDE.md'
+      - 'docs/OPENFLUX_AI_LIGHTING_PROMPT.md'
+      - 'docs/NATIVE_DAEMON_ARCHITECTURE.md'
+      - 'tools/ai-adapter-kit/**'
+      - '!docs/*_HANDOFF.md'
+      - '!docs/WEBSITE_PROPOSAL.md'
+      - '!docs/RELEASE_*'
+      - '!docs/BETA_*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-docs-site
+  cancel-in-progress: true
+
+jobs:
+  trigger-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          CF_DOCS_DEPLOY_HOOK: ${{ secrets.CF_DOCS_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$CF_DOCS_DEPLOY_HOOK" ]; then
+            echo "CF_DOCS_DEPLOY_HOOK secret is not configured yet; skipping docs site rebuild trigger."
+            exit 0
+          fi
+          curl -fsS -X POST "$CF_DOCS_DEPLOY_HOOK"
+          echo ""
+          echo "Triggered Cloudflare Pages deploy hook successfully."

@@ -19,6 +19,9 @@ source/dist-electron/
 ext-repos/
 # Independent official website workspace (managed separately from main repo)
 website/
+
+# Independent VitePress docs site
+docs-site/
 source/dist-extensions/
 source/release/
 source/release-v4/
