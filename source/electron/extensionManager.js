@@ -1249,9 +1249,6 @@ async function fetchBufferWithGuards(rawUrl, options = {}) {
       }
       reject(timeoutErr);
     }, timeoutMs);
-    if (timer && typeof timer.unref === 'function') {
-      timer.unref();
-    }
   });
 
   const execute = async () => {
