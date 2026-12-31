@@ -125,3 +125,17 @@ node tools/build-afext.mjs --all --out-dir ../dist-extensions --key /path/to/ed2
 ```
 
 > 安全提示：私钥 `ed25519-private.pem` 仅允许配置于 GitHub Actions Secrets（`AFEXT_PRIVATE_KEY_PEM`）或维护者本地加密存储，严禁提交至任何 Git 仓库。
+
+---
+
+## 五、外部开发者上架与入驻 3 档流程
+
+新设备或功能插件开发者无需先申请加入组织，即可按以下 3 档路径逐步完成开发、分发与协作入驻：
+
+| 档位 | 适用阶段 | 操作方式 | 权限与归属 |
+| :--- | :--- | :--- | :--- |
+| 第 1 档 · 个人仓开发与自测（默认） | 适配开发、验证与小范围分享 | 在个人 GitHub 账号下新建 `ext-<vendor>-<category>`（或 `feat-<name>`），勿向 `openflux-hub` 提新设备 PR；按 [AI 开工指南](https://docs.openflux.work/zh/ai-start/) 完成开发，通过 `verify-ext.mjs` 6/6 门禁后导入本地 `.afext` 实测。如需小范围分享，可在个人仓 Release 发布 `.afext` 与 `registry.json`，用户添加「自定义仓库源」安装。 | 无需加入组织；仓库与发布节奏完全由作者自主掌控。 |
+| 第 2 档 · 申请上架官方商店 | 通过验收、希望被更多用户发现 | 向 [`OpenFlux-Hub/extension-registry`](https://github.com/OpenFlux-Hub/extension-registry) 提交 Issue 或 PR，附上个人仓 URL、填完的 [DEVICE_ACCEPTANCE_CHECKLIST.md](./extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md) 与源码及 `.afext` 双 6/6 `PASS` 的 `verify-ext.mjs` 结果。 | 仍无需加入组织；审查通过后收录官方 `registry.json` 并由组织 CI 完成 Ed25519 签名，作者保留原仓所有权与 Star。 |
+| 第 3 档 · 长期核心作者迁入组织 | 高质量且持续活跃的维护项目 | 经双方确认后，由作者在 GitHub 仓库 `Settings -> Transfer` 将项目迁入 `OpenFlux-Hub` 组织共同维护。 | 仅授予**该单个子仓库**的最小必要权限（Outside Collaborator 或单仓 Team）；不开放组织直接建仓、主仓写入与签名私钥权限。 |
+
+> 补充说明：只有修复桌面基座 Bug、核心工具链或公开文档时，才直接向 `OpenFlux-Hub/openflux-hub` 提交 PR。
