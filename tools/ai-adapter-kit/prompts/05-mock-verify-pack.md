@@ -40,13 +40,14 @@ node source/tools/verify-ext.mjs dist-ext/<extId>-<version>.afext
 ```
 确认 `.afext` 单包体积建议 `<= 2 MB`，且源码目录与 `.afext` 归档双 `PASS`（官方 Ed25519 签名由组织 CI 在发版时完成，PR 中严禁提交任何 `.pem` 私钥）。
 
-### 4. 生成 PR 提交自证清单
-输出简洁 PR 描述模板，必须包含：
-- 扩展 ID、适配机型列表（VID:PID 十六进制）、集成模式（Mode A / B / C）与 `manifest.i18n` 状态；
-- 协议来源说明（脱敏 `01_fingerprint.json` + 抓包 `seq` 证据表）；
-- `verify-ext.mjs` 目录与 `.afext` 双全绿输出摘要；
-- 无硬件 `mockDevices` 预览验收结果（浅/深色无硬编码底色）；
-- 15 秒实机操作录屏核对项（插拔识别 -> 核心设置生效 -> 关闭软件后硬件输入正常）。
+### 4. 生成上架提交与验收自证清单
+- **新设备扩展包**请在自己的独立 GitHub 仓库（`ext-<vendor>-<category>`）开发发布，并通过「自托管自定义仓库源」或向 **`https://github.com/OpenFlux-Hub/extension-registry`** 提 Issue/PR 申请官方审查与 Ed25519 签名上架（**不要**向主仓 `openflux-hub` 提新设备 PR）。
+- 输出简洁申请说明，必须包含：
+  - 独立仓库 URL、扩展 ID、适配机型列表（VID:PID 十六进制）、集成模式（Mode A / B / C）与 `manifest.i18n` 状态；
+  - 协议来源说明（脱敏 `01_fingerprint.json` + 抓包 `seq` 证据表 + `DEVICE_ACCEPTANCE_CHECKLIST.md` 填写结果）；
+  - `verify-ext.mjs` 目录与 `.afext` 双全绿输出摘要（`.afext` 根目录必须含独立 `manifest.json`）；
+  - 无硬件 `mockDevices` 预览验收结果（浅/深色无硬编码底色）；
+  - 15 秒实机操作录屏核对项（插拔识别 -> 核心设置生效 -> 关闭软件后硬件输入正常）。
 
 ---
 **请检查当前扩展目录并执行上述 Mock 联调、体检与封包流程：**

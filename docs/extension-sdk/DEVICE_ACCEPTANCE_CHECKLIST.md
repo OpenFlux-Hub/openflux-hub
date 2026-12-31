@@ -170,9 +170,11 @@
 | 示例机型 A | `0xXXXX:0x0001` | 65% 67 键 ANSI | 硬件布局 ID + PID | `[ ]` | `[ ]` | `UNVERIFIED` |
 | 示例机型 B | `0xXXXX:0x0002` | 75% 82 键 + 旋钮 | PID 精确查表 | `[ ]` | `[ ]` | `UNTESTED` |
 
-### 工程门禁与交付总检
-- [ ] `node source/tools/verify-ext.mjs source/src/modules/<ext-id>` -> 6/6 `PASS`
-- [ ] `node source/tools/build-afext.mjs source/src/modules/<ext-id> --out-dir dist-ext` -> 打包成功
+## 工程门禁、独立仓分发与交付总检
+- **不要向 `OpenFlux-Hub/openflux-hub` 提新设备 PR**：请在自己的 GitHub 账号下新建独立扩展仓（`ext-<vendor>-<category>`），根目录必须包含独立 `manifest.json` 文件，且勿依赖主仓相对路径 `../../shell/DeviceHubManager.js`（改用自包含 `utils/deviceKey.js`，UI 导入 `@astraflux/ui-kit`）。
+- **上线分发**：自托管 Release + 自定义仓库源 URL，或向 **`https://github.com/OpenFlux-Hub/extension-registry`** 提 Issue/PR 申请安全审查、迁入组织与官方 Ed25519 签名上架。
+- [ ] `node source/tools/verify-ext.mjs <ext-dir>` -> 6/6 `PASS`
+- [ ] `node source/tools/build-afext.mjs <ext-dir> --out-dir dist-ext` -> 打包成功
 - [ ] `node source/tools/verify-ext.mjs dist-ext/<extId>-<version>.afext` -> 归档 6/6 `PASS`
 - [ ] 无硬件 `mockDevices` 在 `1366x860` 浅/深色主题下显示正常（无硬编码底色、无原生弹窗、零 Emoji）
 - [ ] 已附 `ADAPTER_PROGRESS.md` 或完整模块确认表（如实标注未验证项）

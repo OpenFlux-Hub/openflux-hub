@@ -161,6 +161,57 @@ node source/tools/verify-ext.mjs dist-ext/<extId>-<version>.afext
 - 真机 15 秒操作录屏核对项：插拔识别 -> 核心设置生效 -> 退出软件后硬件输入与板载状态正常；
 - `.afext` 单包体积建议不超过 `2 MB`（官方公钥签名由组织 CI 流水线在发版时完成，PR 中严禁提交任何 `.pem` 私钥）。
 
+### 独立扩展仓（`ext-*`） vs 主仓内开发，以及如何提交上架
+
+1. **新设备开发者不要往 `OpenFlux-Hub/openflux-hub` 提 PR**：
+   - 在**你自己的 GitHub 账号**下新建独立仓库（推荐命名 `ext-<vendor>-<category>`）；
+   - 开发阶段直接用主仓提供的 `node source/tools/verify-ext.mjs <ext-dir>` 与 `build-afext.mjs` 体检和打包 `.afext`，通过桌面端「扩展管理 -> 导入本地扩展」离线实测。
+2. **上线与分发的两种正规路径**：
+   - **路径 A · 自托管第三方仓库源**：在自己的仓库 Release 发布 `.afext` 与 `registry.json`，用户在桌面端「扩展仓库 -> 自定义仓库源」直接订阅安装；
+   - **路径 B · 申请收录进官方 `OpenFlux-Hub` 商店**：向 **`https://github.com/OpenFlux-Hub/extension-registry`** 提交 Issue / PR，附上独立仓库 URL、[DEVICE_ACCEPTANCE_CHECKLIST.md](./DEVICE_ACCEPTANCE_CHECKLIST.md) 验收表与 `verify-ext.mjs` 双 6/6 `PASS` 输出；维护者安全复核后，可迁入 `OpenFlux-Hub` 组织并由官方 CI 用 Ed25519 私钥签名上架。
+   - *（只有修复底座 Bug、核心工具或公开文档时，才向 `OpenFlux-Hub/openflux-hub` 提 PR。）*
+
+### 核心入参签名速查（无需翻完完整 SDK 规范）
+
+| 入口 / 对象 | 关键签名 / 字段 | 说明 |
+| :--- | :--- | :--- |
+| `match(rawHidDevice)` | `(HIDDevice) => { matched, role?, confidence?, protocolFamily? }` | 必须纯同步零 I/O，严禁 `async` 或调用 `open()` |
+| `probe(rawHidDevice, host)` | `async (HIDDevice, HostServices) => DeviceSummary \| null` | 仅需读取描述符或发只读握手时再检查 `if (!rawHidDevice.opened) await rawHidDevice.open()`，必须带 `<= 1200ms` 超时熔断 |
+| `WorkspaceComponent` | `({ session, deviceSummary, featureSlots, onBackHome }) => ReactNode` | 透传给 `<DriverWorkspaceShell>`，严禁在 React 组件内直接调 `sendReport()` |
+| `host.storage` / `host.toast` | `manifest.permissions` 须声明 `'storage'` / `'notify'` | `host.storage` 按扩展隔离命名空间；`host.toast` 替代原生 `alert` / `confirm` |
+| `manifest.json` | 扩展根目录**必须**存在独立 `manifest.json` 文件 | `verify-ext.mjs` 对 `.afext` 归档强制校验根目录独立 `manifest.json`（JS 入口可同时导出同名 `manifest` 常量） |
+
+### 独立扩展仓自包含工具函数（替代 `../../shell/DeviceHubManager.js`）
+
+在主仓外开发 `ext-*` 时，无法导入 `../../shell/DeviceHubManager.js`，请在你的扩展仓新建 `utils/deviceKey.js`（与宿主算法完全一致，仅 20 行）：
+
+```js
+const PLACEHOLDER_SN = new Set(['', '0123456789', '00000000', '12345678', '123123123', '9999', 'unknown']);
+
+export function isPlaceholderSerialNumber(sn) {
+  if (sn === null || sn === undefined) return true;
+  return PLACEHOLDER_SN.has(String(sn).trim().toLowerCase());
+}
+
+export function buildStableDeviceKey({
+  extensionId = 'unknown',
+  category = 'other',
+  protocolFamily = 'default',
+  vendorId = 0,
+  productId = 0,
+  productName = 'Unknown Device',
+} = {}) {
+  const hex4 = (v) => {
+    const n = typeof v === 'number' ? v : Number.parseInt(String(v || '0').replace(/^0x/i, ''), 16);
+    return (Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0).toString(16).padStart(4, '0').toLowerCase();
+  };
+  const name = String(productName || 'Unknown Device').replace(/[\u0000-\u001F\u007F]/g, '').replace(/:/g, '-').replace(/\s+/g, ' ').trim() || 'Unknown Device';
+  return `${extensionId}:${category}:${protocolFamily}:${hex4(vendorId)}:${hex4(productId)}:${name}`;
+}
+```
+
+> UI 组件导入差异：在主仓内临时测试模板时使用 `'../../ui-kit/index.js'`；在**独立扩展仓（`ext-*`）**内务必改为 `import { ... } from '@astraflux/ui-kit';`。
+
 ---
 
 ## 2. 一键复制：AI 一键适配总提示词
@@ -191,7 +242,8 @@ node source/tools/verify-ext.mjs dist-ext/<extId>-<version>.afext
 
 【交付与自检步骤】
 1. 输出 L1/L2/L3 分流结论与 Mode A/B/C 选型建议；
-2. 若为 L2 新设备：在 source/src/modules/<vendor>-<category>/ 生成 manifest.json（或内联 manifest）、纯函数编解码器 protocol/*Codec.js（附 Node 单元测试）、entry.mjs / index.js（含 match、probe、createCapabilityProviders、dispose 与脱敏 mockDevices）；
+2. 若为 L2 新设备：在你自己的独立扩展仓 `ext-<vendor>-<category>`（或在主仓本地测试目录 `source/src/modules/<vendor>-<category>/`）生成**独立的 `manifest.json` 文件**（`.afext` 强制要求根目录存在该文件）、自包含 `utils/deviceKey.js`（独立仓勿引 `../../shell/DeviceHubManager.js`）、纯函数编解码器 `protocol/*Codec.js`（附 Node 单元测试）、`entry.mjs` / `index.js`（含 `match`、`probe`、`createCapabilityProviders`、`dispose` 与脱敏 `mockDevices`）；
+   - 复制 `source/src/modules/_template/` 时，务必将空的 `hidFilters: []` 与 `mockDevices: []` 填为真实目标设备；独立扩展仓 UI 统一从 `@astraflux/ui-kit` 导入；
 3. 导出完整无硬件 mockDevices，说明如何通过本地导入 .afext 在无真机下预览演示；
 4. 运行以下命令并逐项修复直至全部 exit 0：
    - node source/tools/verify-ext.mjs source/src/modules/<ext-id>
@@ -387,7 +439,9 @@ export default {
 | 现象 | 原因 | 解决方法 |
 | :--- | :--- | :--- |
 | `verify-ext` 报 `anti-collision` 失败 | `match()` 未检查 `productId` 或私有 `usagePage`，误命中对照组设备 | 收紧 `hidFilters` 与 `match()` 中的 `vendorId` + `productId`/`usagePage` 校验 |
-| `verify-ext` 报 `mock-truth` 失败 | `mockDevices` 为空、含真实 SN、或有线设备设置了非 `null` 电量 | 有线设备显式设 `hasBattery: false, batteryPercent: null`，`serialNumber: null` |
+| `verify-ext` 报 `mock-truth` 失败 | `mockDevices` 为空、含真实 SN、或有线设备设置了非 `null` 电量（`_template` 默认留空防误抢占） | 复制模板后必须填入真实 `hidFilters` 与脱敏 `mockDevices`；有线设备显式设 `hasBattery: false, batteryPercent: null`，`serialNumber: null` |
+| 独立扩展仓报找不到 `DeviceHubManager.js` | 照抄了主仓内相对路径 `../../shell/DeviceHubManager.js` | 在独立扩展仓内新建本文档第 1 节提供的自包含 `utils/deviceKey.js`；UI 导入改为 `@astraflux/ui-kit` |
+| `.afext` 归档报 `missing required manifest.json` | 仅在 JS 中内联导出了 `manifest`，未放独立文件 | 在扩展根目录提供独立 `manifest.json` 文件后重新打包 |
 | `build-afext.mjs` 找不到入口 | 扩展目录缺少 `manifest.json` 或 `index.js` / `entry.mjs` | 确认 `manifest.entry` 指向的文件存在且位于扩展根目录内 |
 | 桌面端导入 `.afext` 显示未签名 | 本地打包未传入官方私钥 | 属正常预期；本地开发可按风险提示测试加载，合并 PR 后由组织 CI 使用官方私钥签发 |
 | 非中文界面缺少翻译 | 扩展仅提供中文文案 | 在 `manifest.i18n` 声明 `supportedLocales: ["zh-CN"]`，宿主会自动提示用户 |
