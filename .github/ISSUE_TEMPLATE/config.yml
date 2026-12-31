@@ -1,8 +1,17 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: 使用问题（Q&A）
+    url: https://github.com/OpenFlux-Hub/openflux-hub/discussions/categories/q-a
+    about: 安装、配置、扩展加载、MCP 连接等使用疑问请到讨论区提问。
+  - name: 想法与讨论（Ideas）
+    url: https://github.com/OpenFlux-Hub/openflux-hub/discussions/categories/ideas
+    about: 还没完全定型的新想法、交互建议或社区协作提案，先在这里聊。
+  - name: 项目说明与贡献须知
+    url: https://github.com/OpenFlux-Hub/openflux-hub/issues/19
+    about: 用前须知、Stable/Beta 渠道说明、提 PR 规范、独立 ext-* 仓流程与交流群。
+  - name: 使用指南与开发者文档
+    url: https://docs.openflux.work/
+    about: 图文客户端使用教程、AI 开工提示词、Extension SDK v1 与在线 WebHID 探针说明。
   - name: 安全漏洞私密报告（SECURITY.md）
     url: https://github.com/OpenFlux-Hub/openflux-hub/security/advisories/new
-    about: 涉及验签绕过、沙盒逃逸、危险硬件报文或密钥泄露时，请走私密漏洞通道，切勿公开发布。
-  - name: 官方网站与在线开发者文档
-    url: https://openflux.work/zh-hans/docs/
-    about: 查看安装指南、常见排查说明、扩展开发 SDK 文档与 WebHID 硬件探针。
+    about: 涉及验签绕过、沙盒逃逸、危险硬件报文或密钥泄露时，请走私密通道，切勿公开发帖。
