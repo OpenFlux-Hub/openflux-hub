@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>OpenFlux Hub</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <!--
+      字体不再引用任何在线 CDN。
+      原先这里挂了 Google Fonts（Noto Sans SC + JetBrains Mono），但本软件是
+      完全离线的绿色版，该请求永远失败 → 字体一路回落到「微软雅黑」，这正是
+      界面观感差的根因。现在正文/标题字体已随包内置（见 src/assets/fonts/），
+      @font-face 声明在 src/index.css 顶部。
+    -->
+    <!-- 启动即时应用深/浅主题（防止首屏白屏闪烁 / FOUC / 离线截屏动效冻结） -->
+    <script>
+      (function() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = params.get('theme');
+          var s = localStorage.getItem('eweadn-theme');
+          var d = (q === 'dark' || q === 'light')
+            ? q
+            : (s === 'dark' || s === 'light')
+            ? s
+            : (s === 'system'
+              ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+              : 'light');
+          var root = document.documentElement;
+          root.setAttribute('data-theme', d);
+          root.classList.toggle('dark', d === 'dark');
+          root.style.colorScheme = d;
+
+          var qPerf = params.get('perf');
+          var sPerf = localStorage.getItem('astraflux_perf_mode');
+          var perf = (qPerf === 'concise' || qPerf === 'high')
+            ? qPerf
+            : (sPerf === 'concise' ? 'concise' : 'high');
+          root.setAttribute('data-performance-mode', perf);
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[var(--surface-solid-primary,var(--bg-primary))] text-[var(--text-primary)] subpixel-antialiased select-none overflow-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

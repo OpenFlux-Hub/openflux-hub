@@ -17,6 +17,8 @@ source/dist/
 source/dist-electron/
 # Independent multi-repo extension workspaces (managed by their own .git repos) & .afext build output
 ext-repos/
+# Independent official website workspace (managed separately from main repo)
+website/
 source/dist-extensions/
 source/release/
 source/release-v4/
@@ -55,11 +57,17 @@ installers/**/*.exe
 UPDATE_WORKFLOW_RULES.md
 *SOP*.md
 docs/*
+!docs/README.md
 !docs/index.html
 !docs/assets/
 !docs/extension-sdk/
 !docs/ROADMAP_HUB_ARCHITECTURE.md
 !docs/COMMUNITY_ORG_GUIDE.md
+!docs/MCP_INTEGRATION_GUIDE.md
+!docs/OPENFLUX_AI_LIGHTING_PROMPT.md
+!docs/VIAL_VIA_ROADMAP.md
+!docs/NATIVE_DAEMON_ARCHITECTURE.md
+!docs/RGB_SYNC_ECOSYSTEM_ROADMAP.md
 !docs/theme-sdk/
 开发者云端发布工具/
 项目文档/
@@ -84,3 +92,26 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Local probe inbox, sync credentials & probe relay runtime data
+probe-inbox/
+tools/probe-sync-desktop/sync-config.json
+tools/probe-sync-desktop/.webview2-sdk/
+server-probe/data/
+server-probe/*.log
+
+# Local private AI skills, 3-role release relay docs & profile drafts (never push)
+.agents/skills/openflux-repo-release/
+release-links/RELEASE_RELAY_PLAYBOOK.md
+release-links/CURRENT_RELEASE_HANDOFF.md
+release-links/PROFILE_README_ONEKUTA.md
+release-links/LEGACY_MIGRATION_README.md
+release-links/ORG_PROFILE_README.md
+release-links/WEBSITE_LINKS_HANDOFF.md
+release-links/SOURCE_CLEANUP_HANDOFF.md
+
+# Local stray screenshots, zips & embedded exe binaries
+QQ_*.png
+source/public/exe/
+source/electron/bin/*.exe
+*.zip
