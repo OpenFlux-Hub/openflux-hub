@@ -11,9 +11,11 @@ const { createNativeDaemonManager } = require('../../electron/nativeDaemonManage
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const sourceRoot = path.resolve(__dirname, '../..');
+const DAEMON_EXE_PATH = path.join(sourceRoot, 'electron/bin/openflux-daemon.exe');
+const HAS_LIVE_DAEMON_BINARY = process.platform === 'win32' && fs.existsSync(DAEMON_EXE_PATH);
 
-test('openflux-daemon.exe starts, reports capabilities, enumerates real Windows audio endpoints, and disposes cleanly', async () => {
-  const exePath = path.join(sourceRoot, 'electron/bin/openflux-daemon.exe');
+test('openflux-daemon.exe starts, reports capabilities, enumerates real Windows audio endpoints, and disposes cleanly', { skip: !HAS_LIVE_DAEMON_BINARY ? 'openflux-daemon.exe unavailable on this platform/checkout' : false }, async () => {
+  const exePath = DAEMON_EXE_PATH;
   assert.ok(fs.existsSync(exePath), `Missing compiled daemon binary: ${exePath}`);
   const stat = fs.statSync(exePath);
   assert.ok(stat.size > 100 * 1024 && stat.size < 3 * 1024 * 1024, `Unexpected binary size: ${stat.size}`);

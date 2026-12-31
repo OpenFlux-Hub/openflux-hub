@@ -19,6 +19,7 @@
 - 新增「仓库管理」专属 Skill（`.agents/skills/openflux-repo-release/SKILL.md`），沉淀 GitHub/CNB 双线上传避坑、2-pass 覆盖、Range GET 校验、sudo 交接与 Ruleset 基线。
 
 ### 修复
+- 修复云端 CI 与隔离 worktree 下的 8 项测试失败：`nativeDaemonAndAudio`、`pollingFlickerAnd16kDrivers`、`rtStabilityAndDedup` 在缺失本地忽略产物（`openflux-daemon.exe`、`public/exe/*.exe`、`source/device_database/`）或非 Windows 平台时优雅跳过且保留全部静态断言；同步 `appVersion`（对齐 `software/manifest.json` 的 `buildTimeCode`）、`buildAfextPipeline`（`mchose-keyboard@1.0.1`）、`advancedMacroSidebarParity`（迈从两栏快捷指令库工作台）、`concentricSquircleCorners`（注册表驱动预加载）与 `m1LiquidGlassMotion`（`Modal` Portal 挂载到 `document.body`）。
 - 微调神光同步底部「同步设备」卡片缩略图顶部间距，修复 MagDock 预览图略微压住 L2 徽标的问题。
 
 ### 优化

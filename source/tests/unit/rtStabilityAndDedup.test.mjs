@@ -188,7 +188,7 @@ test('deviceImportDedup deduplicates batch by latest timestamp and recommends ne
   assert.equal(conflict2.conflicts[0].newerSide, 'existing');
 });
 
-test('source/device_database has zero duplicate VID:PID files', () => {
+test('source/device_database has zero duplicate VID:PID files', { skip: !fs.existsSync(path.join(SOURCE_ROOT, 'device_database')) ? 'source/device_database not included in public repo' : false }, () => {
   const dbDir = path.join(SOURCE_ROOT, 'device_database');
   const files = fs.readdirSync(dbDir).filter((f) => f.endsWith('.json'));
   const seen = new Map();

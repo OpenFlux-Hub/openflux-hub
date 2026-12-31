@@ -111,7 +111,14 @@ test('F1 & F2: updaterService, App.jsx, GlobalSettingsModal, and software/更新
 
   const changelogMd = fs.readFileSync(path.join(REPO_ROOT, 'software/更新日志.md'), 'utf8');
   assert.match(changelogMd, /V1\.3\.0/);
-  assert.match(changelogMd, /26\.12\.30/);
+  const manifestPath = path.join(REPO_ROOT, 'software/manifest.json');
+  const expectedBuildCode = fs.existsSync(manifestPath)
+    ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')).buildTimeCode
+    : '26.12.31';
+  assert.ok(
+    changelogMd.includes(expectedBuildCode),
+    `software/更新日志.md must include canonical buildTimeCode ${expectedBuildCode}`
+  );
 });
 
 test('F1.A: compareAppVersions blocks release downgrade from beta with identical buildTimeCode', () => {

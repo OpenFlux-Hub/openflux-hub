@@ -107,7 +107,7 @@ test('E2E pipeline compiles mchose-keyboard and feat-gif-lighting to signed .afe
 
     assert.equal(kbPkg.id, 'mchose-keyboard');
     assert.equal(kbPkg.type, 'device');
-    assert.equal(kbPkg.version, '1.0.0');
+    assert.equal(kbPkg.version, '1.0.1');
     assert.match(kbPkg.sha256, /^[a-f0-9]{64}$/);
     assert.ok(kbPkg.sizeBytes > 0);
     assert.ok(typeof kbPkg.sizeLabel === 'string' && kbPkg.sizeLabel.length > 0);
@@ -148,7 +148,7 @@ test('E2E pipeline compiles mchose-keyboard and feat-gif-lighting to signed .afe
     assert.equal(kbReg.sizeBytes, kbPkg.sizeBytes);
     assert.equal(kbReg.signature, kbPkg.signature);
     assert.equal(kbReg.verified, true);
-    assert.ok(kbReg.downloadUrl.endsWith('/mchose-keyboard-1.0.0.afext'));
+    assert.ok(kbReg.downloadUrl.endsWith('/mchose-keyboard-1.0.1.afext'));
     assert.ok(kbReg.vidPidHints.some((h) => h.vendorId === 0x3837 && h.productId === 0x302d));
     assert.ok(kbReg.provides.includes('cap:rgb.live-frame@1'));
     assert.deepEqual(kbReg.requires, []);

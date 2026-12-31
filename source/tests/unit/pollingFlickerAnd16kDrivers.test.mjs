@@ -67,12 +67,16 @@ test('Floating tooltips and popovers retain frosted blur, crisp borders, diamond
   );
 });
 
-test('SparkLink and MCHOSE bundle separate local 16K USB 3.0 installers and expose hover-tooltip install actions', () => {
-  const spExe = path.join(ROOT, 'public/exe/EnhanceHidUSB_V140.exe');
-  const mcExe = path.join(ROOT, 'public/exe/16k-USB3.0.exe');
-  assert.ok(fs.existsSync(spExe), 'SparkLink EnhanceHidUSB_V140.exe must be bundled in public/exe');
-  assert.ok(fs.existsSync(mcExe), 'MCHOSE 16k-USB3.0.exe must be bundled in public/exe');
+const spExePath = path.join(ROOT, 'public/exe/EnhanceHidUSB_V140.exe');
+const mcExePath = path.join(ROOT, 'public/exe/16k-USB3.0.exe');
+const HAS_LOCAL_16K_EXES = fs.existsSync(spExePath) && fs.existsSync(mcExePath);
 
+test('Local 16K USB 3.0 installers exist in public/exe when bundled locally', { skip: !HAS_LOCAL_16K_EXES ? 'public/exe installers are gitignored and not included in public repo' : false }, () => {
+  assert.ok(fs.existsSync(spExePath), 'SparkLink EnhanceHidUSB_V140.exe must be bundled in public/exe');
+  assert.ok(fs.existsSync(mcExePath), 'MCHOSE 16k-USB3.0.exe must be bundled in public/exe');
+});
+
+test('SparkLink and MCHOSE bundle separate local 16K USB 3.0 installers and expose hover-tooltip install actions', () => {
   assert.ok(
     spPerfSrc.includes('data-testid="sparklink-tooltip-install-16k"') &&
       usb3ModalSrc.includes('EnhanceHidUSB_V140.exe'),

@@ -740,7 +740,7 @@ test('M1-R5 Regression: Modal open (false -> true), conditional mount (open={tru
     assert.equal(animateCalls.length, 1, 'toggling performanceMode while already open must not replay entrance animation');
 
     // 2. Focus an inner control (the Close button inside [role="dialog"]), then close in high mode
-    const dialogEl = container.querySelector('[role="dialog"]');
+    const dialogEl = doc.querySelector('[role="dialog"]');
     assert.ok(dialogEl, 'dialog must be mounted');
     const closeBtn = dialogEl.querySelector('button');
     assert.ok(closeBtn, 'close button inside dialog must exist');
@@ -760,7 +760,7 @@ test('M1-R5 Regression: Modal open (false -> true), conditional mount (open={tru
       await new Promise((resolve) => setTimeout(resolve, 180));
     });
 
-    assert.equal(container.querySelector('[role="dialog"]'), null, 'dialog must unmount after close animation');
+    assert.equal(doc.querySelector('[role="dialog"]'), null, 'dialog must unmount after close animation');
     assert.equal(focusCalls.length, 1, 'focus must be restored to triggerEl in high mode');
     assert.equal(focusCalls[0].el, triggerEl);
     assert.deepEqual(focusCalls[0].opts, { preventScroll: true });
@@ -800,7 +800,7 @@ test('M1-R5 Regression: Modal open (false -> true), conditional mount (open={tru
     assert.equal(animateCalls.length, 1, 'conditionally mounted <Modal open={true} /> must invoke cardEl.animate');
     assert.equal(animateCalls[0].options.duration, 280);
 
-    const condDialog = container.querySelector('[role="dialog"]');
+    const condDialog = doc.querySelector('[role="dialog"]');
     const condCloseBtn = condDialog.querySelector('button');
     condCloseBtn.focus();
     focusCalls.length = 0;

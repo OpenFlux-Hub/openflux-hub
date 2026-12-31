@@ -93,10 +93,10 @@ test('SparkLink & MCHOSE MacroTab share 3-column 4x4 matrix architecture and avo
 
   assert.equal(zhLocale.includes("addKeyboardKey: '+ 添加键盘按键'"), false, 'zh-CN addKeyboardKey must not duplicate the Plus icon');
   assert.ok(sparkMacro.includes("replace(/^\\+\\s*/, '')"), 'MacroTab must defensively strip leading + next to Plus icon');
-  assert.ok(mchoseMacro.includes('data-testid="mchose-macro-matrix"'), 'MchoseMacroTab must render 4x4 macro matrix');
-  assert.ok(mchoseMacro.includes('grid grid-cols-4 gap-2'), 'MchoseMacroTab must use 4x4 slot grid matching SparkLink');
-  assert.ok(mchoseMacro.includes('data-testid="mchose-macro-modes"'), 'MchoseMacroTab must render dedicated middle macro settings column');
-  assert.ok(mchoseMacro.includes("replace(/^\\+\\s*/, '')"), 'MchoseMacroTab must avoid duplicate + icon on add key button');
+  assert.ok(mchoseMacro.includes('data-testid="mchose-macro-workbench"'), 'MchoseMacroTab must render standalone macro workbench');
+  assert.ok(mchoseMacro.includes('data-testid="mchose-macro-library-list"'), 'MchoseMacroTab must render left macro library column');
+  assert.ok(mchoseMacro.includes('MACRO_LIB_LIMIT'), 'MchoseMacroTab must enforce macro library capacity limit');
+  assert.ok(mchoseMacro.includes('icon={<Plus className="w-3.5 h-3.5" />}'), 'MchoseMacroTab must use Lucide Plus icon without duplicate + prefix');
 });
 
 test('MchosePerformanceTab mirrors SparkLink style: 16K install inside info popover + locked 16K click-to-download + compact RT ruler spacing', () => {

@@ -128,8 +128,8 @@ test('Border beam eliminates double-layer head & right-edge thinning, and Device
 
   // 2. App.jsx must NOT toggle af-page-crossfade when enterTransition completes (causes whole-page flash)
   assert.doesNotMatch(appSrc, /enterTransition\s*\?\s*''\s*:\s*'af-page-crossfade'/);
-  assert.match(appSrc, /import\('\.\/modules\/mchose-keyboard\/MchoseKeyboardWorkspace\.jsx'\)/);
-  assert.match(appSrc, /import\('\.\/modules\/mchose-mouse\/MchoseMouseWorkspace\.jsx'\)/);
+  assert.match(appSrc, /moduleRegistry\.listAll\(\)/);
+  assert.match(appSrc, /mod\?\.preloadWorkspace/);
 
   // 3. DeviceEnterTransition mounts frosted veil immediately and clears blur before dropping backdropFilter
   assert.match(transitionSrc, /opacity:\s*0\.65/);
