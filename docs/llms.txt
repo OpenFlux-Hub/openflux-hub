@@ -1,0 +1,52 @@
+# OpenFlux Hub — AI Developer Documentation Index (llms.txt)
+
+> OpenFlux Hub is an open-source, modular peripheral hub (Windows 10/11, Electron + React + WebHID, MIT) built around a strict Extension SDK v1 sandbox, Capability Bus, Theme SDK, and a lightweight zero-injection Rust native daemon.
+
+## Primary Entry Points (Read These First)
+
+- [AI Device Adapter Guide (6-Step End-to-End Playbook)](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md): Complete workflow from `hid-fingerprint.html` and `webhid-recorder.js` to mock preview, `verify-ext.mjs` 6-gate checks, `.afext` packaging, and one-shot AI prompt.
+- [Extension SDK v1 Specification](./extension-sdk/EXTENSION_SDK_V1.md): Authoritative contract for `manifest.json`, `entry.mjs`, 8 device categories, Capability Bus & leases, UI Contribution Slots, `HostServices`, and i18n declarations.
+- [UI-Kit Catalog (`@astraflux/ui-kit`)](./extension-sdk/UI_KIT_CATALOG.md): Reusable shell (`<DriverWorkspaceShell>`), semantic primitives, peripheral widgets, and CSS theme tokens.
+- [Extension Quality Metrics & PR Gate](./extension-sdk/EXTENSION_QUALITY_METRICS.md): Performance, power, WebHID serial robustness, hardware truthfulness, and 6-gate acceptance checklist.
+- [OpenRGB & Cross-Brand Lighting Porting Guide](./extension-sdk/OPEN_RGB_AND_PROTOCOL_PORTING_GUIDE.md): Porting vendor lighting protocols and implementing `cap:rgb.live-frame@1`.
+- [Theme SDK Specification](./theme-sdk/THEME_SDK_SPEC.md): Single-file `.af-theme.json` format, visual tokens, and `layout.navPosition` (`left | bottom | top`).
+- [MCP Integration Guide](./MCP_INTEGRATION_GUIDE.md): Loopback-only MCP lighting control (`127.0.0.1:17420`), 11 tools, and 12 AI client configs.
+- [OpenFlux FX v1 Lighting Prompt Spec](./OPENFLUX_AI_LIGHTING_PROMPT.md): Declarative zero-`eval` procedural effects and GIF keyframe recipes.
+- [Native Rust Daemon Architecture](./NATIVE_DAEMON_ARCHITECTURE.md): `openflux-daemon.exe` layered design and strict zero-memory-read / zero-DLL-injection / zero-kernel-driver boundaries.
+- [Community Org & Multi-Repo Guide](./COMMUNITY_ORG_GUIDE.md): `OpenFlux-Hub` repository topology, PR checks, and signed extension release flow.
+
+## Companion Tooling
+
+- `tools/ai-adapter-kit/README.md`: Zero-install browser probe and 5-step prompt kit overview.
+- `tools/ai-adapter-kit/hid-fingerprint.html`: Read-only WebHID fingerprint collector (`01_fingerprint.json`).
+- `tools/ai-adapter-kit/webhid-recorder.js`: Console script for capturing vendor WebHID frames (`02_action_trace.json`).
+- `tools/ai-adapter-kit/prompts/01-triage-and-scaffold.md` through `05-mock-verify-pack.md`: Staged prompts matching the 6-step adapter workflow.
+- `source/src/modules/_template/`: Starter templates (`index.js` Mode C, `mode-a-capability-only.js` Mode A, `mode-b-standalone-driver.js` Mode B).
+
+## Mandatory Safety Redlines for All Generated Extensions
+
+- Pure WebHID JS/ESM only: never include `.node`, `.exe`, `.dll`, `.bat`, `.ps1`, `.cmd`, `eval`, `new Function`, `child_process`, or `fs`.
+- Never implement DFU, bootloader flashing, firmware updates, or factory Hall-effect calibration erase commands.
+- Never declare system input pages (`0x0001:0x0002`, `0x0001:0x0006`) or empty `{}` wildcards in `hidFilters` or `match()`.
+- `match()` must be strictly synchronous with zero I/O; `probe()` must enforce `<= 1200ms` timeout and serial queues.
+- Hardware truth: wired devices must report `hasBattery: false, batteryPercent: null`; use `buildStableDeviceKey()` and ignore placeholder serial numbers.
+- Zero native dialogs (`alert`/`confirm`/`prompt`), zero native `<input type="range">`/`<select>`, CSS theme tokens only, zero Emoji.
+
+## Canonical CLI Commands (Run from Repository Root)
+
+- Verify directory or archive (6 gates): `node source/tools/verify-ext.mjs <ext-dir-or-afext>`
+- Build single-file ESM + verify + pack `.afext`: `node source/tools/build-afext.mjs <ext-dir> --out-dir dist-ext`
+- Direct pack pure JS directory: `node source/tools/pack-afext.cjs <ext-dir> dist-ext/<extId>-<version>.afext`
+- Push-readiness audit: `node source/tools/check-push-ready.mjs --strict`
+
+## Public Read-Only Endpoints (Reference Only)
+
+- `GET https://api.openflux.work/v1/contributors.json` — Cached org contributor aggregate (6h KV TTL; avatars proxied under `/v1/contributors/avatar/:id`).
+- `GET https://api.openflux.work/api/sponsors` — Public anonymized sponsor feed (`ETag`/`304`).
+- `GET https://api.openflux.work/api/health` — Public health status.
+- `POST https://api.openflux.work/api/probe-reports` — Optional opt-in sanitized hardware fingerprint upload (512 KB cap).
+
+## Compatibility Note
+
+Keep SDK v1 identifiers intact: `globalThis.__ASTRAFLUX_HOST_SHARED__`, `@astraflux/ui-kit`, `af-ext://`, and `.afext`.
+Internal planning/historical roadmap documents are intentionally excluded from this public index.

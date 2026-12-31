@@ -11,6 +11,9 @@
 
 ## [Unreleased]
 
+### 优化
+- 公开开发者文档深度打磨：新增 [AI_DEVICE_ADAPTER_GUIDE.md](./docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)（6 步闭环、无硬件 Mock 联调、一键总提示词与可运行最小示例）与 [docs/llms.txt](./docs/llms.txt) AI 检索索引；同步升级 `tools/ai-adapter-kit/`（含修复 `hid-fingerprint.html` 指向旧路线图链接）；清理 `docs/README.md`、`README.md`、`EXTENSION_SDK_V1.md` 与 `COMMUNITY_ORG_GUIDE.md` 中对内部历史路线图的引用，并突出 `NATIVE_DAEMON_ARCHITECTURE.md` 安全边界。
+
 ---
 
 ## [1.3.1] - 2026-12-31

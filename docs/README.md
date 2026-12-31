@@ -2,11 +2,12 @@
 
 > **English Quick Navigation**
 > All normative specs are currently maintained in Simplified Chinese with standard English API/JSON/schema identifiers. Pull requests adding English or Japanese documentation translations are welcome.
+> - AI One-Shot Device Adapter Guide (6-Step Playbook): [`extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md`](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) · AI Index: [`llms.txt`](./llms.txt)
 > - Extension SDK v1 (Core Contract & Multi-Category Devices): [`extension-sdk/EXTENSION_SDK_V1.md`](./extension-sdk/EXTENSION_SDK_V1.md)
 > - Shared UI-Kit Quick Reference (`@astraflux/ui-kit`): [`extension-sdk/UI_KIT_CATALOG.md`](./extension-sdk/UI_KIT_CATALOG.md)
 > - Theme SDK & Bottom-Dock Layout: [`theme-sdk/THEME_SDK_SPEC.md`](./theme-sdk/THEME_SDK_SPEC.md) · Example: [`theme-sdk/examples/bottom-dock-minimal.af-theme.json`](./theme-sdk/examples/bottom-dock-minimal.af-theme.json)
 > - Local AI / MCP Integration: [`MCP_INTEGRATION_GUIDE.md`](./MCP_INTEGRATION_GUIDE.md) · Lighting Prompt: [`OPENFLUX_AI_LIGHTING_PROMPT.md`](./OPENFLUX_AI_LIGHTING_PROMPT.md)
-> - Native Rust Daemon Architecture: [`NATIVE_DAEMON_ARCHITECTURE.md`](./NATIVE_DAEMON_ARCHITECTURE.md)
+> - Native Rust Daemon Architecture (Zero-Injection / Zero-Driver Boundaries): [`NATIVE_DAEMON_ARCHITECTURE.md`](./NATIVE_DAEMON_ARCHITECTURE.md)
 
 ---
 
@@ -14,6 +15,7 @@
 
 | 文档 | 内容摘要 | 适合人群 |
 | :--- | :--- | :--- |
+| [AI_DEVICE_ADAPTER_GUIDE.md](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) | 外部开发者 AI 一键适配新设备 6 步实战手册：指纹采集、抓包差分、无硬件 Mock 联调、6 项门禁、打包 `.afext`、总提示词与可运行最小示例 | 外部扩展作者 / AI 助手 |
 | [EXTENSION_SDK_V1.md](./extension-sdk/EXTENSION_SDK_V1.md) | 0 内置驱动空壳底座、`manifest.json` 契约、8 类外设支持、能力总线与互斥租约、i18n 备注提醒、键盘矩阵/GIF/耳机音箱示例、布局解耦与 10 分钟 Quickstart | 所有扩展与 AI 开发者 |
 | [UI_KIT_CATALOG.md](./extension-sdk/UI_KIT_CATALOG.md) | `@astraflux/ui-kit` 壳层、语义容器、受控外设组件与主题 CSS 令牌速查 | 编写前端界面的扩展作者 |
 | [EXTENSION_QUALITY_METRICS.md](./extension-sdk/EXTENSION_QUALITY_METRICS.md) | 性能功耗、WebHID 串行稳健性、硬件真实性、主题解耦与 6 项门禁 PR 验收清单 | 扩展提交者 / 维护者 |
@@ -36,9 +38,11 @@
 
 | 文档 | 内容摘要 |
 | :--- | :--- |
+| [AI_DEVICE_ADAPTER_GUIDE.md](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) | AI 一键适配新设备端到端 6 步实战手册与一键总提示词 |
+| [llms.txt](./llms.txt) | 面向 AI 编程助手的精简公开文档检索索引与安全红线速查 |
 | [MCP_INTEGRATION_GUIDE.md](./MCP_INTEGRATION_GUIDE.md) | 本地回环 MCP 服务安全边界、11 个控制工具、12 类客户端配置路径与 Agent 状态钩子 |
 | [OPENFLUX_AI_LIGHTING_PROMPT.md](./OPENFLUX_AI_LIGHTING_PROMPT.md) | OpenFlux FX v1 声明式单图层动效、多图层配方与 GIF 逐帧灯效提示词规范 |
-| [AI 适配工具包 README](../tools/ai-adapter-kit/README.md) | 面向非开发者与 AI 辅助适配设备的提示词工具包说明 |
+| [AI 适配工具包 README](../tools/ai-adapter-kit/README.md) | 面向非开发者与 AI 辅助适配设备的浏览器探针与分步提示词工具包 |
 
 ---
 
@@ -46,7 +50,7 @@
 
 | 文档 | 内容摘要 |
 | :--- | :--- |
-| [NATIVE_DAEMON_ARCHITECTURE.md](./NATIVE_DAEMON_ARCHITECTURE.md) | Rust 轻量化守护进程 `openflux-daemon.exe` 分层架构与反作弊安全红线 |
+| [NATIVE_DAEMON_ARCHITECTURE.md](./NATIVE_DAEMON_ARCHITECTURE.md) | Rust 轻量化守护进程 `openflux-daemon.exe` 分层架构，以及零内存读写、零 DLL 注入、零内核驱动与本机鉴权通信安全红线 |
 
 ---
 
