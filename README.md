@@ -148,7 +148,7 @@ OpenFlux Hub 采用**核心底座 + 独立扩展分仓**拓扑，各品牌设备
 | [`feat-gif-lighting`](https://github.com/OpenFlux-Hub/feat-gif-lighting) | 功能扩展 | 跨品牌 GIF / 图像实时灯效推流插件 |
 | [`feat-rgb-sync`](https://github.com/OpenFlux-Hub/feat-rgb-sync) | 功能扩展 | 多品牌神光同步无限画布、屏幕取色与 WASAPI 音频律动插件 |
 
-> 相关文档：[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md) · [Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md) · [架构演进路线图](docs/ROADMAP_HUB_ARCHITECTURE.md)
+> 相关文档：[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md) · [Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md) · [AI 协同适配工具箱](tools/ai-adapter-kit/README.md)
 
 ---
 
@@ -278,7 +278,6 @@ node source/tools/build-native-daemon.mjs
 | **[Theme SDK 规范](docs/theme-sdk/THEME_SDK_SPEC.md)** | 语义组件与皮肤解耦、主题令牌及 `.af-theme.json` 规范 |
 | **[Rust 原生守护进程架构](docs/NATIVE_DAEMON_ARCHITECTURE.md)** | 前台监测、WASAPI 内录、屏幕取色与低开销本机通信分层 |
 | **[AI MCP 接入指南](docs/MCP_INTEGRATION_GUIDE.md)** | 12 家 AI 客户端预设配置与离线安全控灯协议说明 |
-| **[架构演进路线图](docs/ROADMAP_HUB_ARCHITECTURE.md)** | 双插件纯空壳底座总体设计与各阶段里程碑 |
 
 ---
 

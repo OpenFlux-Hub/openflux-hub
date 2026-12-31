@@ -498,8 +498,11 @@ test('all Phase 4 packager, CI workflow, test, and documentation files contain z
     path.join(REPO_ROOT, '.github', 'workflows', 'verify-extension-pr.yml'),
     path.join(REPO_ROOT, '.github', 'workflows', 'release-extensions.yml'),
     path.join(REPO_ROOT, 'docs', 'COMMUNITY_ORG_GUIDE.md'),
-    path.join(REPO_ROOT, 'docs', 'ROADMAP_HUB_ARCHITECTURE.md'),
   ];
+  const localRoadmapPath = path.join(REPO_ROOT, 'docs', 'ROADMAP_HUB_ARCHITECTURE.md');
+  if (fs.existsSync(localRoadmapPath)) {
+    filesToCheck.push(localRoadmapPath);
+  }
 
   const allowedSymbols = new Set([
     '\u2194',
