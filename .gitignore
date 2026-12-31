@@ -61,13 +61,10 @@ docs/*
 !docs/index.html
 !docs/assets/
 !docs/extension-sdk/
-!docs/ROADMAP_HUB_ARCHITECTURE.md
 !docs/COMMUNITY_ORG_GUIDE.md
 !docs/MCP_INTEGRATION_GUIDE.md
 !docs/OPENFLUX_AI_LIGHTING_PROMPT.md
-!docs/VIAL_VIA_ROADMAP.md
 !docs/NATIVE_DAEMON_ARCHITECTURE.md
-!docs/RGB_SYNC_ECOSYSTEM_ROADMAP.md
 !docs/theme-sdk/
 开发者云端发布工具/
 项目文档/
@@ -105,6 +102,10 @@ server-probe/*.log
 AGENTS.md
 docs/RELEASE_AND_PUSH_STANDARD.md
 docs/BETA_ROLLOUT_AND_ROLLBACK.md
+docs/ROADMAP_HUB_ARCHITECTURE.md
+docs/RGB_SYNC_ECOSYSTEM_ROADMAP.md
+docs/VIAL_VIA_ROADMAP.md
+docs/ONLINE_PROBE_AND_AUDIT_PLAN.md
 release-links/*_HANDOFF.md
 release-links/*_PLAYBOOK.md
 release-links/*_README*.md

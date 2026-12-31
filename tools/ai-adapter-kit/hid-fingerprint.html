@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenFlux Hub 硬件指纹探针</title>
+  <style>
+    :root {
+      --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+
+      --r-shell: 22px;
+      --r-card: 16px;
+      --r-control: 11px;
+      --r-pill: 9999px;
+
+      --bg-canvas: #edf1f7;
+      --aurora-1: rgba(59, 118, 246, 0.16);
+      --aurora-2: rgba(139, 92, 246, 0.12);
+      --aurora-3: rgba(16, 185, 129, 0.10);
+
+      --glass-bar: rgba(255, 255, 255, 0.72);
+      --glass-card: rgba(255, 255, 255, 0.68);
+      --glass-inset: rgba(15, 23, 42, 0.04);
+      --glass-hover: rgba(255, 255, 255, 0.88);
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --shadow-float: 0 12px 36px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --shadow-card: 0 6px 24px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+      --ink-primary: rgba(15, 23, 42, 0.94);
+      --ink-secondary: rgba(51, 65, 85, 0.80);
+      --ink-tertiary: rgba(100, 116, 139, 0.78);
+
+      --accent-blue: #3b76f6;
+      --accent-blue-soft: rgba(59, 118, 246, 0.12);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.13);
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.13);
+      --accent-coral: #ef4444;
+      --accent-coral-soft: rgba(239, 68, 68, 0.12);
+      --accent-violet: #7c3aed;
+      --accent-violet-soft: rgba(124, 58, 237, 0.12);
+      --accent-cyan: #0891b2;
+      --accent-cyan-soft: rgba(8, 145, 178, 0.12);
+
+      --btn-primary-bg: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      --btn-primary-text: #ffffff;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #0b0e16;
+      --aurora-1: rgba(92, 148, 250, 0.18);
+      --aurora-2: rgba(173, 143, 255, 0.14);
+      --aurora-3: rgba(76, 219, 144, 0.10);
+
+      --glass-bar: rgba(22, 26, 38, 0.74);
+      --glass-card: rgba(24, 28, 40, 0.64);
+      --glass-inset: rgba(255, 255, 255, 0.045);
+      --glass-hover: rgba(34, 40, 58, 0.84);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --shadow-float: 0 14px 40px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --shadow-card: 0 8px 26px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+      --ink-primary: rgba(248, 250, 252, 0.94);
+      --ink-secondary: rgba(203, 213, 225, 0.80);
+      --ink-tertiary: rgba(148, 163, 184, 0.74);
+
+      --accent-blue: #5c94fa;
+      --accent-blue-soft: rgba(92, 148, 250, 0.16);
+      --accent-emerald: #4cdb90;
+      --accent-emerald-soft: rgba(76, 219, 144, 0.16);
+      --accent-amber: #fabe52;
+      --accent-amber-soft: rgba(250, 190, 82, 0.16);
+      --accent-coral: #ff7a75;
+      --accent-coral-soft: rgba(255, 122, 117, 0.16);
+      --accent-violet: #ad8fff;
+      --accent-violet-soft: rgba(173, 143, 255, 0.16);
+      --accent-cyan: #52d1eb;
+      --accent-cyan-soft: rgba(82, 209, 235, 0.16);
+
+      --btn-primary-bg: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+      --btn-primary-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background:
+        radial-gradient(640px 420px at 12% 8%, var(--aurora-1), transparent 68%),
+        radial-gradient(560px 420px at 88% 12%, var(--aurora-2), transparent 68%),
+        radial-gradient(520px 380px at 50% 94%, var(--aurora-3), transparent 70%),
+        var(--bg-canvas);
+      background-attachment: fixed;
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      padding: 18px 20px 92px;
+      transition: background-color 0.24s ease, color 0.24s ease;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Compact Toolbar */
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--r-pill);
+      background: var(--glass-bar);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .readonly-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+      white-space: nowrap;
+    }
+
+    .readonly-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--glass-card);
+      color: var(--ink-primary);
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--r-pill);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-0.5px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-icon {
+      width: 34px;
+      padding: 0;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: transparent;
+      box-shadow: 0 6px 18px -6px rgba(59, 118, 246, 0.55);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-bg);
+      border-color: transparent;
+      filter: brightness(1.06);
+    }
+
+    .btn-active {
+      border-color: var(--accent-violet);
+      color: var(--accent-violet);
+      background: var(--accent-violet-soft);
+    }
+
+    /* Compact Stepper + Live Counter Strip */
+    .status-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--r-card);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(16px);
+      overflow-x: auto;
+    }
+
+    .step-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-tertiary);
+      white-space: nowrap;
+    }
+
+    .step-item.active {
+      color: var(--ink-primary);
+    }
+
+    .step-item.done {
+      color: var(--accent-emerald);
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--glass-inset);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .step-item.active .step-num {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .step-item.done .step-num {
+      background: var(--accent-emerald);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .step-sep {
+      width: 22px;
+      height: 1px;
+      background: var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .metrics-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: var(--r-card);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      backdrop-filter: blur(14px);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .metric-val.ok { color: var(--accent-emerald); }
+    .metric-val.warn { color: var(--accent-coral); }
+
+    /* Unsupported Banner */
+    .inline-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--r-card);
+      background: var(--accent-amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      color: var(--accent-amber);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .inline-notice.show {
+      display: flex;
+    }
+
+    /* Device Selector Tabs */
+    .device-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .device-tab {
+      appearance: none;
+      border: 1px solid var(--border-hairline);
+      background: var(--glass-card);
+      color: var(--ink-primary);
+      padding: 9px 13px;
+      border-radius: var(--r-card);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+      flex-shrink: 0;
+      text-align: left;
+    }
+
+    .device-tab:hover {
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
+    }
+
+    .device-tab.selected {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 1px var(--accent-blue), var(--shadow-card);
+      background: var(--glass-hover);
+    }
+
+    .tier-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tier-dot.L1 { background: var(--accent-emerald); box-shadow: 0 0 8px var(--accent-emerald); }
+    .tier-dot.L2 { background: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue); }
+    .tier-dot.L3 { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+
+    .device-tab-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .device-tab-vid {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-tertiary);
+    }
+
+    /* Empty Stage */
+    .empty-stage {
+      padding: 54px 24px;
+      border-radius: var(--r-shell);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .pulse-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      position: relative;
+    }
+
+    .pulse-ring::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 26px;
+      border: 1.5px solid var(--accent-blue);
+      opacity: 0.35;
+      animation: pulse 2.4s ease-out infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.96); opacity: 0.5; }
+      70% { transform: scale(1.1); opacity: 0; }
+      100% { transform: scale(1.1); opacity: 0; }
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .empty-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 420px;
+    }
+
+    .empty-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Main Stage Grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+
+    .glass-panel {
+      border-radius: var(--r-shell);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-tertiary);
+    }
+
+    /* VID:PID Chip Card */
+    .chip-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .silicon-chip {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(59, 118, 246, 0.18), rgba(124, 58, 237, 0.14));
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      font-family: var(--font-mono);
+    }
+
+    .silicon-chip::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 11px;
+      border: 1px dashed var(--border-strong);
+      opacity: 0.6;
+    }
+
+    .chip-vid {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .chip-pid {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .device-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .device-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kv-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--glass-inset);
+      border: 1px solid var(--border-hairline);
+      font-size: 11.5px;
+    }
+
+    .kv-k {
+      color: var(--ink-tertiary);
+      font-weight: 600;
+    }
+
+    .kv-v {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Placeholder SN Alert */
+    .sn-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--r-control);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sn-alert.danger {
+      background: var(--accent-coral-soft);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: var(--accent-coral);
+    }
+
+    .sn-alert.safe {
+      background: var(--glass-inset);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+    }
+
+    .sn-code {
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.08);
+      font-size: 11px;
+    }
+
+    html[data-theme="dark"] .sn-code {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Triage Lamp Board */
+    .triage-lamps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .lamp {
+      padding: 11px 10px;
+      border-radius: var(--r-card);
+      border: 1px solid var(--border-hairline);
+      background: var(--glass-inset);
+      opacity: 0.44;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lamp.active {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .lamp.active.L1 {
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald);
+      box-shadow: 0 8px 20px -10px rgba(16, 185, 129, 0.45);
+    }
+
+    .lamp.active.L2 {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      box-shadow: 0 8px 20px -10px rgba(59, 118, 246, 0.45);
+    }
+
+    .lamp.active.L3 {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      box-shadow: 0 8px 20px -10px rgba(217, 119, 6, 0.45);
+    }
+
+    .lamp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lamp-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .lamp-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .lamp.active.L1 .lamp-led { background: var(--accent-emerald); box-shadow: 0 0 10px var(--accent-emerald); }
+    .lamp.active.L2 .lamp-led { background: var(--accent-blue); box-shadow: 0 0 10px var(--accent-blue); }
+    .lamp.active.L3 .lamp-led { background: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber); }
+
+    .lamp-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .lamp-hint {
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .triage-reason {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      padding: 8px 11px;
+      border-radius: var(--r-control);
+      background: var(--glass-inset);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* HID Collection Topology Map */
+    .topology-panel {
+      grid-column: 1 / -1;
+    }
+
+    .topology-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+    }
+
+    .topology-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+
+    .col-node {
+      padding: 12px 13px;
+      border-radius: var(--r-card);
+      background: var(--glass-inset);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .col-node::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3.5px;
+    }
+
+    .col-node.usable::before { background: var(--accent-emerald); }
+    .col-node.system-blocked::before { background: var(--accent-coral); }
+    .col-node.audio::before { background: var(--accent-amber); }
+    .col-node.other::before { background: var(--ink-tertiary); }
+
+    .col-node.usable {
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .col-node.system-blocked {
+      border-color: rgba(239, 68, 68, 0.30);
+      background: var(--accent-coral-soft);
+    }
+
+    .col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .col-codes {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hex-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .hex-tag.up { color: var(--accent-blue); }
+    .hex-tag.u { color: var(--accent-violet); }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+    }
+
+    .status-tag.usable {
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+    }
+
+    .status-tag.system-blocked {
+      color: var(--accent-coral);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .status-tag.audio {
+      color: var(--accent-amber);
+      background: var(--accent-amber-soft);
+    }
+
+    .status-tag.other {
+      color: var(--ink-secondary);
+      background: var(--glass-card);
+    }
+
+    .reports-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .report-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .dir-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .dir-badge.in { background: var(--accent-cyan-soft); color: var(--accent-cyan); }
+    .dir-badge.out { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .dir-badge.feat { background: var(--accent-violet-soft); color: var(--accent-violet); }
+
+    .col-foot {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* JSON Drawer */
+    .json-drawer {
+      display: none;
+      margin-top: 4px;
+    }
+
+    .json-drawer.open {
+      display: block;
+    }
+
+    .json-pre {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      max-height: 280px;
+      overflow: auto;
+      padding: 12px 14px;
+      border-radius: var(--r-card);
+      background: var(--glass-inset);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      white-space: pre;
+    }
+
+    /* Bottom Action Dock */
+    .action-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--r-pill);
+      background: var(--glass-bar);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      max-width: calc(100vw - 24px);
+    }
+
+    /* Non-blocking Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: var(--r-pill);
+      background: var(--glass-bar);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-float);
+      backdrop-filter: blur(20px);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+      .status-strip {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        border-radius: var(--r-shell);
+        flex-wrap: wrap;
+      }
+      .triage-lamps {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Compact Toolbar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="28" width="60" height="18" rx="9" fill="var(--ink-primary, #18191C)" />
+            <rect x="26" y="54" width="60" height="18" rx="9" fill="var(--ink-primary, #18191C)" fill-opacity="0.42" />
+          </svg>
+        </div>
+        <span class="brand-title">OpenFlux Hub 硬件指纹探针</span>
+        <span class="readonly-pill"><span class="readonly-dot"></span>纯只读 · 零写包</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnTheme" class="btn btn-icon" type="button" title="切换浅/深色" aria-label="切换浅/深色">
+          <svg id="iconTheme" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+        <button id="btnMock" class="btn" type="button">模拟预览</button>
+        <button id="btnScan" class="btn btn-primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+            <path d="M9 9h6v6H9z" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+          连接设备扫描
+        </button>
+      </div>
+    </header>
+
+    <!-- Visual Stepper & Live Metrics -->
+    <section class="status-strip">
+      <div class="stepper" id="stepper">
+        <div class="step-item active" data-step="1"><span class="step-num">1</span>连接授权</div>
+        <span class="step-sep"></span>
+        <div class="step-item" data-step="2"><span class="step-num">2</span>拓扑识别与分流</div>
+        <span class="step-sep"></span>
+        <div class="step-item" data-step="3"><span class="step-num">3</span>导出指纹投喂 AI</div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-chip">设备 <span class="metric-val" id="statDevices">0</span></div>
+        <div class="metric-chip">通信通道 <span class="metric-val ok" id="statUsable">0</span></div>
+        <div class="metric-chip">系统输入页 <span class="metric-val warn" id="statBlocked">0</span></div>
+      </div>
+    </section>
+
+    <div class="inline-notice" id="webhidNotice">
+      <span>当前浏览器不支持 WebHID（请使用 Chrome / Edge，或点击右上角「模拟预览」体验完整界面）。</span>
+    </div>
+
+    <!-- Device Tabs Strip -->
+    <nav class="device-strip" id="deviceStrip" aria-label="已扫描设备列表"></nav>
+
+    <!-- Main Stage -->
+    <main id="mainStage"></main>
+  </div>
+
+  <!-- Bottom Sticky Action Dock -->
+  <footer class="action-dock">
+    <button id="btnToggleJson" class="btn" type="button" disabled>查看 JSON</button>
+    <button id="btnCopyAi" class="btn" type="button" disabled>复制给 AI</button>
+    <button id="btnExport" class="btn btn-primary" type="button" disabled>导出 01_fingerprint.json</button>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PLACEHOLDER_SNS = new Set([
+        '',
+        '0123456789',
+        '00000000',
+        '12345678',
+        '123123123',
+        '9999',
+        'unknown',
+      ]);
+
+      const KNOWN_VENDORS = {
+        0x1ca6: { name: 'SparkLink 星闪', extHint: 'sparklink-keyboard' },
+        0x3837: { name: 'MCHOSE 迈从', extHint: 'mchose-keyboard / mchose-mouse' },
+        0x41e4: { name: 'MCHOSE Legacy', extHint: 'mchose-keyboard' },
+        0x391d: { name: 'VGN', extHint: 'vgn-mouse' },
+        0x046d: { name: 'Logitech', extHint: 'logitech-other' },
+        0x3ca3: { name: 'SparkLink Mouse', extHint: 'sparklink-mouse' },
+      };
+
+      const MCHOSE_AUDIO_PIDS = new Set([0x60c6]);
+      const MCHOSE_KB_GLW_PIDS = new Set([
+        0x302d, 0x3020, 0x301d, 0x303c, 0x3007, 0x3026, 0x3028, 0x3024,
+        0x300a, 0x3003, 0x3040, 0x3002, 0x3008, 0x300d, 0x2021, 0x2015,
+        0x200e, 0x2020, 0x3033,
+      ]);
+      const MCHOSE_KB_QHW_PIDS = new Set([0x2025, 0x2023, 0x2029, 0x1015]);
+      const MCHOSE_MS_PIDS = new Set([
+        0x1014, 0x1018, 0x101c, 0x1016, 0x101d, 0x4026, 0x4034, 0x4042, 0x4035,
+      ]);
+
+      const PROBE_RELAY_ENDPOINT = 'https://api.openflux.work/api/probe-reports';
+
+      const state = {
+        theme: 'light',
+        mode: 'idle', // 'idle' | 'live' | 'mock'
+        devices: [],
+        selectedIndex: 0,
+        jsonOpen: false,
+        hasOfficialWebDriver: false,
+        officialWebDriverUrl: '',
+        reportedModel: '',
+        submitterName: '',
+        uploadConsent: false,
+        lastUploadedId: '',
+        toastTimer: null,
+      };
+
+      const els = {
+        btnTheme: document.getElementById('btnTheme'),
+        iconTheme: document.getElementById('iconTheme'),
+        btnMock: document.getElementById('btnMock'),
+        btnScan: document.getElementById('btnScan'),
+        stepper: document.getElementById('stepper'),
+        statDevices: document.getElementById('statDevices'),
+        statUsable: document.getElementById('statUsable'),
+        statBlocked: document.getElementById('statBlocked'),
+        webhidNotice: document.getElementById('webhidNotice'),
+        deviceStrip: document.getElementById('deviceStrip'),
+        mainStage: document.getElementById('mainStage'),
+        btnToggleJson: document.getElementById('btnToggleJson'),
+        btnCopyAi: document.getElementById('btnCopyAi'),
+        btnExport: document.getElementById('btnExport'),
+        toast: document.getElementById('toast'),
+      };
+
+      function hex4(n) {
+        return '0x' + (Number(n) >>> 0).toString(16).toUpperCase().padStart(4, '0');
+      }
+
+      function hex2(n) {
+        return '0x' + (Number(n) >>> 0).toString(16).toUpperCase().padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        state.toastTimer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function setTheme(nextTheme) {
+        state.theme = nextTheme;
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        if (nextTheme === 'dark') {
+          els.iconTheme.innerHTML =
+            '<circle cx="12" cy="12" r="5"></circle>' +
+            '<path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>';
+        } else {
+          els.iconTheme.innerHTML =
+            '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+      }
+
+      function computeReportBytes(report) {
+        if (!report) return 0;
+        if (typeof report.byteLength === 'number') return report.byteLength;
+        const items = Array.isArray(report.items) ? report.items : [];
+        let totalBits = 0;
+        for (let i = 0; i < items.length; i += 1) {
+          const item = items[i];
+          const size = Number(item && item.reportSize) || 0;
+          const count = Number(item && item.reportCount) || 0;
+          totalBits += size * count;
+        }
+        return Math.ceil(totalBits / 8);
+      }
+
+      function normalizeReportList(list) {
+        if (!Array.isArray(list)) return [];
+        return list.map((r) => {
+          const byteLength = computeReportBytes(r);
+          const rawItems = Array.isArray(r.items) ? r.items : [];
+          const items = rawItems.length
+            ? rawItems.map((it) => ({
+                reportSize: Number(it && it.reportSize) || 0,
+                reportCount: Number(it && it.reportCount) || 0,
+                usagePage: Number(it && it.usagePage) || 0,
+                usages: Array.isArray(it && it.usages) ? it.usages.map((u) => Number(u) || 0) : [],
+              }))
+            : byteLength > 0
+              ? [{ reportSize: 8, reportCount: byteLength, usagePage: 0, usages: [] }]
+              : [];
+          return {
+            reportId: Number(r.reportId) || 0,
+            reportIdHex: hex2(r.reportId || 0),
+            byteLength,
+            items,
+          };
+        });
+      }
+
+      function classifyCollection(col) {
+        const up = Number(col.usagePage) || 0;
+        const u = Number(col.usage) || 0;
+        const hasOutOrFeat = (col.outputReports.length + col.featureReports.length) > 0;
+
+        if (up === 0x0001 && (u === 0x0002 || u === 0x0006)) {
+          return {
+            kind: 'system-blocked',
+            badge: '系统输入页 · 严禁写入',
+            note: u === 0x0006 ? '标准系统键盘输入页（基座永久黑名单）' : '标准系统鼠标输入页（基座永久黑名单）',
+          };
+        }
+
+        if (up === 0x000c) {
+          return {
+            kind: 'audio',
+            badge: '媒体/音频控制页',
+            note: 'Consumer Control（常用于音量/多媒体或音箱）',
+          };
+        }
+
+        if (up >= 0xff00) {
+          return {
+            kind: 'usable',
+            badge: hasOutOrFeat ? '可用私有通信通道' : '私有只读通道',
+            note: hasOutOrFeat ? '推荐写入 hidFilters（支持控制报文）' : '厂商私有页（仅输入报表）',
+          };
+        }
+
+        if (up === 0x0001 && u === 0x0000 && hasOutOrFeat) {
+          return {
+            kind: 'usable',
+            badge: '可用非 FFxx 控制通道',
+            note: '合法通用控制页（Chromium WebHID 放行，如 GLW 协议）',
+          };
+        }
+
+        return {
+          kind: 'other',
+          badge: '辅助 HID 集合',
+          note: '非标准控制页，需结合抓包核验',
+        };
+      }
+
+      function inspectSerialNumber(rawSn) {
+        if (rawSn === undefined || rawSn === null) {
+          return {
+            status: 'unexposed',
+            value: null,
+            label: 'WebHID 未暴露 SN（正常） · 自动按 deviceKey 识别',
+          };
+        }
+        const trimmed = String(rawSn).trim();
+        if (PLACEHOLDER_SNS.has(trimmed.toLowerCase())) {
+          return {
+            status: 'placeholder',
+            value: trimmed || '""',
+            label: '检测到占位 SN：禁止作为主键，须使用 buildStableDeviceKey',
+          };
+        }
+        return {
+          status: 'ok',
+          value: trimmed,
+          label: '独立硬件序列号（导出时自动脱敏）',
+        };
+      }
+
+      function triageDevice(dev) {
+        const vid = dev.vendorId;
+        const pid = dev.productId;
+        const cols = dev.collections;
+        const usableCols = cols.filter((c) => c.classification.kind === 'usable');
+        const audioCols = cols.filter((c) => c.classification.kind === 'audio');
+        const hasMsNewV3 = cols.some(
+          (c) => c.usagePage === 0xff01 && c.outputReports.some((r) => r.reportId === 0x4d)
+        );
+        const hasSparklinkPage = cols.some((c) => c.usagePage === 0xffb0);
+        const hasGlwPage = cols.some((c) => c.usagePage === 0x0001 && c.usage === 0x0000);
+        const hasQhwPage = cols.some((c) => c.usagePage === 0xff80);
+        const hasMagDockPage = cols.some((c) => c.usagePage === 0xff00);
+        const hasViaPage = cols.some((c) => c.usagePage === 0xff60 && c.usage === 0x0061);
+
+        // L3: Known audio PID or no usable control channels at all
+        if ((vid === 0x3837 && (MCHOSE_AUDIO_PIDS.has(pid) || (pid >= 0x6000 && pid <= 0x60ff))) ||
+            (usableCols.length === 0 && audioCols.length > 0)) {
+          return {
+            tier: 'L3',
+            title: '音频或需逆向',
+            action: '超出 SDK v1 纯 WebHID 范围，标记排除或留待 v2 音频桥接',
+            recommendedPrompt: '01-triage-and-scaffold.md（记录防误触排除规则）',
+          };
+        }
+
+        // L1: Known OpenFlux Hub protocol families
+        if (vid === 0x1ca6 && hasSparklinkPage) {
+          return {
+            tier: 'L1',
+            title: '已有协议 JSON',
+            action: '命中星闪 0xFFB0 协议族，直接走机型 JSON / PID 表快速适配',
+            recommendedPrompt: '01-triage-and-scaffold.md -> 直接增量登记',
+          };
+        }
+
+        if (vid === 0x3837) {
+          if (MCHOSE_KB_GLW_PIDS.has(pid) || hasGlwPage) {
+            return {
+              tier: 'L1',
+              title: '已有协议 JSON',
+              action: '命中迈从 KB-GLW (0x0001:0x0000) 协议族，直接增量扩展',
+              recommendedPrompt: '01-triage-and-scaffold.md -> mchose-keyboard',
+            };
+          }
+          if (MCHOSE_KB_QHW_PIDS.has(pid) || hasQhwPage) {
+            return {
+              tier: 'L1',
+              title: '已有协议 JSON',
+              action: '命中迈从 KB-QHW (0xFF80) 协议族，直接增量扩展',
+              recommendedPrompt: '01-triage-and-scaffold.md -> mchose-keyboard',
+            };
+          }
+          if (MCHOSE_MS_PIDS.has(pid) || hasMsNewV3 || (pid === 0x1012 && hasMagDockPage)) {
+            return {
+              tier: 'L1',
+              title: '已有协议 JSON',
+              action: pid === 0x1012
+                ? '命中 MagDock 伴随配件 (0xFF00)，归属 mchose-mouse companionFilters'
+                : '命中迈从 MS-NewV3 (0xFF01 / RID 0x4D) 协议族，直接增量扩展',
+              recommendedPrompt: '01-triage-and-scaffold.md -> mchose-mouse',
+            };
+          }
+        }
+
+        // L1: Standard VIA / Vial Raw HID firmware
+        if (hasViaPage) {
+          return {
+            tier: 'L1',
+            title: '开源标准固件',
+            action: '检测到 VIA / Vial Raw HID 控制页 (0xFF60:0x0061)，可直接对齐 Stage 6 via-keyboard',
+            recommendedPrompt: 'https://github.com/OpenFlux-Hub/openflux-hub/blob/main/docs/VIAL_VIA_ROADMAP.md -> via-keyboard',
+          };
+        }
+
+        // L2: Has usable WebHID control channels
+        if (usableCols.length > 0) {
+          return {
+            tier: 'L2',
+            title: '纯 WebHID 新品牌',
+            action: '检测到可用私有通信通道，请用 webhid-recorder.js 在原厂网页驱动抓包',
+            recommendedPrompt: '01 -> 02 -> 03 -> 04 -> 05 全流程',
+          };
+        }
+
+        // Fallback L3
+        return {
+          tier: 'L3',
+          title: '音频或需逆向',
+          action: '仅发现系统输入页或只读集合，缺少可用 WebHID 控制通道',
+          recommendedPrompt: '需确认设备是否支持官方网页驱动或另需原生协议逆向',
+        };
+      }
+
+      function normalizeDevice(raw) {
+        const vendorId = Number(raw.vendorId) || 0;
+        const productId = Number(raw.productId) || 0;
+        const rawCols = Array.isArray(raw.collections) ? raw.collections : [];
+        const collections = rawCols.map((col, idx) => {
+          const item = {
+            index: idx,
+            usagePage: Number(col.usagePage) || 0,
+            usagePageHex: hex4(col.usagePage || 0),
+            usage: Number(col.usage) || 0,
+            usageHex: hex4(col.usage || 0),
+            inputReports: normalizeReportList(col.inputReports),
+            outputReports: normalizeReportList(col.outputReports),
+            featureReports: normalizeReportList(col.featureReports),
+          };
+          item.classification = classifyCollection(item);
+          return item;
+        });
+
+        const snInfo = inspectSerialNumber(raw.serialNumber);
+        const vendorMeta = KNOWN_VENDORS[vendorId] || null;
+        const nameStr = String(raw.productName || 'Unknown HID Device').trim();
+        const isDongle =
+          (vendorId === 0x3837 && new Set([0x1014, 0x1015, 0x1016, 0x1018, 0x101c, 0x101d, 0x3033]).has(productId)) ||
+          /2\.4g|dongle|receiver|接收器|无线/i.test(nameStr);
+        const isCompanion =
+          (vendorId === 0x3837 && (productId === 0x1012 || productId === 0x60c6)) ||
+          /dock|底座|speaker|音箱|headset|audio|耳机/i.test(nameStr);
+        const deviceRole = isCompanion ? 'companion' : isDongle ? 'dongle' : 'primary';
+        const normalized = {
+          vendorId,
+          vendorIdHex: hex4(vendorId),
+          productId,
+          productIdHex: hex4(productId),
+          productName: nameStr,
+          deviceRole,
+          vendorHint: vendorMeta ? vendorMeta.name : '未登记品牌',
+          serialStatus: snInfo,
+          collections,
+          recommendedHidFilters: collections
+            .filter((c) => c.classification.kind === 'usable')
+            .map((c) => ({
+              vendorId,
+              productId,
+              usagePage: c.usagePage,
+              usage: c.usage,
+            })),
+        };
+        normalized.triage = triageDevice(normalized);
+        return normalized;
+      }
+
+      function buildMockDevices() {
+        return [
+          {
+            vendorId: 0x3837,
+            productId: 0x302d,
+            productName: 'MCHOSE GT 75',
+            serialNumber: '0123456789',
+            collections: [
+              {
+                usagePage: 0x0001,
+                usage: 0x0006,
+                inputReports: [{ reportId: 0x00, byteLength: 8 }],
+                outputReports: [{ reportId: 0x00, byteLength: 1 }],
+                featureReports: [],
+              },
+              {
+                usagePage: 0x0001,
+                usage: 0x0000,
+                inputReports: [{ reportId: 0x00, byteLength: 64 }],
+                outputReports: [{ reportId: 0x00, byteLength: 64 }],
+                featureReports: [{ reportId: 0x00, byteLength: 64 }],
+              },
+              {
+                usagePage: 0x000c,
+                usage: 0x0001,
+                inputReports: [{ reportId: 0x02, byteLength: 4 }],
+                outputReports: [],
+                featureReports: [],
+              },
+            ],
+          },
+          {
+            vendorId: 0x2f5a,
+            productId: 0x8104,
+            productName: 'NovaKey 68 HE (Demo)',
+            serialNumber: '0123456789',
+            collections: [
+              {
+                usagePage: 0x0001,
+                usage: 0x0006,
+                inputReports: [{ reportId: 0x00, byteLength: 8 }],
+                outputReports: [],
+                featureReports: [],
+              },
+              {
+                usagePage: 0xff60,
+                usage: 0x0061,
+                inputReports: [{ reportId: 0x00, byteLength: 32 }],
+                outputReports: [{ reportId: 0x00, byteLength: 32 }],
+                featureReports: [{ reportId: 0x05, byteLength: 64 }],
+              },
+            ],
+          },
+          {
+            vendorId: 0x1ca6,
+            productId: 0x1c24,
+            productName: 'SparkLink ES68',
+            serialNumber: undefined,
+            collections: [
+              {
+                usagePage: 0xffb0,
+                usage: 0x0001,
+                inputReports: [{ reportId: 0x00, byteLength: 64 }],
+                outputReports: [{ reportId: 0x00, byteLength: 64 }],
+                featureReports: [],
+              },
+              {
+                usagePage: 0x0001,
+                usage: 0x0006,
+                inputReports: [{ reportId: 0x00, byteLength: 8 }],
+                outputReports: [],
+                featureReports: [],
+              },
+            ],
+          },
+          {
+            vendorId: 0x3837,
+            productId: 0x60c6,
+            productName: 'MCHOSE K20 GT Speaker',
+            serialNumber: '00000000',
+            collections: [
+              {
+                usagePage: 0x000c,
+                usage: 0x0001,
+                inputReports: [{ reportId: 0x01, byteLength: 2 }],
+                outputReports: [],
+                featureReports: [],
+              },
+            ],
+          },
+        ];
+      }
+
+      function generateProbeReportId() {
+        const d = new Date();
+        const yyyy = String(d.getFullYear());
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let suf = '';
+        for (let i = 0; i < 4; i += 1) {
+          suf += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return 'OF-' + yyyy + mm + dd + '-' + suf;
+      }
+
+      // Export read-only hardware fingerprint JSON for OpenFlux Hub 硬件指纹探针
+      function buildExportPayload(compact) {
+        return {
+          schemaVersion: 'openflux-probe-v1',
+          reportId: generateProbeReportId(),
+          submitterName: String(state.submitterName || '').trim().slice(0, 32),
+          brand: 'OpenFlux Hub',
+          tool: 'openflux-hid-fingerprint',
+          toolTitle: 'OpenFlux Hub 硬件指纹探针',
+          mode: state.mode,
+          scannedAt: new Date().toISOString(),
+          readOnly: true,
+          privacyVerification: {
+            realSerialStripped: true,
+            localPathsStripped: true,
+            systemInputSkipped: true,
+          },
+          webDriverSimulation: {
+            hasOfficialWebDriver: Boolean(state.hasOfficialWebDriver),
+            officialWebDriverUrl: /^https?:\/\/\S+/i.test(state.officialWebDriverUrl.trim())
+              ? state.officialWebDriverUrl.trim()
+              : '',
+            reportedModel: String(state.reportedModel || '').trim(),
+            virtualHidDevices: state.hasOfficialWebDriver
+              ? state.devices.map((d) => ({
+                  vendorId: d.vendorId,
+                  productId: d.productId,
+                  productName: d.productName,
+                  collections: d.collections.map((c) => ({
+                    usagePage: c.usagePage,
+                    usage: c.usage,
+                    type: 1,
+                    children: [],
+                    inputReports: c.inputReports.map((r) => ({ reportId: r.reportId, items: r.items || [] })),
+                    outputReports: c.outputReports.map((r) => ({ reportId: r.reportId, items: r.items || [] })),
+                    featureReports: c.featureReports.map((r) => ({ reportId: r.reportId, items: r.items || [] })),
+                  })),
+                }))
+              : [],
+          },
+          devices: state.devices.map((d) => ({
+            vendorId: d.vendorId,
+            vendorIdHex: d.vendorIdHex,
+            productId: d.productId,
+            productIdHex: d.productIdHex,
+            productName: d.productName,
+            deviceRole: d.deviceRole || 'primary',
+            vendorHint: d.vendorHint,
+            placeholderSerialDetected: d.serialStatus.status === 'placeholder',
+            triage: {
+              tier: d.triage.tier,
+              title: d.triage.title,
+              action: d.triage.action,
+            },
+            recommendedHidFilters: d.recommendedHidFilters,
+            collections: d.collections.map((c) => {
+              const base = {
+                usagePage: c.usagePage,
+                usagePageHex: c.usagePageHex,
+                usage: c.usage,
+                usageHex: c.usageHex,
+                channelType: c.classification.kind,
+                inputReports: c.inputReports,
+                outputReports: c.outputReports,
+                featureReports: c.featureReports,
+              };
+              if (compact) {
+                return {
+                  up: c.usagePageHex,
+                  u: c.usageHex,
+                  kind: c.classification.kind,
+                  in: c.inputReports.map((r) => r.reportIdHex + ':' + r.byteLength + 'B'),
+                  out: c.outputReports.map((r) => r.reportIdHex + ':' + r.byteLength + 'B'),
+                  feat: c.featureReports.map((r) => r.reportIdHex + ':' + r.byteLength + 'B'),
+                };
+              }
+              return base;
+            }),
+          })),
+        };
+      }
+
+      function updateStepper(step) {
+        const nodes = els.stepper.querySelectorAll('.step-item');
+        nodes.forEach((node) => {
+          const n = Number(node.getAttribute('data-step'));
+          node.classList.remove('active', 'done');
+          if (n < step) node.classList.add('done');
+          else if (n === step) node.classList.add('active');
+        });
+      }
+
+      function renderReports(list, dirClass, dirLabel) {
+        if (!list.length) return '';
+        return list
+          .map(
+            (r) =>
+              '<span class="report-chip">' +
+                '<span class="dir-badge ' + dirClass + '">' + dirLabel + '</span>' +
+                '<span>RID ' + escapeHtml(r.reportIdHex) + '</span>' +
+                '<span>' + r.byteLength + 'B</span>' +
+              '</span>'
+          )
+          .join('');
+      }
+
+      function render() {
+        const hasDevices = state.devices.length > 0;
+        els.btnToggleJson.disabled = !hasDevices;
+        els.btnCopyAi.disabled = !hasDevices;
+        els.btnExport.disabled = !hasDevices;
+        els.btnMock.classList.toggle('btn-active', state.mode === 'mock');
+
+        // Global metrics
+        let usableCount = 0;
+        let blockedCount = 0;
+        for (let i = 0; i < state.devices.length; i += 1) {
+          const cols = state.devices[i].collections;
+          for (let j = 0; j < cols.length; j += 1) {
+            if (cols[j].classification.kind === 'usable') usableCount += 1;
+            if (cols[j].classification.kind === 'system-blocked') blockedCount += 1;
+          }
+        }
+        els.statDevices.textContent = String(state.devices.length);
+        els.statUsable.textContent = String(usableCount);
+        els.statBlocked.textContent = String(blockedCount);
+
+        if (!hasDevices) {
+          updateStepper(1);
+          els.deviceStrip.innerHTML = '';
+          els.mainStage.innerHTML =
+            '<section class="empty-stage">' +
+              '<div class="pulse-ring">' +
+                '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<rect x="4" y="4" width="16" height="16" rx="3" />' +
+                  '<rect x="9" y="9" width="6" height="6" rx="1" />' +
+                  '<path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />' +
+                '</svg>' +
+              '</div>' +
+              '<h1 class="empty-title">准备采集外设 HID 指纹</h1>' +
+              '<p class="empty-sub">点击「连接设备扫描」授权只读描述符；无真机时可点「模拟预览」体验完整拓扑与分流灯牌。</p>' +
+              '<div class="empty-actions">' +
+                '<button id="emptyScanBtn" class="btn btn-primary" type="button">连接设备扫描</button>' +
+                '<button id="emptyMockBtn" class="btn" type="button">加载模拟预览</button>' +
+              '</div>' +
+            '</section>';
+
+          const emptyScanBtn = document.getElementById('emptyScanBtn');
+          const emptyMockBtn = document.getElementById('emptyMockBtn');
+          if (emptyScanBtn) emptyScanBtn.addEventListener('click', handleScanDevices);
+          if (emptyMockBtn) emptyMockBtn.addEventListener('click', handleLoadMock);
+          return;
+        }
+
+        updateStepper(2);
+        if (state.selectedIndex >= state.devices.length) state.selectedIndex = 0;
+        const dev = state.devices[state.selectedIndex];
+
+        // Device Selector Strip
+        els.deviceStrip.innerHTML = state.devices
+          .map((item, idx) => {
+            const active = idx === state.selectedIndex ? ' selected' : '';
+            return (
+              '<button type="button" class="device-tab' + active + '" data-idx="' + idx + '">' +
+                '<span class="tier-dot ' + item.triage.tier + '"></span>' +
+                '<div>' +
+                  '<div class="device-tab-name">' + escapeHtml(item.productName) + '</div>' +
+                  '<div class="device-tab-vid">' + item.vendorIdHex + ':' + item.productIdHex + ' · ' + item.triage.tier + '</div>' +
+                '</div>' +
+              '</button>'
+            );
+          })
+          .join('');
+
+        els.deviceStrip.querySelectorAll('.device-tab').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedIndex = Number(btn.getAttribute('data-idx')) || 0;
+            render();
+          });
+        });
+
+        const snHtml = dev.serialStatus.status === 'placeholder'
+          ? '<div class="sn-alert danger">' +
+              '<span>占位 SN 预警 · ' + escapeHtml(dev.serialStatus.label) + '</span>' +
+              '<span class="sn-code">SN=' + escapeHtml(dev.serialStatus.value) + '</span>' +
+            '</div>'
+          : '<div class="sn-alert safe">' +
+              '<span>' + escapeHtml(dev.serialStatus.label) + '</span>' +
+              '<span class="sn-code">deviceKey 安全</span>' +
+            '</div>';
+
+        const colsHtml = dev.collections
+          .map((c) => {
+            const reportsMarkup =
+              renderReports(c.inputReports, 'in', 'IN') +
+              renderReports(c.outputReports, 'out', 'OUT') +
+              renderReports(c.featureReports, 'feat', 'FEAT');
+
+            return (
+              '<div class="col-node ' + c.classification.kind + '">' +
+                '<div class="col-head">' +
+                  '<div class="col-codes">' +
+                    '<span class="hex-tag up">UP ' + c.usagePageHex + '</span>' +
+                    '<span class="hex-tag u">U ' + c.usageHex + '</span>' +
+                  '</div>' +
+                  '<span class="status-tag ' + c.classification.kind + '">' + escapeHtml(c.classification.badge) + '</span>' +
+                '</div>' +
+                '<div class="reports-row">' +
+                  (reportsMarkup || '<span class="report-chip">无显式报表描述符</span>') +
+                '</div>' +
+                '<div class="col-foot">' +
+                  '<span>' + escapeHtml(c.classification.note) + '</span>' +
+                  '<span>#' + (c.index + 1) + '</span>' +
+                '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+
+        const jsonPreview = state.jsonOpen
+          ? JSON.stringify(buildExportPayload(false), null, 2)
+          : '';
+
+        els.mainStage.innerHTML =
+          '<div class="stage-grid">' +
+            '<!-- VID:PID Chip Card -->' +
+            '<section class="glass-panel">' +
+              '<div class="panel-head">' +
+                '<span class="panel-label">VID:PID 芯片卡</span>' +
+                '<span class="kv-pill"><span class="kv-k">模式</span><span class="kv-v">' + (state.mode === 'mock' ? 'MOCK' : 'LIVE') + '</span></span>' +
+              '</div>' +
+              '<div class="chip-hero">' +
+                '<div class="silicon-chip">' +
+                  '<span class="chip-vid">' + dev.vendorIdHex + '</span>' +
+                  '<span class="chip-pid">' + dev.productIdHex + '</span>' +
+                '</div>' +
+                '<div class="device-meta">' +
+                  '<div class="device-title" title="' + escapeHtml(dev.productName) + '">' + escapeHtml(dev.productName) + '</div>' +
+                  '<div class="kv-pills">' +
+                    '<span class="kv-pill"><span class="kv-k">品牌</span><span class="kv-v">' + escapeHtml(dev.vendorHint) + '</span></span>' +
+                    '<span class="kv-pill"><span class="kv-k">集合</span><span class="kv-v">' + dev.collections.length + '</span></span>' +
+                    '<span class="kv-pill"><span class="kv-k">推荐过滤</span><span class="kv-v">' + dev.recommendedHidFilters.length + '</span></span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              snHtml +
+            '</section>' +
+
+            '<!-- Auto Triage Lamps -->' +
+            '<section class="glass-panel">' +
+              '<div class="panel-head">' +
+                '<span class="panel-label">自动分流灯牌</span>' +
+                '<span class="kv-pill"><span class="kv-k">建议</span><span class="kv-v">' + dev.triage.tier + '</span></span>' +
+              '</div>' +
+              '<div class="triage-lamps">' +
+                '<div class="lamp L1' + (dev.triage.tier === 'L1' ? ' active' : '') + '">' +
+                  '<div class="lamp-head"><span class="lamp-code">L1</span><span class="lamp-led"></span></div>' +
+                  '<div class="lamp-title">已有协议 JSON</div>' +
+                  '<div class="lamp-hint">增量登记 PID 即可</div>' +
+                '</div>' +
+                '<div class="lamp L2' + (dev.triage.tier === 'L2' ? ' active' : '') + '">' +
+                  '<div class="lamp-head"><span class="lamp-code">L2</span><span class="lamp-led"></span></div>' +
+                  '<div class="lamp-title">纯 WebHID 新品牌</div>' +
+                  '<div class="lamp-hint">录制抓包 + AI 适配</div>' +
+                '</div>' +
+                '<div class="lamp L3' + (dev.triage.tier === 'L3' ? ' active' : '') + '">' +
+                  '<div class="lamp-head"><span class="lamp-code">L3</span><span class="lamp-led"></span></div>' +
+                  '<div class="lamp-title">音频或需逆向</div>' +
+                  '<div class="lamp-hint">非纯 WebHID 控制</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="triage-reason">' +
+                '<span>' + escapeHtml(dev.triage.action) + '</span>' +
+              '</div>' +
+            '</section>' +
+
+            '<!-- HID Collection Topology Map -->' +
+            '<section class="glass-panel topology-panel">' +
+              '<div class="panel-head">' +
+                '<span class="panel-label">HID 接口集合拓扑图</span>' +
+                '<div class="topology-legend">' +
+                  '<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-emerald)"></span>可用通道</span>' +
+                  '<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-coral)"></span>系统输入页(禁止)</span>' +
+                  '<span class="legend-item"><span class="legend-swatch" style="background:var(--accent-amber)"></span>媒体/音频页</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="topology-grid">' + colsHtml + '</div>' +
+              '<div style="margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--border-hairline);background:var(--glass-inset);display:flex;flex-direction:column;gap:8px;">' +
+                '<label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;">' +
+                  '<input type="checkbox" id="chkWebDriver" ' + (state.hasOfficialWebDriver ? 'checked' : '') + ' />' +
+                  '<span>该设备有官方网页驱动（导出时附带完整无真机 WebHID 模拟档案）</span>' +
+                '</label>' +
+                (state.hasOfficialWebDriver
+                  ? '<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">' +
+                      '<input id="inpReportedModel" type="text" placeholder="完整设备型号（选填）" value="' + escapeHtml(state.reportedModel) + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--glass-card);color:var(--ink-primary);font-size:12px;" />' +
+                      '<input id="inpWebDriverUrl" type="url" placeholder="官方网页驱动网址 https://...（选填）" value="' + escapeHtml(state.officialWebDriverUrl) + '" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--glass-card);color:var(--ink-primary);font-size:12px;" />' +
+                    '</div>'
+                  : '') +
+              '</div>' +
+              '<div style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--border-hairline);background:var(--glass-inset);display:flex;flex-direction:column;gap:10px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<strong style="font-size:12px;">回传前须知与隐私保护说明</strong>' +
+                  '<span style="font-size:11px;color:var(--ink-muted);">回传完成后生成专属单号，发至交流群即可</span>' +
+                '</div>' +
+                '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">' +
+                  '<div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-hairline);background:var(--glass-card);font-size:11px;line-height:1.45;"><strong>1. 关闭冲突驱动</strong><br/>先退出厂商官方驱动或网页驱动，防止独占接口。</div>' +
+                  '<div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-hairline);background:var(--glass-card);font-size:11px;line-height:1.45;"><strong>2. 仅只读脱敏采集</strong><br/>绝不改键或刷写固件，自动剥离真实序列号与本机路径。</div>' +
+                  '<div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-hairline);background:var(--glass-card);font-size:11px;line-height:1.45;"><strong>3. 凭回传单号跟进</strong><br/>将生成的回传单号发至交流群，无需手动发 JSON 文件。</div>' +
+                '</div>' +
+                '<label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer;">' +
+                  '<input type="checkbox" id="chkUploadConsent" ' + (state.uploadConsent ? 'checked' : '') + ' />' +
+                  '<span>我已阅读上述告知书，确认报告已脱敏，同意提交给开发者排查适配</span>' +
+                '</label>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+                  '<input id="inpSubmitterName" type="text" maxlength="32" placeholder="群昵称 / 称呼（选填，便于群内对应认领）" value="' + escapeHtml(state.submitterName) + '" style="flex:1;min-width:220px;padding:6px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--glass-card);color:var(--ink-primary);font-size:12px;" />' +
+                  '<button type="button" id="btnUploadCloud" ' + (!state.uploadConsent || !state.devices.length ? 'disabled' : '') + ' style="padding:6px 14px;border-radius:8px;border:none;background:var(--btn-primary-bg);color:var(--btn-primary-text);font-size:12px;font-weight:600;cursor:pointer;opacity:' + (!state.uploadConsent || !state.devices.length ? '0.45' : '1') + ';">一键脱敏回传给开发者</button>' +
+                '</div>' +
+                (state.lastUploadedId
+                  ? '<div style="padding:10px 12px;border-radius:10px;border:1px solid rgba(16,185,129,0.35);background:rgba(16,185,129,0.10);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                      '<div><div style="font-size:11px;font-weight:600;color:var(--accent-emerald);">回传成功，请将此专属单号发至交流群：</div>' +
+                      '<div style="font-size:15px;font-weight:700;font-family:var(--font-mono);margin-top:2px;">' + escapeHtml(state.lastUploadedId) + '</div></div>' +
+                      '<button type="button" id="btnCopyReceiptId" style="padding:5px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--glass-card);color:var(--ink-primary);font-size:11.5px;font-weight:600;cursor:pointer;">复制单号</button>' +
+                    '</div>'
+                  : '') +
+              '</div>' +
+              '<div class="json-drawer' + (state.jsonOpen ? ' open' : '') + '">' +
+                '<pre class="json-pre" id="jsonPre">' + escapeHtml(jsonPreview) + '</pre>' +
+              '</div>' +
+            '</section>' +
+          '</div>';
+
+        const chkWd = document.getElementById('chkWebDriver');
+        if (chkWd) {
+          chkWd.addEventListener('change', (ev) => {
+            state.hasOfficialWebDriver = Boolean(ev.target.checked);
+            render();
+          });
+        }
+        const inpModel = document.getElementById('inpReportedModel');
+        if (inpModel) {
+          inpModel.addEventListener('input', (ev) => {
+            state.reportedModel = ev.target.value;
+          });
+        }
+        const inpUrl = document.getElementById('inpWebDriverUrl');
+        if (inpUrl) {
+          inpUrl.addEventListener('input', (ev) => {
+            state.officialWebDriverUrl = ev.target.value;
+          });
+        }
+        const chkUp = document.getElementById('chkUploadConsent');
+        if (chkUp) {
+          chkUp.addEventListener('change', (ev) => {
+            state.uploadConsent = Boolean(ev.target.checked);
+            render();
+          });
+        }
+        const inpSub = document.getElementById('inpSubmitterName');
+        if (inpSub) {
+          inpSub.addEventListener('input', (ev) => {
+            state.submitterName = ev.target.value;
+          });
+        }
+        const btnCopyRec = document.getElementById('btnCopyReceiptId');
+        if (btnCopyRec) {
+          btnCopyRec.addEventListener('click', () => {
+            if (navigator.clipboard && state.lastUploadedId) {
+              navigator.clipboard.writeText(state.lastUploadedId).then(() => {
+                showToast('已复制回传单号：' + state.lastUploadedId);
+              }).catch(() => {});
+            }
+          });
+        }
+        const btnUp = document.getElementById('btnUploadCloud');
+        if (btnUp) {
+          btnUp.addEventListener('click', async () => {
+            if (!state.uploadConsent || !state.devices.length) return;
+            const body = JSON.stringify(buildExportPayload(false));
+            if (body.length > 256 * 1024) {
+              showToast('诊断包超过 256 KB 上限');
+              return;
+            }
+            try {
+              const r = await fetch(PROBE_RELAY_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+              const j = await r.json();
+              if (!r.ok || j.ok === false) {
+                showToast((j && j.error) || ('回传失败 HTTP ' + r.status));
+                return;
+              }
+              state.lastUploadedId = j.reportId || '';
+              if (navigator.clipboard && state.lastUploadedId) {
+                navigator.clipboard.writeText(state.lastUploadedId).catch(() => {});
+              }
+              showToast('回传成功，已复制回传单号：' + state.lastUploadedId);
+              render();
+            } catch (err) {
+              showToast('回传失败：' + (err && err.message ? err.message : String(err)));
+            }
+          });
+        }
+      }
+
+      async function handleScanDevices() {
+        if (!('hid' in navigator)) {
+          els.webhidNotice.classList.add('show');
+          showToast('当前浏览器不支持 WebHID，请使用 Chrome / Edge');
+          return;
+        }
+        try {
+          const picked = await navigator.hid.requestDevice({ filters: [] });
+          const authorized = await navigator.hid.getDevices();
+          const merged = [];
+          const seen = new Set();
+
+          const all = picked.concat(authorized);
+          for (let i = 0; i < all.length; i += 1) {
+            const dev = all[i];
+            if (!dev) continue;
+            const sig = [
+              dev.vendorId,
+              dev.productId,
+              dev.productName || '',
+              (dev.collections || []).map((c) => c.usagePage + ':' + c.usage).join(','),
+            ].join('|');
+            if (seen.has(sig)) continue;
+            seen.add(sig);
+            merged.push(normalizeDevice(dev));
+          }
+
+          if (!merged.length) {
+            showToast('未选择任何设备');
+            return;
+          }
+
+          state.mode = 'live';
+          state.devices = merged;
+          state.selectedIndex = 0;
+          render();
+          showToast('已完成只读指纹扫描，共采集 ' + merged.length + ' 项 HID 描述符');
+        } catch (err) {
+          showToast('扫描取消或受限：' + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function handleLoadMock() {
+        state.mode = 'mock';
+        state.devices = buildMockDevices().map(normalizeDevice);
+        state.selectedIndex = 0;
+        render();
+        showToast('已载入 4 台典型设备模拟指纹（含占位 SN 与 L1/L2/L3 分流样本）');
+      }
+
+      function handleExportJson() {
+        if (!state.devices.length) return;
+        const payload = buildExportPayload(false);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '01_fingerprint.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        updateStepper(3);
+        showToast('已导出 01_fingerprint.json');
+      }
+
+      async function handleCopyAi() {
+        if (!state.devices.length) return;
+        const text = JSON.stringify(buildExportPayload(true), null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          updateStepper(3);
+          showToast('已复制精简指纹 JSON，可直接粘贴投喂 AI');
+        } catch (err) {
+          showToast('复制失败，请使用「导出 01_fingerprint.json」');
+        }
+      }
+
+      els.btnTheme.addEventListener('click', () => {
+        setTheme(state.theme === 'light' ? 'dark' : 'light');
+      });
+      els.btnScan.addEventListener('click', handleScanDevices);
+      els.btnMock.addEventListener('click', handleLoadMock);
+      els.btnExport.addEventListener('click', handleExportJson);
+      els.btnCopyAi.addEventListener('click', handleCopyAi);
+      els.btnToggleJson.addEventListener('click', () => {
+        state.jsonOpen = !state.jsonOpen;
+        els.btnToggleJson.textContent = state.jsonOpen ? '收起 JSON' : '查看 JSON';
+        render();
+      });
+
+      if (!('hid' in navigator)) {
+        els.webhidNotice.classList.add('show');
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setTheme('dark');
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

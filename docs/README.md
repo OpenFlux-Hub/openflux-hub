@@ -42,14 +42,11 @@
 
 ---
 
-## 四、核心架构与路线图
+## 四、核心架构与安全边界
 
 | 文档 | 内容摘要 |
 | :--- | :--- |
 | [NATIVE_DAEMON_ARCHITECTURE.md](./NATIVE_DAEMON_ARCHITECTURE.md) | Rust 轻量化守护进程 `openflux-daemon.exe` 分层架构与反作弊安全红线 |
-| [ROADMAP_HUB_ARCHITECTURE.md](./ROADMAP_HUB_ARCHITECTURE.md) | 纯空壳多品牌 Hub 整体架构演进路线图 |
-| [RGB_SYNC_ECOSYSTEM_ROADMAP.md](./RGB_SYNC_ECOSYSTEM_ROADMAP.md) | 神光同步、OpenRGB、游戏安全联动与局域网灯具生态路线图 |
-| [VIAL_VIA_ROADMAP.md](./VIAL_VIA_ROADMAP.md) | QMK / VIA / Vial 客制化键盘协议适配与演进路线图 |
 
 ---
 
