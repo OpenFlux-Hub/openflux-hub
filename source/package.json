@@ -7,7 +7,12 @@
   "author": "Kutaze",
   "main": "electron/main.js",
   "scripts": {
-    "build": "vite build"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/unit/*.test.mjs tests/theme/*.test.mjs",
+    "verify:ext": "node tools/verify-ext.mjs",
+    "check:push": "node tools/check-push-ready.mjs"
   },
   "dependencies": {
     "@sparklinkplayjoy/sdk-keyboard-v2": "^1.0.29",
