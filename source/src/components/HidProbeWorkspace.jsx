@@ -71,7 +71,7 @@ function formatReportSummary(list) {
   return list.map((r) => `${r.reportIdHex} / ${r.byteLength}B`).join(', ');
 }
 
-export default function HidProbeWorkspace({ appVersion = '1.3.0' }) {
+export default function HidProbeWorkspace({ appVersion = '1.3.1' }) {
   const { addToast } = useToast();
   const [reportId] = useState(() => generateProbeReportId());
   const [devices, setDevices] = useState([]);

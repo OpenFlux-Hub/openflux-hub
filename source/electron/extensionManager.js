@@ -1326,6 +1326,216 @@ async function fetchBufferWithGuards(rawUrl, options = {}) {
   }
 }
 
+function createElectronManualRedirectFetch(electronNet, fallbackFetch = globalThis.fetch) {
+  if (!electronNet || typeof electronNet.request !== 'function') {
+    return fallbackFetch;
+  }
+
+  return function electronManualRedirectFetch(rawUrl, init = {}) {
+    return new Promise((resolve, reject) => {
+      const signal = init?.signal || null;
+      if (signal && signal.aborted) {
+        return reject(signal.reason || new Error('Request aborted'));
+      }
+
+      let req;
+      let settled = false;
+      let streamClosed = false;
+      let onAbort = null;
+      let streamController = null;
+
+      const cleanupAbort = () => {
+        if (signal && onAbort && typeof signal.removeEventListener === 'function') {
+          signal.removeEventListener('abort', onAbort);
+          onAbort = null;
+        }
+      };
+
+      const rejectOnce = (err) => {
+        if (settled) return;
+        settled = true;
+        cleanupAbort();
+        reject(err);
+      };
+
+      const resolveOnce = (resp, keepAbortForStream = false) => {
+        if (settled) return;
+        settled = true;
+        if (!keepAbortForStream) cleanupAbort();
+        resolve(resp);
+      };
+
+      const toHeaders = (rawHeaders) => {
+        const headers = new Headers();
+        if (rawHeaders && typeof rawHeaders === 'object') {
+          for (const [k, v] of Object.entries(rawHeaders)) {
+            if (v !== undefined && v !== null) {
+              headers.set(k, Array.isArray(v) ? v.join(', ') : String(v));
+            }
+          }
+        }
+        return headers;
+      };
+
+      try {
+        req = electronNet.request({
+          url: rawUrl,
+          method: init?.method || 'GET',
+          redirect: 'manual',
+        });
+      } catch (err) {
+        return rejectOnce(err);
+      }
+
+      if (init?.headers && typeof init.headers === 'object') {
+        const entries =
+          typeof init.headers.entries === 'function'
+            ? Array.from(init.headers.entries())
+            : Object.entries(init.headers);
+        for (const [k, v] of entries) {
+          if (v !== undefined && v !== null) {
+            try {
+              req.setHeader(k, String(v));
+            } catch {
+              // Ignore forbidden/invalid header
+            }
+          }
+        }
+      }
+
+      if (signal && typeof signal.addEventListener === 'function') {
+        onAbort = () => {
+          const reason = signal.reason || new Error('Request aborted');
+          try {
+            req.abort();
+          } catch {
+            // Ignore abort error
+          }
+          if (!settled) {
+            rejectOnce(reason);
+          } else if (!streamClosed) {
+            streamClosed = true;
+            cleanupAbort();
+            try {
+              streamController?.error(reason);
+            } catch {
+              // Already closed or cancelled
+            }
+          }
+        };
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+
+      req.on('redirect', (statusCode, _method, redirectUrl, responseHeaders) => {
+        const headers = toHeaders(responseHeaders);
+        if (redirectUrl) {
+          headers.set('location', String(redirectUrl));
+        }
+        resolveOnce(
+          {
+            ok: false,
+            status: typeof statusCode === 'number' ? statusCode : 302,
+            url: rawUrl,
+            headers,
+            body: null,
+          },
+          false
+        );
+        try {
+          req.abort();
+        } catch {
+          // Ignore abort after returning redirect hop
+        }
+      });
+
+      req.on('response', (res) => {
+        const headers = toHeaders(res.headers);
+        const status = typeof res.statusCode === 'number' ? res.statusCode : 200;
+        const body = new ReadableStream({
+          start(controller) {
+            streamController = controller;
+            res.on('data', (chunk) => {
+              if (streamClosed) return;
+              try {
+                const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+                controller.enqueue(new Uint8Array(buf));
+              } catch {
+                streamClosed = true;
+                cleanupAbort();
+              }
+            });
+            res.on('end', () => {
+              if (streamClosed) return;
+              streamClosed = true;
+              cleanupAbort();
+              try {
+                controller.close();
+              } catch {
+                // Already closed or cancelled
+              }
+            });
+            res.on('error', (err) => {
+              if (streamClosed) return;
+              streamClosed = true;
+              cleanupAbort();
+              try {
+                controller.error(err);
+              } catch {
+                // Already closed or cancelled
+              }
+            });
+            res.on('aborted', () => {
+              if (streamClosed) return;
+              streamClosed = true;
+              cleanupAbort();
+              try {
+                controller.error(new Error('Remote response aborted'));
+              } catch {
+                // Already closed or cancelled
+              }
+            });
+          },
+          cancel() {
+            streamClosed = true;
+            cleanupAbort();
+            try {
+              req.abort();
+            } catch {
+              // Ignore abort on stream cancel
+            }
+          },
+        });
+        resolveOnce(
+          {
+            ok: status >= 200 && status < 300,
+            status,
+            url: rawUrl,
+            headers,
+            body,
+          },
+          true
+        );
+      });
+
+      req.on('error', (err) => {
+        if (!settled) {
+          rejectOnce(err);
+        } else if (!streamClosed) {
+          streamClosed = true;
+          cleanupAbort();
+          try {
+            streamController?.error(err);
+          } catch {
+            // Already closed or cancelled
+          }
+        }
+      });
+
+      req.end();
+    });
+  };
+}
+
 function sanitizeStringArray(arr) {
   if (!Array.isArray(arr)) return [];
   return arr.filter((item) => typeof item === 'string' && item.trim()).map((item) => item.trim());
@@ -2032,6 +2242,7 @@ module.exports = {
   validateArchiveEntryPath,
   validateExtensionManifest,
   validateRemoteExtensionUrl,
+  createElectronManualRedirectFetch,
   fetchRegistryIndex,
   createZipBuffer,
   parseZipBuffer,

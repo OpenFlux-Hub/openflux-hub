@@ -83,7 +83,7 @@ async function main() {
     setupExeName = `OpenFlux-Hub_Setup_${version}.exe`;
     console.log(`[1/4] 当前发布目标为【Beta 测试版】: ${version} (构建码: ${timeCode})`);
   } else {
-    version = explicitVersion || pkg.version || '1.3.0';
+    version = explicitVersion || pkg.version || '1.3.1';
     timeCode = `${yy}.${mm}.${dd}`;
     categoryDir = 'release';
     releaseDirName = `V${version}`;
@@ -229,17 +229,16 @@ async function main() {
   const buildDateStr = `${now.getFullYear()}-${mm}-${dd}`;
 
   const defaultReleaseChangelog =
-    `1. 【Rust 原生守护进程】openflux-daemon.exe 统一接管前台监测、WASAPI 按软件内录、DXGI/GDI 屏幕取色、离窗 OpenRGB 推流与无线电量缓存。\n` +
-    `2. 【神光同步与画布轮播】支持单图层/画布轮播、音乐节拍切段与延迟校准、蓝框自由变换、5 灯珠空格寻址及按已启用插件动态追加模拟演示外设。\n` +
-    `3. 【多协议扩展生态】独立拆分 8 个 .afext 扩展包与扩展市场索引（星闪 / 迈从键鼠 / VIA / ZMK / 自动切板载 / GIF 灯效 / 神光同步），新增可选桥接插件。\n` +
-    `4. 【多游戏安全联动与防护】新增欧卡 2/美卡官方遥测联动（scs-sdk-plugin）；零内存读写、零注入；游戏防护默认放行自动切板载，程序清单默认折叠。\n` +
-    `5. 【迈从完善与桌面体验】修复 GLW 休眠时长同步、重构快捷指令库与板载宏槽位分配；修复运行时 build-info 版本同步；新增 12 家 AI MCP 客户端预设、Octans 托盘电量参考与 OpenFlux-Hub 全组织贡献者头像墙。`;
+    `1. 【修复扩展安装报错】Electron 主进程改用 net.request 手动逐跳重定向，彻底修复新用户安装插件报错 Redirect was cancelled（完整保留 Windows 系统代理与 SSRF / 防降级校验）。\n` +
+    `2. 【CNB 优先直连加速】扩展市场索引与 .afext 下载默认优先走腾讯云 CNB 国内高速源并自动回退 GitHub；自定义仓库查重覆盖全部官方镜像地址。\n` +
+    `3. 【主仓解耦与工程治理】主仓彻底解耦 source/src/modules/ 跨模块依赖，补齐 jszip 依赖并达成公开仓云端 CI 兼容，归档 438 个旧逆向/切片脚本并清理保留源码 Emoji。\n` +
+    `4. 【安装包瘦身与体验精修】repack.js 改为纯净直打 app.asar 并清除构建期残留的 node_modules / app.asar.unpacked，升级 10 项对称开源鸣谢卡，微调 MagDock 徽标间距并隔离 DevLab 内置调试口令。`;
 
   const betaChangelogSummary =
     `【OpenFlux Hub Beta ${version.replace(/^beta/i, '')}】\n` +
-    `1. 【Rust 原生守护进程】openflux-daemon.exe 统一接管前台监测、音频内录、屏幕取色与离窗推流。\n` +
-    `2. 【神光同步与多协议生态】画布/单图层轮播、8 个独立 .afext 扩展包与可选桥接插件。\n` +
-    `3. 【迈从完善与组织贡献者墙】修复休眠与宏槽位同步、修复 build-info 版本同步、接入 OpenFlux-Hub 组织全仓贡献者头像墙。`;
+    `1. 【修复扩展安装报错】net.request 手动逐跳重定向修复 Redirect was cancelled，默认优先腾讯云 CNB 国内高速源。\n` +
+    `2. 【主仓解耦与 CI 兼容】解耦 source/src/modules/ 跨模块依赖、补齐 jszip 依赖并完成公开仓 CI 兼容。\n` +
+    `3. 【鸣谢墙与细节精修】升级 10 项开源鸣谢卡、微调 MagDock 徽标间距并隔离 DevLab 解锁口令。`;
 
   const changelogText = isBeta ? betaChangelogSummary : defaultReleaseChangelog;
 
@@ -284,11 +283,10 @@ async function main() {
 
 ## 本次改动摘要
 
-1. **【Rust 原生守护进程】**：\`openflux-daemon.exe\` 统一接管前台监测、WASAPI 按软件内录、DXGI/GDI 原生屏幕取色、离窗 OpenRGB 推流与无线电量缓存。
-2. **【神光同步与画布轮播】**：支持单图层/画布轮播、音乐节拍切段与延迟校准、蓝框自由变换、5 灯珠空格寻址；修复幽灵真机键盘显示并移除未适配的 K20 GT 模拟设备。
-3. **【多协议扩展生态】**：拆分 8 个独立 \`.afext\` 扩展包与官方扩展市场索引（星闪 / 迈从键鼠 / VIA / ZMK / 自动切板载 / GIF 灯效 / 神光同步），新增可选桥接插件。
-4. **【多游戏安全联动与防护】**：新增欧卡 2/美卡官方遥测联动（\`RenCloud/scs-sdk-plugin\`）；严格零内存读写、零注入；游戏防护默认放行自动切板载，程序清单默认折叠。
-5. **【迈从完善与桌面体验】**：修复 GLW 休眠时长同步、重构快捷指令库与板载宏槽位分配；修复运行时 \`build-info.json\` 版本同步；接入 \`OpenFlux-Hub\` 组织全仓贡献者头像墙、精简托盘电量参考为 \`Octans\`、提供 12 家 AI MCP 客户端预设。
+1. **【修复扩展安装报错】**：Electron 主进程改用 \`net.request\` 手动逐跳重定向（\`createElectronManualRedirectFetch\`），彻底修复新用户从扩展市场安装插件报错 \`Redirect was cancelled\`，同时保留 Windows 系统代理与 SSRF / 防降级校验。
+2. **【CNB 优先直连加速】**：扩展市场索引与 \`.afext\` 下载默认优先走腾讯云 CNB 国内高速源，异常时自动回退 GitHub；自定义仓库查重覆盖全部内置官方镜像地址。
+3. **【主仓解耦与工程治理】**：主仓彻底解耦 \`source/src/modules/\` 跨模块依赖，补齐 \`jszip\` 运行时依赖，适配外部目录测试保障云端 CI 兼容，并归档 438 个旧逆向与一次性脚本。
+4. **【安装包瘦身与体验精修】**：\`repack.js\` 改为纯净直打 \`app.asar\` 并清除历史残留的构建期 \`node_modules/\`、重复 \`device_db.json\` 与 \`app.asar.unpacked/\`；升级「关于驱动」10 项对称开源项目与核心依赖鸣谢卡；微调神光同步底部 \`MagDock\` 缩略图间距避免压住 \`L2\` 徽标；隔离前端 DevLab 内置调试口令与云端管理密钥。
 
 ---
 

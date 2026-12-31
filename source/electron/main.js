@@ -1,7 +1,7 @@
 const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, protocol, dialog, session, desktopCapturer, powerMonitor, screen, globalShortcut, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { ExtensionManager, fetchRegistryIndex } = require('./extensionManager');
+const { ExtensionManager, fetchRegistryIndex, createElectronManualRedirectFetch } = require('./extensionManager');
 const {
   selectPrimaryBatteryDevice,
   buildTrayBatteryTooltip,
@@ -2466,7 +2466,7 @@ function registerExtensionProtocolAndIpc() {
   });
 
   const getExtFetchImpl = () =>
-    net && typeof net.fetch === 'function' ? net.fetch.bind(net) : globalThis.fetch;
+    createElectronManualRedirectFetch(net, globalThis.fetch);
 
   ipcMain.handle('ext:fetch-registry', async (_event, payload = {}) => {
     try {

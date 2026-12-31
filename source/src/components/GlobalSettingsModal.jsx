@@ -342,12 +342,40 @@ const CHANGELOG_CAT_KEY_MAP = {
 // Beta 测试版专属更新记录
 const BETA_CHANGELOG = [
   {
-    version: 'beta0.26.12.30',
-    buildTimeCode: '26.12.30',
-    date: '2026/12/30',
+    version: 'beta0.26.12.31',
+    buildTimeCode: '26.12.31',
+    date: '2026/12/31',
     isCurrent: true,
     channel: 'beta',
     tag: '最新Beta测试版',
+    tagColor: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
+    summary: 'OpenFlux Hub v1.3.1 热修复与架构精修：修复扩展安装 Redirect was cancelled 报错并默认优先腾讯云 CNB 国内高速源，完成主仓与 modules 解耦、补齐 jszip 依赖与云端 CI 兼容，升级 10 项对称开源鸣谢卡并微调 MagDock 间距',
+    sections: [
+      {
+        category: '扩展商店修复与国内直连加速',
+        color: 'text-indigo-400',
+        items: [
+          '【修复 Redirect was cancelled】Electron 主进程改用 net.request 手动逐跳重定向，在保留 Windows 系统代理与 SSRF / 防降级校验的同时修复新用户安装 GitHub / CNB 扩展报错',
+          '【CNB 优先直连与镜像查重】扩展市场索引与 .afext 下载默认优先走腾讯云 CNB 国内高速源并自动回退 GitHub；自定义仓库查重覆盖全部内置官方镜像地址'
+        ]
+      },
+      {
+        category: '架构解耦、鸣谢墙与体验精修',
+        color: 'text-emerald-400',
+        items: [
+          '【主仓解耦与 CI 兼容】彻底解耦主仓对 source/src/modules/ 的硬依赖，补齐 jszip 依赖并完成全部云端 CI 外部目录兼容修复',
+          '【鸣谢与细节精修】升级「关于驱动」10 项对称开源项目与核心依赖鸣谢卡；微调神光同步底部 MagDock 缩略图间距避免压住 L2 徽标；隔离前端 DevLab 内置解锁口令与云端密钥'
+        ]
+      }
+    ]
+  },
+  {
+    version: 'beta0.26.12.30',
+    buildTimeCode: '26.12.30',
+    date: '2026/12/30',
+    isCurrent: false,
+    channel: 'beta',
+    tag: 'Beta测试版',
     tagColor: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
     summary: 'OpenFlux Hub V1.3.0 生态大版本：Rust 统一原生后台守护进程 Phase 1-5、跨品牌神光同步 GPU 加速与单图层/画布轮播、AI MCP 全软件控灯、雷蛇 Chroma 与局域网灯具可选插件、零内存读取多游戏安全联动（含欧卡 2/美卡）、闲置表盘时钟与无线省电、游戏防护精准策略与响应式 1:1 桌面布局',
     sections: [
@@ -519,12 +547,40 @@ const BETA_CHANGELOG = [
 // 正式稳定版专属更新记录 (绝不混杂 Beta 版本)
 const RELEASE_CHANGELOG = [
   {
-    version: 'v1.3.0',
-    buildTimeCode: '26.12.30',
-    date: '2026/12/30',
+    version: 'v1.3.1',
+    buildTimeCode: '26.12.31',
+    date: '2026/12/31',
     isCurrent: true,
     channel: 'release',
     tag: '最新稳定版',
+    tagColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
+    summary: '关键热修复与生态精修版本：修复新用户安装扩展报错 Redirect was cancelled，默认优先腾讯云 CNB 国内高速源，完成主仓与扩展模块彻底解耦、补齐 jszip 依赖、升级 10 项开源鸣谢墙并修复 MagDock 徽标间距',
+    sections: [
+      {
+        category: '扩展商店修复与国内直连加速',
+        color: 'text-indigo-400',
+        items: [
+          '【修复 Redirect was cancelled】Electron 主进程改用 net.request 手动逐跳重定向，在完整保留 Windows 系统代理与 SSRF / 防降级校验的同时正确处理 GitHub 与 CNB Releases 的 302 跳转',
+          '【CNB 优先直连与镜像查重】扩展市场索引与 .afext 下载默认优先走腾讯云 CNB 国内高速源，异常时自动回退 GitHub；自定义源查重覆盖全部内置官方镜像地址'
+        ]
+      },
+      {
+        category: '架构解耦、鸣谢墙与体验精修',
+        color: 'text-emerald-400',
+        items: [
+          '【主仓解耦与 CI 全绿】彻底解耦主仓对 source/src/modules/ 的跨模块依赖，补齐 jszip 运行时依赖与云端 Verify Extension PR 全绿兼容，归档 438 个旧逆向与一次性脚本',
+          '【安装包瘦身与细节精修】repack.js 改为纯净直打 app.asar 并清除构建期 node_modules / app.asar.unpacked 残留；升级「关于驱动」10 项对称开源项目与核心依赖鸣谢卡；微调神光同步底部 MagDock 缩略图间距避免压住 L2 徽标；隔离前端 DevLab 内置调试口令与云端管理密钥'
+        ]
+      }
+    ]
+  },
+  {
+    version: 'v1.3.0',
+    buildTimeCode: '26.12.30',
+    date: '2026/12/30',
+    isCurrent: false,
+    channel: 'release',
+    tag: '稳定版',
     tagColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
     summary: '生态与引擎中版本升级：Extension SDK v1 扩展生态（雷蛇 Chroma / 局域网 DDP / E1.31 / Govee / Yeelight / OpenRGB）、神光同步 GPU 加速与单图层/画布轮播、AI MCP 全软件控灯、Rust 统一守护进程 Phase 1-5、零内存多游戏安全联动（含欧卡 2/美卡）、闲置表盘时钟与无线省电、游戏防护精准策略与 1:1 响应式布局',
     sections: [

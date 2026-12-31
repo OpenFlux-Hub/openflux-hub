@@ -10,8 +10,8 @@ import { DownloadCloud, ExternalLink, ShieldAlert, LogOut, Eye } from 'lucide-re
 export default function ForceUpdateModal({
   isOpen,
   isPreview = false,
-  currentVersion = 'v1.3.0',
-  targetVersion = 'v1.3.0',
+  currentVersion = 'v1.3.1',
+  targetVersion = 'v1.3.1',
   fileSize = '',
   changelog = '',
   downloadUrl = '',
