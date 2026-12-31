@@ -148,7 +148,7 @@ OpenFlux Hub 采用**核心底座 + 独立扩展分仓**拓扑，各品牌设备
 | [`feat-gif-lighting`](https://github.com/OpenFlux-Hub/feat-gif-lighting) | 功能扩展 | 跨品牌 GIF / 图像实时灯效推流插件 |
 | [`feat-rgb-sync`](https://github.com/OpenFlux-Hub/feat-rgb-sync) | 功能扩展 | 多品牌神光同步无限画布、屏幕取色与 WASAPI 音频律动插件 |
 
-> 相关文档：[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md) · [Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md) · [AI 协同适配工具箱](tools/ai-adapter-kit/README.md)
+> 相关文档：[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md) · [Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md) · [AI 一键适配新设备手册](docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)
 
 ---
 
@@ -272,6 +272,8 @@ node source/tools/build-native-daemon.mjs
 | :--- | :--- |
 | **[贡献指南](CONTRIBUTING.md)** | 社区分仓协作、分支与 PR 流程、代码自检与提交红线 |
 | **[安全政策](SECURITY.md)** | 安全漏洞私密上报通道、版本支持范围与沙盒安全边界 |
+| **[AI 一键适配新设备手册](docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)** | 端到端 6 步适配闭环、无硬件 Mock 联调、一键总提示词与最小示例 |
+| **[AI 检索索引 (`docs/llms.txt`)](docs/llms.txt)** | 面向 AI 编程助手的精简文档地图、CLI 命令与安全红线 |
 | **[Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md)** | 扩展清单、Capability Bus 能力总线、UI Slots 与生命周期契约 |
 | **[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md)** | 多仓协作拓扑、PR 6 项门禁与腾讯云 CNB 签名发包流水线 |
 | **[AI 协同适配工具箱](tools/ai-adapter-kit/README.md)** | 零安装硬件指纹探针与非开发者 5 步 AI 协同适配流程 |

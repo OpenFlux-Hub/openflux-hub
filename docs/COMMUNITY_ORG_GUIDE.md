@@ -1,7 +1,7 @@
 # OpenFlux Hub (`OpenFlux-Hub`) GitHub 组织分仓协作与社区发包指南
 
 > 适用范围：核心基座维护者、社区设备/功能扩展作者、非开发者 AI 协同适配贡献者  
-> 配套契约：[EXTENSION_SDK_V1.md](./extension-sdk/EXTENSION_SDK_V1.md) · [NATIVE_DAEMON_ARCHITECTURE.md](./NATIVE_DAEMON_ARCHITECTURE.md)
+> 配套契约：[EXTENSION_SDK_V1.md](./extension-sdk/EXTENSION_SDK_V1.md) · [AI_DEVICE_ADAPTER_GUIDE.md](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)
 
 ---
 

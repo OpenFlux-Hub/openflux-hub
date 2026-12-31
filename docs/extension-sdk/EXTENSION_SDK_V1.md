@@ -4,7 +4,7 @@
 >
 > 规范版本：`sdkApiVersion: 1`（`1.0.0`）  
 > 适用对象：OpenFlux Hub 核心基座开发者、第三方设备扩展作者（键鼠/耳机/音箱/手柄/灯具）、社区功能插件作者、外部 AI 编程助手  
-> 主题规范：[THEME_SDK_SPEC.md](../theme-sdk/THEME_SDK_SPEC.md) · 守护进程架构：[NATIVE_DAEMON_ARCHITECTURE.md](../NATIVE_DAEMON_ARCHITECTURE.md)  
+> 配套指南：[AI_DEVICE_ADAPTER_GUIDE.md](./AI_DEVICE_ADAPTER_GUIDE.md) · 主题规范：[THEME_SDK_SPEC.md](../theme-sdk/THEME_SDK_SPEC.md) · AI 索引：[llms.txt](../llms.txt)
 > 向后兼容约定：SDK v1 内部运行时共享键 `globalThis.__ASTRAFLUX_HOST_SHARED__`、外部模块名 `@astraflux/ui-kit`、`af-ext://` 只读协议、`.afext` 扩展包后缀与原生监测组件 `astraflux-watcher.exe` 均保持向后兼容不变。
 
 本规范定义 **OpenFlux Hub**「0 内置驱动纯空壳基座」下的完整扩展开发契约。整个生态由两类完全解耦、通过标准能力总线双向互通的插件构成：
@@ -456,7 +456,7 @@ export default {
       "sha256": "<64-hex>",
       "signature": "<base64-ed25519>",
       "downloadUrl": "https://github.com/OpenFlux-Hub/ext-mchose-keyboard/releases/download/v1.0.0/mchose-keyboard-1.0.0.afext",
-      "mirrorUrl": "https://ghfast.top/https://github.com/OpenFlux-Hub/ext-mchose-keyboard/releases/download/v1.0.0/mchose-keyboard-1.0.0.afext",
+      "mirrorUrl": "https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/mchose-keyboard-1.0.1.afext",
       "vidPidHints": [{ "vendorId": 14391, "productId": 12333, "label": "MCHOSE GT 75" }],
       "provides": ["cap:rgb.live-frame@1", "cap:profile.slot@1"],
       "updatedAt": "2026-12-22"

@@ -58,6 +58,7 @@ UPDATE_WORKFLOW_RULES.md
 *SOP*.md
 docs/*
 !docs/README.md
+!docs/llms.txt
 !docs/index.html
 !docs/assets/
 !docs/extension-sdk/
