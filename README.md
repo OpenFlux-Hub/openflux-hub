@@ -273,6 +273,7 @@ node source/tools/build-native-daemon.mjs
 | **[贡献指南](CONTRIBUTING.md)** | 社区分仓协作、分支与 PR 流程、代码自检与提交红线 |
 | **[安全政策](SECURITY.md)** | 安全漏洞私密上报通道、版本支持范围与沙盒安全边界 |
 | **[AI 一键适配新设备手册](docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)** | 端到端 6 步适配闭环、无硬件 Mock 联调、一键总提示词与最小示例 |
+| **[多模块验收清单与视觉规范](docs/extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md)** | 双向回读真写入验证、同协议多阵列检测、前后端解耦与自定义设备外观规范 |
 | **[AI 检索索引 (`docs/llms.txt`)](docs/llms.txt)** | 面向 AI 编程助手的精简文档地图、CLI 命令与安全红线 |
 | **[Extension SDK v1 规范](docs/extension-sdk/EXTENSION_SDK_V1.md)** | 扩展清单、Capability Bus 能力总线、UI Slots 与生命周期契约 |
 | **[组织分仓与社区发包指南](docs/COMMUNITY_ORG_GUIDE.md)** | 多仓协作拓扑、PR 6 项门禁与腾讯云 CNB 签名发包流水线 |

@@ -4,7 +4,8 @@
 
 ## Primary Entry Points (Read These First)
 
-- [AI Device Adapter Guide (6-Step End-to-End Playbook)](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md): Complete workflow from `hid-fingerprint.html` and `webhid-recorder.js` to mock preview, `verify-ext.mjs` 6-gate checks, `.afext` packaging, and one-shot AI prompt.
+- [AI Device Adapter Guide (6-Step End-to-End Playbook)](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md): Complete workflow from `hid-fingerprint.html` and `webhid-recorder.js` to mock preview, `verify-ext.mjs` 6-gate checks, `.afext` packaging, and starter AI prompt.
+- [Device Acceptance Checklist & Multi-Layout / Visual Spec](./extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md): Bidirectional HID readback verification, 8+ extensible module checklists, `ADAPTER_PROGRESS.md` 20-40 turn handoff log, UI/protocol decoupling rules, and custom `assets/` + `cardVisual` guidance.
 - [Extension SDK v1 Specification](./extension-sdk/EXTENSION_SDK_V1.md): Authoritative contract for `manifest.json`, `entry.mjs`, 8 device categories, Capability Bus & leases, UI Contribution Slots, `HostServices`, and i18n declarations.
 - [UI-Kit Catalog (`@astraflux/ui-kit`)](./extension-sdk/UI_KIT_CATALOG.md): Reusable shell (`<DriverWorkspaceShell>`), semantic primitives, peripheral widgets, and CSS theme tokens.
 - [Extension Quality Metrics & PR Gate](./extension-sdk/EXTENSION_QUALITY_METRICS.md): Performance, power, WebHID serial robustness, hardware truthfulness, and 6-gate acceptance checklist.
@@ -21,7 +22,8 @@
 - `tools/ai-adapter-kit/hid-fingerprint.html`: Read-only WebHID fingerprint collector (`01_fingerprint.json`).
 - `tools/ai-adapter-kit/webhid-recorder.js`: Console script for capturing vendor WebHID frames (`02_action_trace.json`).
 - `tools/ai-adapter-kit/prompts/01-triage-and-scaffold.md` through `05-mock-verify-pack.md`: Staged prompts matching the 6-step adapter workflow.
-- `source/src/modules/_template/`: Starter templates (`index.js` Mode C, `mode-a-capability-only.js` Mode A, `mode-b-standalone-driver.js` Mode B).
+- `source/src/modules/_template/`: Starter templates (`index.js` Mode C, `mode-a-capability-only.js` Mode A, `mode-b-standalone-driver.js` Mode B, `KeyboardWorkspaceTemplate.jsx`, `MouseWorkspaceTemplate.jsx`, `README.md`).
+- **Repository note**: Always clone `https://github.com/OpenFlux-Hub/openflux-hub` (NOT `openflux-docs`, which is only the VitePress website shell without upstream doc sources).
 
 ## Mandatory Safety Redlines for All Generated Extensions
 
