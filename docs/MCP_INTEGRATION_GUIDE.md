@@ -17,7 +17,13 @@
 
 1. 打开 OpenFlux Hub 客户端，进入 **软件设置 -> AI 与 MCP**（或 **神光同步 -> AI 创作**）。
 2. 开启 **启用全软件本地 MCP 服务** 开关。
-3. 在「MCP 客户端 / 厂商接入配置」中选择 Cursor / Claude Desktop / Claude Code / Windsurf / VS Code / Cherry Studio，点击复制对应配置，或点击 **「一键复制发给 AI（自动接入）」**。
+3. 在「MCP 客户端 / 厂商接入配置」中选择 Antigravity / OpenAI Codex / Cursor / Claude Code / Claude Desktop / Gemini CLI / Windsurf / VS Code / Cherry Studio，点击复制对应配置，或点击 **「一键复制发给 AI（自动接入）」**。
+
+![设置 AI 与 MCP 本地服务与客户端配置](./assets/guide-v1.3/04-ai-mcp-settings.png)
+
+::: warning 保护你的本地访问密钥
+截图中的 `of_mcp_YOUR_TOKEN_HERE` 为脱敏占位示例。你的本机 Bearer Token 仅在本地生效，不要粘贴到公开仓库或发给不可信第三方；若意外泄漏，点击界面上的 **「重置」** 即可立即作废旧密钥。
+:::
 
 ### 通用提示词模板（手动使用）
 

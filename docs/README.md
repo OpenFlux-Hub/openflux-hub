@@ -1,5 +1,8 @@
-# OpenFlux Hub 开发者文档总索引
+# OpenFlux Hub 文档总索引（使用指南 + 开发者规范）
 
+> **快速入口（普通用户）**
+> 首次使用请直接阅读图文版 [客户端使用指南（v1.3.1）](./USER_GUIDE.md)（覆盖安装校验、连接外设、扩展仓库、磁轴/鼠标调参、神光同步、外观主题与 AI/MCP 控灯）。
+>
 > **English Quick Navigation**
 > All normative specs are currently maintained in Simplified Chinese with standard English API/JSON/schema identifiers. Pull requests adding English or Japanese documentation translations are welcome.
 > - AI One-Shot Device Adapter Guide: [`extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md`](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) · Acceptance Checklist: [`extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md`](./extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md) · AI Index: [`llms.txt`](./llms.txt)

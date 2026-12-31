@@ -72,6 +72,14 @@ flowchart LR
 
 > 提示：如果你没有开发环境，可直接在 `hid-fingerprint.html` 中脱敏上报指纹协助社区收录；完整工具说明见 [tools/ai-adapter-kit/README.md](../../tools/ai-adapter-kit/README.md)。
 
+![在线 WebHID 指纹探针拓扑识别与模拟预览](../assets/guide-v1.3/dev-02-webhid-fingerprint.png)
+
+::: tip 桌面端内置只读硬件探测
+除了浏览器打开 `hid-fingerprint.html`，你也可以直接在 OpenFlux Hub 桌面端进入 **「设置 -> 硬件探测」**，点击 **「扫描 WebHID」** 采集真实描述符或点击 **「HID 模拟样本」** 预览 7 台典型外设的分流结构：
+:::
+
+![桌面端内置硬件探测模拟样本界面](../assets/guide-v1.3/dev-01-hid-probe.png)
+
 ### 步骤 2：原厂网页驱动抓包差分（`02_action_trace.json`）
 
 1. 若目标设备提供官方网页驱动（WebHID），打开后按 `F12` 进入 Console。
@@ -113,7 +121,9 @@ flowchart LR
    - Mock 键盘默认采用大众熟悉的 65% 或 75% 标准配列（1U 按键保持 `1:1` 正方形比例）。
 2. **在无真机环境直接预览与联调**：
    - **本地开发预览**：在主仓 `source/` 目录执行 `npm run dev` 或打包后在桌面端打开，确认「扩展管理 -> 本地导入 / 开发模式」可加载你的扩展包，首页在无真机时可通过模拟设备预览入口展示完整卡片与工作区；
-   - **共享给别人演示**：打包出 `.afext` 文件（见步骤 6）发给对方，对方只需在 **OpenFlux Hub -> 扩展管理 -> 导入本地扩展** 中选中 `.afext`（或添加你的自定义仓库源 URL），无需插真机即可预览 `mockDevices`、能力总线联动与界面交互；
+   - **共享给别人演示**：打包出 `.afext` 文件（见步骤 6）发给对方，对方只需在 **OpenFlux Hub -> 设置 -> 扩展管理 -> 我的扩展 -> + 导入** 中选中 `.afext`（或添加你的自定义仓库源 URL），无需插真机即可预览 `mockDevices`、能力总线联动与界面交互；
+
+![桌面端扩展管理本地导入入口](../assets/guide-v1.3/dev-03-ext-installed.png)
    - **UI 回归必查项**（标准桌面视口 `1366x860`）：
      - 以 `<DriverWorkspaceShell>` 为根容器，保留统一左侧同心悬浮导航栏 + 右侧主内容滚动容器（`flex-1 min-h-0 overflow-y-auto custom-scrollbar`）；
      - 滑块复用 `@astraflux/ui-kit` 的 `Slider` / `VerticalTravelSlider`，下拉复用 `Select`，弹窗复用 `Modal` / `host.toast`；
