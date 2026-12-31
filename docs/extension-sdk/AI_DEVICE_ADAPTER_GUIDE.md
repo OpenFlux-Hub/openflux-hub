@@ -72,7 +72,7 @@ flowchart LR
 
 > 提示：如果你没有开发环境，可直接在 `hid-fingerprint.html` 中脱敏上报指纹协助社区收录；完整工具说明见 [tools/ai-adapter-kit/README.md](../../tools/ai-adapter-kit/README.md)。
 
-![在线 WebHID 指纹探针拓扑识别与模拟预览](../assets/guide-v1.3/dev-02-webhid-fingerprint.png)
+![在线 WebHID 指纹探针实机扫描与拓扑识别](../assets/guide-v1.3/dev-02-webhid-fingerprint.png)
 
 ::: tip 桌面端内置只读硬件探测
 除了浏览器打开 `hid-fingerprint.html`，你也可以直接在 OpenFlux Hub 桌面端进入 **「设置 -> 硬件探测」**，点击 **「扫描 WebHID」** 采集真实描述符或点击 **「HID 模拟样本」** 预览 7 台典型外设的分流结构：

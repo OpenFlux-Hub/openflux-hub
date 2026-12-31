@@ -12,8 +12,19 @@ body:
     id: app_version
     attributes:
       label: OpenFlux Hub 软件版本与构建码
-      description: 可在软件左下角/设置或托盘关于中查看
-      placeholder: 例如：v1.3.0 (26.12.31)
+      description: 可在软件「设置 -> 软件更新」或「关于驱动」中查看
+      placeholder: 例如：v1.3.1
+    validations:
+      required: true
+
+  - type: dropdown
+    id: release_channel
+    attributes:
+      label: 更新渠道
+      options:
+        - 正式稳定版（Stable）
+        - 测试版（Beta）
+        - 源码本地构建
     validations:
       required: true
 
