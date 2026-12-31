@@ -60,7 +60,7 @@ const branch = runGit(['branch', '--show-current']);
 if (!userName || !userEmail) {
   fail('Git 提交身份未配置，请设置 user.name 与 GitHub noreply user.email');
 } else if (/astraflux/i.test(userName) || /astraflux\.org$/i.test(userEmail)) {
-  warn(`当前 Git 身份仍为旧占位值：${userName} <${userEmail}>，建议切回 onekuta + noreply 邮箱以记录个人贡献`);
+  warn(`当前 Git 身份仍为旧占位值：${userName} <${userEmail}>，建议配置本人的 GitHub 用户名与 noreply 邮箱以记录个人贡献`);
 } else if (/anthropic\.com$/i.test(userEmail) || /^claude$/i.test(userName)) {
   fail(`禁止将主提交身份设为第三方 AI 身份：${userName} <${userEmail}>`);
 } else if (/@users\.noreply\.github\.com$/i.test(userEmail)) {

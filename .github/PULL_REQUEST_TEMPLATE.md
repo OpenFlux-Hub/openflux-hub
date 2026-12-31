@@ -6,8 +6,8 @@
 
 ## 提交前自检（合并前请逐项确认）
 
-- [ ] 提交人身份正确（使用本人主力账号与 `noreply` 邮箱，未伪造他人作者或 `Co-authored-by` 身份）
-- [ ] 已运行 `node source/tools/check-push-ready.mjs`，无私钥、明文 Token、旧服务器 IP、安装包/ZIP 或无关大文件
+- [ ] 已核对变更范围，未混入无关临时或调试文件
+- [ ] 已运行 `node source/tools/check-push-ready.mjs`，无私钥、明文 Token、安装包/ZIP 或无关大文件
 - [ ] 仓库全量变更保持零 Emoji，无原生 `alert` / `confirm` / `prompt` / `<input type="range">` / `<select>`
 - [ ] 如修改设备或功能扩展：已通过 `node source/tools/verify-ext.mjs <extension-dir>` 全部 6 项门禁，且未虚报硬件能力或电量
 - [ ] 如修改 `source/src`：已验证 `npx vite build` 与相关单元测试通过

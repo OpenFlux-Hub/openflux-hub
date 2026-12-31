@@ -2,7 +2,7 @@
 
 感谢你对 **OpenFlux Hub** 的关注与支持。本项目面向社区开放，欢迎通过 Issue 或 Pull Request 参与新设备协议适配、功能扩展开发、Bug 修复与文档完善。
 
-> 维护者与自动化发版细则见 [docs/RELEASE_AND_PUSH_STANDARD.md](./docs/RELEASE_AND_PUSH_STANDARD.md) 与 [docs/COMMUNITY_ORG_GUIDE.md](./docs/COMMUNITY_ORG_GUIDE.md)。
+> 组织分仓拓扑与社区扩展发包细则见 [docs/COMMUNITY_ORG_GUIDE.md](./docs/COMMUNITY_ORG_GUIDE.md)。
 
 ---
 
