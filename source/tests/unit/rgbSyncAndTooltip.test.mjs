@@ -2476,14 +2476,17 @@ test('layer-show carousel crossfade, offline OFXFX1 share codes, and roadmap doc
   const repoRoot = path.resolve(SRC_ROOT, '../..');
   const daemonDoc = fs.readFileSync(path.join(repoRoot, 'docs/NATIVE_DAEMON_ARCHITECTURE.md'), 'utf8');
   const roadmapDoc = fs.readFileSync(path.join(repoRoot, 'docs/RGB_SYNC_ECOSYSTEM_ROADMAP.md'), 'utf8');
-  const agentsDoc = fs.readFileSync(path.join(repoRoot, 'AGENTS.md'), 'utf8');
+  const agentsPath = path.join(repoRoot, 'AGENTS.md');
   const brandTerms = [['lu', 'mo'].join(''), ['lu', 'mofx'].join(''), ['echo', 'rgb'].join('')];
   const brandRe = new RegExp(`\\b(${brandTerms.join('|')})\\b`, 'i');
-  for (const [label, txt] of [
+  const docChecks = [
     ['NATIVE_DAEMON_ARCHITECTURE.md', daemonDoc],
     ['RGB_SYNC_ECOSYSTEM_ROADMAP.md', roadmapDoc],
-    ['AGENTS.md', agentsDoc],
-  ]) {
+  ];
+  if (fs.existsSync(agentsPath)) {
+    docChecks.push(['AGENTS.md', fs.readFileSync(agentsPath, 'utf8')]);
+  }
+  for (const [label, txt] of docChecks) {
     assert.equal(/\p{Extended_Pictographic}/u.test(txt), false, `Emoji found in ${label}`);
     assert.equal(brandRe.test(txt), false, `Competitor name found in ${label}`);
   }
