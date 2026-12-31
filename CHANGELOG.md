@@ -11,7 +11,12 @@
 
 ## [Unreleased]
 
+### 新增
+- 在 `source/src/modules/_template/` 新增极简零业务 UI 工作区骨架模板 `KeyboardWorkspaceTemplate.jsx`（65%/75% 等比舞台与 RT 机型独有扩展位示例）与 `MouseWorkspaceTemplate.jsx`（俯视/底视 SVG 占位与 DPI/按键/宏/休眠模板），并在 `_template/README.md` 补充复用指南。
+- 新增公开开发者规范 [DEVICE_ACCEPTANCE_CHECKLIST.md](./docs/extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md)（双向回读真写入验证、20~40 轮接力进度账本、基础 8 + 可扩展自定义模块验收表、同协议多阵列检测、前后端解耦及自定义设备外观接口）。
+
 ### 优化
+- 同步更新 `docs/llms.txt`、`docs/README.md` 与 `README.md`，接入多模块验收清单、工作区 UI 模板路径及主仓克隆指引。
 - 公开开发者文档深度打磨：新增 [AI_DEVICE_ADAPTER_GUIDE.md](./docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)（6 步闭环、无硬件 Mock 联调、一键总提示词与可运行最小示例）与 [docs/llms.txt](./docs/llms.txt) AI 检索索引；同步升级 `tools/ai-adapter-kit/`（含修复 `hid-fingerprint.html` 指向旧路线图链接）；清理 `docs/README.md`、`README.md`、`EXTENSION_SDK_V1.md` 与 `COMMUNITY_ORG_GUIDE.md` 中对内部历史路线图的引用，并突出 `NATIVE_DAEMON_ARCHITECTURE.md` 安全边界。
 
 ---

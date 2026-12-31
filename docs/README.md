@@ -2,7 +2,7 @@
 
 > **English Quick Navigation**
 > All normative specs are currently maintained in Simplified Chinese with standard English API/JSON/schema identifiers. Pull requests adding English or Japanese documentation translations are welcome.
-> - AI One-Shot Device Adapter Guide (6-Step Playbook): [`extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md`](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) · AI Index: [`llms.txt`](./llms.txt)
+> - AI One-Shot Device Adapter Guide: [`extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md`](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) · Acceptance Checklist: [`extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md`](./extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md) · AI Index: [`llms.txt`](./llms.txt)
 > - Extension SDK v1 (Core Contract & Multi-Category Devices): [`extension-sdk/EXTENSION_SDK_V1.md`](./extension-sdk/EXTENSION_SDK_V1.md)
 > - Shared UI-Kit Quick Reference (`@astraflux/ui-kit`): [`extension-sdk/UI_KIT_CATALOG.md`](./extension-sdk/UI_KIT_CATALOG.md)
 > - Theme SDK & Bottom-Dock Layout: [`theme-sdk/THEME_SDK_SPEC.md`](./theme-sdk/THEME_SDK_SPEC.md) · Example: [`theme-sdk/examples/bottom-dock-minimal.af-theme.json`](./theme-sdk/examples/bottom-dock-minimal.af-theme.json)
@@ -16,6 +16,7 @@
 | 文档 | 内容摘要 | 适合人群 |
 | :--- | :--- | :--- |
 | [AI_DEVICE_ADAPTER_GUIDE.md](./extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md) | 外部开发者 AI 一键适配新设备 6 步实战手册：指纹采集、抓包差分、无硬件 Mock 联调、6 项门禁、打包 `.afext`、总提示词与可运行最小示例 | 外部扩展作者 / AI 助手 |
+| [DEVICE_ACCEPTANCE_CHECKLIST.md](./extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md) | 双向回读真写入验证、20~40 轮多模块接力验收清单（8 基础 + 可扩展模块）、同协议多阵列检测、前后端解耦与自定义外观接口规范 | 扩展作者 / 审查维护者 / AI 助手 |
 | [EXTENSION_SDK_V1.md](./extension-sdk/EXTENSION_SDK_V1.md) | 0 内置驱动空壳底座、`manifest.json` 契约、8 类外设支持、能力总线与互斥租约、i18n 备注提醒、键盘矩阵/GIF/耳机音箱示例、布局解耦与 10 分钟 Quickstart | 所有扩展与 AI 开发者 |
 | [UI_KIT_CATALOG.md](./extension-sdk/UI_KIT_CATALOG.md) | `@astraflux/ui-kit` 壳层、语义容器、受控外设组件与主题 CSS 令牌速查 | 编写前端界面的扩展作者 |
 | [EXTENSION_QUALITY_METRICS.md](./extension-sdk/EXTENSION_QUALITY_METRICS.md) | 性能功耗、WebHID 串行稳健性、硬件真实性、主题解耦与 6 项门禁 PR 验收清单 | 扩展提交者 / 维护者 |
