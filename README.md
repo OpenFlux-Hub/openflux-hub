@@ -304,6 +304,16 @@ node source/tools/build-native-daemon.mjs
 
 > 本项目为纯粹的开源非盈利社区项目，无需购买任何激活码。官方交流渠道仅为上述 **QQ 群（1131310645）** 与 GitHub Issues，请注意甄别。
 
+### 赞助致谢
+
+感谢每一位支持 OpenFlux Hub 持续维护的赞助者。
+
+<div align="center">
+  <a href="https://afdian.com/a/Kutaze" target="_blank" rel="noopener noreferrer">
+    <img src="https://api.openflux.work/v1/sponsors.svg" alt="OpenFlux Hub Sponsors" />
+  </a>
+</div>
+
 ---
 
 ## 鸣谢与协议
