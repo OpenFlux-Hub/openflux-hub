@@ -1,0 +1,56 @@
+name: Sync README Contributors
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-readme-contributors
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync org-wide contributors block in README.md
+        env:
+          GITHUB_ORG: OpenFlux-Hub
+        run: node .github/scripts/sync-readme-contributors.mjs
+
+      - name: Open or update sync PR when changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet README.md; then
+            echo "README.md contributors block is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B chore/sync-readme-contributors
+          git add README.md
+          git commit -m "docs(readme): sync org-wide contributors wall"
+          git push --force origin chore/sync-readme-contributors
+          EXISTING="$(gh pr list --head chore/sync-readme-contributors --state open --json number --jq 'length')"
+          if [ "$EXISTING" -eq 0 ]; then
+            gh pr create \
+              --base main \
+              --head chore/sync-readme-contributors \
+              --title "docs(readme): sync org-wide contributors wall" \
+              --body "Automatically synced clickable org-wide contributor avatars from OpenFlux-Hub/.github/profile/org-contributors.json."
+          else
+            echo "Existing sync PR already open and updated."
+          fi

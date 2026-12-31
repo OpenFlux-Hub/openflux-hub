@@ -332,12 +332,10 @@ node source/tools/build-native-daemon.mjs
 
 ## 代码贡献者 (Contributors)
 
-以下展示由 GitHub Actions 每日自动聚合的 **OpenFlux-Hub 全组织贡献者**（涵盖主程序、扩展索引与所有公开设备/功能扩展仓库）。前往 [OpenFlux-Hub 组织主页](https://github.com/OpenFlux-Hub) 可逐个点击头像跳转到对应开发者的 GitHub 主页。
+感谢每一位向 [OpenFlux-Hub](https://github.com/OpenFlux-Hub) 全组织仓库贡献代码的开发者。
 
+<!-- ORG-CONTRIBUTORS:START -->
 <div align="center">
-  <a href="https://github.com/OpenFlux-Hub" target="_blank" rel="noopener noreferrer">
-    <img src="https://raw.githubusercontent.com/OpenFlux-Hub/.github/main/profile/org-contributors.svg" alt="OpenFlux-Hub Organization Contributors" />
-  </a>
-  <br/>
-  <sub>由 <a href="https://github.com/OpenFlux-Hub/.github">OpenFlux-Hub/.github</a> GitHub Actions 每日自动跨仓库聚合更新。</sub>
+  <a href="https://github.com/estrellakuta" title="@estrellakuta · 114 次提交 · 11 个仓库" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/OpenFlux-Hub/.github/main/profile/avatars/estrellakuta.svg" width="56" height="56" alt="@estrellakuta" /></a>&nbsp;<a href="https://github.com/onekuta" title="@onekuta · 12 次提交 · 1 个仓库" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/OpenFlux-Hub/.github/main/profile/avatars/onekuta.svg" width="56" height="56" alt="@onekuta" /></a>
 </div>
+<!-- ORG-CONTRIBUTORS:END -->
