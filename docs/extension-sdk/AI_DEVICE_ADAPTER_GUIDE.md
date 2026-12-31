@@ -170,6 +170,7 @@ node source/tools/verify-ext.mjs dist-ext/<extId>-<version>.afext
    - **路径 A · 自托管第三方仓库源**：在自己的仓库 Release 发布 `.afext` 与 `registry.json`，用户在桌面端「扩展仓库 -> 自定义仓库源」直接订阅安装；
    - **路径 B · 申请收录进官方 `OpenFlux-Hub` 商店**：向 **`https://github.com/OpenFlux-Hub/extension-registry`** 提交 Issue / PR，附上独立仓库 URL、[DEVICE_ACCEPTANCE_CHECKLIST.md](./DEVICE_ACCEPTANCE_CHECKLIST.md) 验收表与 `verify-ext.mjs` 双 6/6 `PASS` 输出；维护者安全复核后，可迁入 `OpenFlux-Hub` 组织并由官方 CI 用 Ed25519 私钥签名上架。
    - *（只有修复底座 Bug、核心工具或公开文档时，才向 `OpenFlux-Hub/openflux-hub` 提 PR。）*
+   - 完整的 3 档外部开发者上架与入驻权限说明见 [COMMUNITY_ORG_GUIDE.md](../COMMUNITY_ORG_GUIDE.md)。
 
 ### 核心入参签名速查（无需翻完完整 SDK 规范）
 
