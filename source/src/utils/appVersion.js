@@ -1,9 +1,9 @@
 // 纯 ESM 版本与构建时间码比较工具 (不依赖浏览器/Electron，供 updaterService / App / Node 单元测试共用)
 
-export const FALLBACK_APP_VERSION = '1.3.0';
-export const FALLBACK_BUILD_TIMECODE = '26.12.30';
-export const FALLBACK_BETA_VERSION = 'beta0.26.12.30';
-export const FALLBACK_BETA_TIMECODE = '26.12.30';
+export const FALLBACK_APP_VERSION = '1.3.1';
+export const FALLBACK_BUILD_TIMECODE = '26.12.31';
+export const FALLBACK_BETA_VERSION = 'beta0.26.12.31';
+export const FALLBACK_BETA_TIMECODE = '26.12.31';
 
 // 计算当前日期的默认 Beta 版本号格式：beta0.YY.MM.DD
 export function getFormattedBetaVersion(date = new Date()) {

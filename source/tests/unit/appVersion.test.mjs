@@ -19,11 +19,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 
-test('F1: fallback version constants match V1.3.0 (26.12.30)', () => {
-  assert.equal(FALLBACK_APP_VERSION, '1.3.0');
-  assert.equal(FALLBACK_BUILD_TIMECODE, '26.12.30');
-  assert.equal(FALLBACK_BETA_VERSION, 'beta0.26.12.30');
-  assert.equal(FALLBACK_BETA_TIMECODE, '26.12.30');
+test('F1: fallback version constants match V1.3.1 (26.12.31)', () => {
+  assert.equal(FALLBACK_APP_VERSION, '1.3.1');
+  assert.equal(FALLBACK_BUILD_TIMECODE, '26.12.31');
+  assert.equal(FALLBACK_BETA_VERSION, 'beta0.26.12.31');
+  assert.equal(FALLBACK_BETA_TIMECODE, '26.12.31');
 });
 
 test('F1: parseTimeCode and formatTimeCode handle 2-part and revision build codes', () => {
@@ -87,7 +87,7 @@ test('F1: compareAppVersions enforces beta anti-downgrade lock when switching ba
   assert.equal(officialToBeta.isBetaUpgradeFromOfficial, true);
 });
 
-test('F1 & F2: updaterService, App.jsx, GlobalSettingsModal, and software/更新日志.md are synced to 1.3.0 / 26.12.30', () => {
+test('F1 & F2: updaterService, App.jsx, GlobalSettingsModal, and software/更新日志.md are synced to 1.3.1 / 26.12.31', () => {
   const updaterSrc = fs.readFileSync(path.join(REPO_ROOT, 'source/src/services/updaterService.js'), 'utf8');
   assert.doesNotMatch(updaterSrc, /CURRENT_APP_VERSION\s*=\s*'1\.1\.6'/);
   assert.doesNotMatch(updaterSrc, /26\.10\.29\.(1|3)/);
@@ -98,19 +98,19 @@ test('F1 & F2: updaterService, App.jsx, GlobalSettingsModal, and software/更新
   assert.doesNotMatch(appSrc, /let\s+ver\s*=\s*'1\.1\.6'/);
 
   const modalSrc = fs.readFileSync(path.join(REPO_ROOT, 'source/src/components/GlobalSettingsModal.jsx'), 'utf8');
+  const v131Idx = modalSrc.indexOf("version: 'v1.3.1'");
   const v130Idx = modalSrc.indexOf("version: 'v1.3.0'");
   const v120Idx = modalSrc.indexOf("version: 'v1.2.0'");
-  const v117Idx = modalSrc.indexOf("version: 'v1.1.7'");
-  assert.ok(v130Idx > -1 && v120Idx > -1 && v130Idx < v120Idx, 'v1.3.0 must precede v1.2.0 in RELEASE_CHANGELOG');
+  assert.ok(v131Idx > -1 && v130Idx > -1 && v120Idx > -1 && v131Idx < v130Idx && v130Idx < v120Idx, 'v1.3.1 must precede v1.3.0 and v1.2.0 in RELEASE_CHANGELOG');
+  const v131Block = modalSrc.slice(v131Idx, v130Idx);
+  assert.match(v131Block, /isCurrent:\s*true/);
+  assert.match(v131Block, /26\.12\.31/);
   const v130Block = modalSrc.slice(v130Idx, v120Idx);
-  assert.match(v130Block, /isCurrent:\s*true/);
-  assert.match(v130Block, /26\.12\.30/);
-  const v120Block = modalSrc.slice(v120Idx, v117Idx);
-  assert.match(v120Block, /isCurrent:\s*false/);
-  assert.match(modalSrc, /version:\s*'beta0\.26\.12\.30'/);
+  assert.match(v130Block, /isCurrent:\s*false/);
+  assert.match(modalSrc, /version:\s*'beta0\.26\.12\.31'/);
 
   const changelogMd = fs.readFileSync(path.join(REPO_ROOT, 'software/更新日志.md'), 'utf8');
-  assert.match(changelogMd, /V1\.3\.0/);
+  assert.match(changelogMd, /V1\.3\.1/);
   const manifestPath = path.join(REPO_ROOT, 'software/manifest.json');
   const expectedBuildCode = fs.existsSync(manifestPath)
     ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')).buildTimeCode

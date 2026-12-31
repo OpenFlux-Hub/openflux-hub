@@ -11,10 +11,18 @@
 
 ## [Unreleased]
 
+---
+
+## [1.3.1] - 2026-12-31
+
+构建码：`26.12.31` · 完整安装包信息与 SHA-256 见 [software/更新日志.md](./software/更新日志.md)。
+
 ### 新增
 - 补齐社区治理与安全规范套件：新增 `SECURITY.md`、`CONTRIBUTING.md`、`.github/CODEOWNERS`、Bug/PR 模板、陈旧 Issue 自动清理工作流（`.github/workflows/stale.yml`）、本地推送前安全自检脚本（`source/tools/check-push-ready.mjs`）与 `.githooks/pre-push` 钩子。
 
 ### 修复
+- 修复新用户从扩展市场安装插件报错 `Redirect was cancelled` 的问题：Electron 主进程改用 `createElectronManualRedirectFetch`（基于 `net.request({ redirect: 'manual' })`），在完整保留 Windows 系统代理与逐跳 SSRF / 防降级校验的同时正确处理 GitHub 与 CNB Releases 的 `302` 重定向。
+- 扩展中心自定义仓库源查重覆盖全部内置官方镜像地址（避免重复添加 GitHub / CNB 官方源）。
 - 补齐 `source/package.json` 与 `source/package-lock.json` 中缺失的运行时依赖 `jszip`（`^3.10.2`），修复干净 `npm install` 后 `customDeviceRegistry.js` 与 `updaterService.js` 报 `Cannot find package 'jszip'` 的 15 项 CI 失败。
 - 移除 `source/electron/extensionManager.js` 远端下载超时器中冗余的 `timer.unref()`（`finally` 已有 `clearTimeout(timer)`），修复 Node 22 CI 上 `remoteExtensionStore.test.mjs` 超时测试事件循环提前退出导致的取消。
 - 修复 `remoteExtensionStore.test.mjs` 本地 HTTP 测试服务关闭时未释放 keep-alive 连接导致 Node 22 取消后续 3 个用例的问题，并将 `rgbSyncAndTooltip.test.mjs` OpenRGB 回环包断言由固定 `30ms` 等待改为轮询等待（含 socket 清理）。
@@ -22,6 +30,9 @@
 - 微调神光同步底部「同步设备」卡片缩略图顶部间距，修复 MagDock 预览图略微压住 L2 徽标的问题。
 
 ### 优化
+- 瘦身 `app.asar` 与安装包：`source/repack.js` 改为从 `dist/ + electron/ + package.json` 纯净直打并清理历史残留的 `node_modules/`、重复 `device_db.json` 与 `app.asar.unpacked/`（`rolldown` / `lightningcss`），显著降低安装包与解压后磁盘占用（安装包 `99.21 MB`）。
+- 扩展市场官方索引与 `.afext` 下载默认优先走腾讯云 CNB 国内高速源，失败时自动回退 GitHub 源。
+- 升级「关于驱动」10 项对称开源项目与核心依赖鸣谢卡并同步 `v1.3.1` 更新记录至应用内弹窗、`package-release.cjs` 与 `software/更新日志.md`。
 - 清理 `source/` 根目录与 `source/tools/` 下的历史遗留与调试脚本，保留运行时必需文件。
 - 适配 7 个引用仓库外私有或归档目录的单元测试（`afdianSponsorSync`、`cfApiWorker`、`probeCloudUpload`、`pcbProbeHardening`、`hidProbeService`、`themeEngine`、`extReposMultiPack`），在公开仓缺失外部目录时优雅跳过，保障云端 `Verify Extension PR` 工作流兼容。
 - 彻底解耦主仓对 `source/src/modules/` 的跨模块硬依赖（抽离共享几何、键盘配列、鼠标模具与调色器组件，新增 `gifLightingBridge.js` 与探针运行时适配器桥接，并将空闲预加载改为注册表驱动），新增 `moduleDecoupling.test.mjs` 静态架构门禁测试，为纯净 `source/` 上云做好准备。

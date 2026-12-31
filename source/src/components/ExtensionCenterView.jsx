@@ -842,7 +842,8 @@ export function ExtensionCenterView({
         return;
       }
 
-      if (check.normalizedUrl === OFFICIAL_SOURCE_META.url) {
+      const officialUrls = [OFFICIAL_SOURCE_META.url, ...(OFFICIAL_SOURCE_META.mirrorUrls || [])].map((u) => u.toLowerCase());
+      if (officialUrls.includes(check.normalizedUrl.toLowerCase())) {
         setSourceValidationError('该地址为内置官方仓库源，无需重复添加');
         return;
       }

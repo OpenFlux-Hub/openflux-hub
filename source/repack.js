@@ -98,13 +98,8 @@ try {
     }
   }
 
-  console.log('正在解包:', targetAsar);
-  execSync(`npx --yes asar extract "${targetAsar}" "${tempDir}"`, { stdio: 'inherit' });
-
-  console.log('正在清理旧 dist 并复制最新 dist...');
-  if (fs.existsSync(path.join(tempDir, 'dist'))) {
-    fs.rmSync(path.join(tempDir, 'dist'), { recursive: true, force: true });
-  }
+  console.log('正在组装纯净 asar 暂存目录 (dist + electron + package.json)...');
+  fs.mkdirSync(tempDir, { recursive: true });
   fs.cpSync(srcDist, path.join(tempDir, 'dist'), { recursive: true });
 
   console.log('正在复制最新 electron/main.js 与 preload.js...');
@@ -154,6 +149,24 @@ try {
     fs.copyFileSync(targetAsar, betaStagedAsar);
     atomicReplaceFile(betaStagedAsar, betaAsar);
     console.log('已同步更新至 软件本体(beta)/resources/app.asar');
+  }
+
+  // 清理历史残留的 app.asar.unpacked（构建期 rolldown / lightningcss 等二进制运行时零依赖）
+  for (const unpackedDir of [
+    path.join(path.dirname(targetAsar), 'app.asar.unpacked'),
+    path.join(path.dirname(betaAsar), 'app.asar.unpacked'),
+  ]) {
+    if (!fs.existsSync(unpackedDir)) continue;
+    try {
+      fs.rmSync(unpackedDir, { recursive: true, force: true });
+      console.log('已清理历史残留目录:', unpackedDir);
+    } catch (cleanErr) {
+      if (cleanErr && cleanErr.code === 'EBUSY') {
+        console.warn('[repack] 残留目录正被占用，请退出软件后重新打包:', unpackedDir);
+      } else {
+        console.warn('[repack] 清理残留目录失败:', unpackedDir, cleanErr?.message || cleanErr);
+      }
+    }
   }
 
   // 同步原生前台监测组件 astraflux-watcher.exe 与统一轻量化 Rust 守护进程 openflux-daemon.exe 到双绿色运行目录 resources/bin/

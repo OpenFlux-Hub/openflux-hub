@@ -1418,9 +1418,11 @@ export default function App() {
       const mirrorUrl = extItem?.mirrorUrl || seed?.mirrorUrl || null;
       const displayName = extItem?.name || seed?.name || id;
 
-      // 优先走真实 Electron 安全下载验签并热加载 .afext（主下载失败时自动回退 mirrorUrl）
+      // 优先走真实 Electron 安全下载验签并热加载 .afext（国内环境优先 CNB 镜像源，失败时自动回退 GitHub）
+      const isCnbMirror = typeof mirrorUrl === 'string' && /cnb\.cool/i.test(mirrorUrl);
+      const orderedUrls = isCnbMirror ? [mirrorUrl, downloadUrl] : [downloadUrl, mirrorUrl];
       const downloadCandidates = Array.from(
-        new Set([downloadUrl, mirrorUrl].filter((u) => typeof u === 'string' && u.trim()))
+        new Set(orderedUrls.filter((u) => typeof u === 'string' && u.trim()))
       );
       if (downloadCandidates.length > 0 && window.electronAPI?.extDownloadAndInstall) {
         const allowUnsignedDev = Boolean(extItem?.unsigned || extItem?.verified === false);
@@ -1779,8 +1781,8 @@ export default function App() {
         hasLibUpdate: false,
         appForceUpdate: true,
         appFileSize: '78.4 MB',
-        version: 'v1.3.0',
-        appVersion: 'v1.3.0',
+        version: 'v1.3.1',
+        appVersion: 'v1.3.1',
         libVersion: null,
         type: 'app',
         url: CNB_RELEASES_PAGE,
@@ -1796,8 +1798,8 @@ export default function App() {
         hasLibUpdate: false,
         appForceUpdate: false,
         appFileSize: '',
-        version: 'v1.3.0',
-        appVersion: 'v1.3.0',
+        version: 'v1.3.1',
+        appVersion: 'v1.3.1',
         libVersion: null,
         type: 'app',
         url: 'https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases',
@@ -11877,7 +11879,7 @@ export default function App() {
         isOpen={Boolean(previewForceUpdate || (availableUpdate?.hasAppUpdate && availableUpdate?.appForceUpdate))}
         isPreview={previewForceUpdate}
         currentVersion={updaterService.getCurrentAppVersion()}
-        targetVersion={availableUpdate?.version || 'v1.3.0'}
+        targetVersion={availableUpdate?.version || 'v1.3.1'}
         fileSize={availableUpdate?.appFileSize || (previewForceUpdate ? '78.4 MB' : '')}
         changelog={
           availableUpdate?.changelog ||

@@ -6,9 +6,9 @@
 export const OFFICIAL_SOURCE_META = Object.freeze({
   id: 'official-astraflux',
   name: 'OpenFlux Hub 官方已验签仓库',
-  url: 'https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/registry.json',
+  url: 'https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/registry.json',
   mirrorUrls: Object.freeze([
-    'https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases/latest/download/registry.json',
+    'https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/registry.json',
     'https://raw.githubusercontent.com/OpenFlux-Hub/extension-registry/main/registry.json',
   ]),
   description: '所有扩展包均强制执行 SHA-256 哈希与 Ed25519 官方公钥双校验（主源异常时自动回退镜像）',

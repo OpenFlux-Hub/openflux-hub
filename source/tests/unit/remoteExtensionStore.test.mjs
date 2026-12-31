@@ -19,6 +19,7 @@ const {
   createZipBuffer,
   packExtensionDirectory,
   validateRemoteExtensionUrl,
+  createElectronManualRedirectFetch,
   fetchRegistryIndex,
   ExtensionManager,
 } = require('../../electron/extensionManager.js');
@@ -839,4 +840,74 @@ test('main.js places new ext:* IPC handlers inside registerExtensionProtocolAndI
       `Zero Emoji allowed in ${path.relative(SOURCE_ROOT, fp)}`
     );
   }
+});
+
+test('createElectronManualRedirectFetch returns 302 Location manually, streams 200 bodies, and aborts cleanly', async () => {
+  const { EventEmitter } = await import('node:events');
+  const requests = [];
+
+  const mockNet = {
+    request(opts) {
+      const req = new EventEmitter();
+      req.opts = opts;
+      req.headers = {};
+      req.aborted = false;
+      req.setHeader = (k, v) => {
+        req.headers[k] = v;
+      };
+      req.abort = () => {
+        req.aborted = true;
+      };
+      req.end = () => {
+        queueMicrotask(() => {
+          if (opts.url.includes('/redirect')) {
+            req.emit('redirect', 302, 'GET', 'https://asset.cnb.cool/pkg.afext', {
+              location: ['https://asset.cnb.cool/pkg.afext'],
+            });
+            // Simulate Chromium firing error after aborting redirect
+            req.emit('error', new Error('Redirect was cancelled'));
+          } else {
+            const res = new EventEmitter();
+            res.statusCode = 200;
+            res.headers = { 'content-length': ['5'] };
+            req.emit('response', res);
+            queueMicrotask(() => {
+              res.emit('data', Buffer.from('hello'));
+              res.emit('end');
+            });
+          }
+        });
+      };
+      requests.push(req);
+      return req;
+    },
+  };
+
+  const fetchImpl = createElectronManualRedirectFetch(mockNet);
+
+  // 1. 302 redirect resolves cleanly with Location instead of throwing Redirect was cancelled
+  const hopRes = await fetchImpl('https://cnb.cool/OpenFlux-Hub/redirect', {
+    method: 'GET',
+    redirect: 'manual',
+    headers: { Accept: 'application/json' },
+  });
+  assert.equal(hopRes.status, 302);
+  assert.equal(hopRes.ok, false);
+  assert.equal(hopRes.headers.get('location'), 'https://asset.cnb.cool/pkg.afext');
+  assert.equal(requests[0].opts.redirect, 'manual');
+  assert.equal(requests[0].aborted, true);
+
+  // 2. 200 response streams bytes via ReadableStream
+  const okRes = await fetchImpl('https://asset.cnb.cool/pkg.afext', { method: 'GET', redirect: 'manual' });
+  assert.equal(okRes.status, 200);
+  assert.equal(okRes.ok, true);
+  const reader = okRes.body.getReader();
+  const { value } = await reader.read();
+  assert.equal(Buffer.from(value).toString('utf8'), 'hello');
+  const done = await reader.read();
+  assert.equal(done.done, true);
+
+  // 3. Fallback when net.request is unavailable
+  const sentinel = async () => ({ ok: true });
+  assert.equal(createElectronManualRedirectFetch({}, sentinel), sentinel);
 });

@@ -1,10 +1,10 @@
 ; Script generated for Inno Setup 6
 #define MyAppName "OpenFlux Hub"
 #ifndef MyAppVersion
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.3.1"
 #endif
 #ifndef MyAppPeVersion
-#define MyAppPeVersion "1.3.0.0"
+#define MyAppPeVersion "1.3.1.0"
 #endif
 #define MyAppPublisher "Kutaze"
 #define MyAppURL "https://github.com/OpenFlux-Hub/openflux-hub"
@@ -13,7 +13,7 @@
   #define MyAppSourceDir "..\..\软件本体"
 #endif
 #ifndef MyOutputDir
-  #define MyOutputDir "..\..\installers\release\V1.3.0"
+  #define MyOutputDir "..\..\installers\release\V1.3.1"
 #endif
 ; 输出文件名可自定义（Beta 通道为 OpenFlux-Hub_Setup_beta0.YY.MM.DD）
 #ifndef MyOutputBaseName

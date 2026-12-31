@@ -38,6 +38,17 @@ test('OFFICIAL_EXTENSION_REGISTRY matches SDK v1 schema and includes all 14 acti
   assert.equal(OFFICIAL_EXTENSION_REGISTRY.extensions.length, 14);
   assert.equal(OFFICIAL_SOURCE_META.readonly, true);
   assert.equal(OFFICIAL_SOURCE_META.verified, true);
+  assert.ok(
+    OFFICIAL_SOURCE_META.url.startsWith('https://cnb.cool/OpenFlux-Hub/extension-registry/'),
+    'OFFICIAL_SOURCE_META.url must prioritize CNB fast-path'
+  );
+  assert.ok(
+    Array.isArray(OFFICIAL_SOURCE_META.mirrorUrls) &&
+      OFFICIAL_SOURCE_META.mirrorUrls.includes(
+        'https://github.com/OpenFlux-Hub/extension-registry/releases/latest/download/registry.json'
+      ),
+    'OFFICIAL_SOURCE_META.mirrorUrls must include GitHub fallback'
+  );
 
   const byId = new Map(OFFICIAL_EXTENSION_REGISTRY.extensions.map((e) => [e.id, e]));
   assert.equal(byId.size, 14, 'All extension IDs must be unique');
