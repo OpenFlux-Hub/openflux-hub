@@ -15,7 +15,7 @@
  *
  * Security & Hygiene Guarantees:
  *   - Never runs `git push` and never registers remotes containing credentials/tokens.
- *   - Configures local git committer strictly as `Estrella Kuta <estrellakuta@users.noreply.github.com>`.
+ *   - Configures local git committer strictly as `OpenFlux Hub Maintainers <maintainers@openflux.work>`.
  *   - Zero escaping `../../` imports outside each repository's `src/` directory.
  *   - Zero Emoji and zero plaintext secrets across all generated files.
  *   - Compiles all 8 extension repos via `build-afext.mjs` into an `os.tmpdir()` scratch dir
@@ -42,8 +42,8 @@ const MODULES_DIR = path.join(SOURCE_ROOT, 'src', 'modules');
 const DEFAULT_EXT_REPOS_DIR = path.join(REPO_ROOT, 'ext-repos');
 
 export const OPENFLUX_ORG = 'OpenFlux-Hub';
-export const GIT_COMMITTER_NAME = 'Estrella Kuta';
-export const GIT_COMMITTER_EMAIL = 'estrellakuta@users.noreply.github.com';
+export const GIT_COMMITTER_NAME = 'OpenFlux Hub Maintainers';
+export const GIT_COMMITTER_EMAIL = 'maintainers@openflux.work';
 
 export const EXTENSION_REPO_SPECS = Object.freeze([
   Object.freeze({

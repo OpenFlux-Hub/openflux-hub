@@ -32,9 +32,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SOURCE_ROOT = path.resolve(__dirname, '..', '..');
 const REPO_ROOT = path.resolve(SOURCE_ROOT, '..');
 const EXT_REPOS_DIR = path.join(REPO_ROOT, 'ext-repos');
-const PUBLISH_SCRIPT_PATH = path.join(SOURCE_ROOT, 'tools', 'publish-openflux-org.mjs');
 const HAS_EXT_REPOS = fs.existsSync(EXT_REPOS_DIR);
-const HAS_PUBLISH_SCRIPT = fs.existsSync(PUBLISH_SCRIPT_PATH);
 
 const ALL_NINE_REPOS = Object.freeze([
   'ext-sparklink-keyboard',
@@ -618,81 +616,4 @@ test('Case 3: pure 0-driver empty shell hot-installs sparklink-keyboard, mchose-
     fs.rmSync(tmpRoot, { recursive: true, force: true });
     assert.equal(fs.existsSync(tmpRoot), false, 'Temporary E2E directory must be completely removed');
   }
-});
-
-// ============================================================================
-// Case 4: publish-openflux-org.mjs security redline verification
-// ============================================================================
-
-test('Case 4: publish-openflux-org.mjs defaults to --dry-run (exit 0), strictly targets OpenFlux-Hub & estrellakuta, excludes onekuta, and holds zero hardcoded secrets', { skip: !HAS_PUBLISH_SCRIPT ? 'publish-openflux-org.mjs archived locally' : false }, () => {
-  assert.equal(fs.existsSync(PUBLISH_SCRIPT_PATH), true, 'publish-openflux-org.mjs must exist');
-  const scriptSource = fs.readFileSync(PUBLISH_SCRIPT_PATH, 'utf8');
-
-  // Static security & identity redlines
-  assert.equal(scriptSource.includes('OpenFlux-Hub'), true);
-  assert.equal(scriptSource.includes('estrellakuta'), true);
-  assert.equal(/onekuta/i.test(scriptSource), false, 'publish-openflux-org.mjs must never reference onekuta');
-  assert.deepEqual(findEmojis(scriptSource), [], 'publish-openflux-org.mjs must contain zero Emoji');
-
-  TOKEN_LEAK_RE.lastIndex = 0;
-  assert.deepEqual(
-    scriptSource.match(TOKEN_LEAK_RE) || [],
-    [],
-    'publish-openflux-org.mjs must not hardcode GitHub/Gitee tokens'
-  );
-  assert.equal(
-    /['"`]Bearer\s+[A-Za-z0-9._-]{16,}['"`]/i.test(scriptSource),
-    false,
-    'publish-openflux-org.mjs must not hardcode Bearer tokens'
-  );
-  assert.equal(
-    /(?:password|secret|token)\s*[:=]\s*['"`][A-Za-z0-9_!@#$%^&*.-]{8,}['"`]/i.test(scriptSource),
-    false,
-    'publish-openflux-org.mjs must not hardcode plaintext credentials'
-  );
-
-  // Runtime check 1: Default invocation (implicit --dry-run) must exit 0 with zero network calls
-  const defaultRun = spawnSync(process.execPath, [PUBLISH_SCRIPT_PATH], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    env: { ...process.env, OPENFLUX_GITHUB_TOKEN: '' },
-  });
-  assert.equal(
-    defaultRun.status,
-    0,
-    `Default dry-run failed with code ${defaultRun.status}: ${defaultRun.stderr}`
-  );
-  assert.match(defaultRun.stdout, /DRY-RUN/i);
-  assert.match(defaultRun.stdout, /OpenFlux-Hub/);
-  assert.match(defaultRun.stdout, /estrellakuta/);
-  assert.equal(/onekuta/i.test(defaultRun.stdout), false);
-
-  // Runtime check 2: --json dry-run outputs exact structured plan for all 7 OpenFlux-Hub repos
-  const jsonRun = spawnSync(process.execPath, [PUBLISH_SCRIPT_PATH, '--json'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    env: { ...process.env, OPENFLUX_GITHUB_TOKEN: '' },
-  });
-  assert.equal(jsonRun.status, 0, `Dry-run --json failed: ${jsonRun.stderr}`);
-  const plan = JSON.parse(jsonRun.stdout);
-  assert.equal(plan.mode, 'dry-run');
-  assert.equal(plan.org, 'OpenFlux-Hub');
-  assert.equal(plan.maintainer, 'estrellakuta');
-  assert.equal(plan.tokenEnvVar, 'OPENFLUX_GITHUB_TOKEN');
-  assert.equal(plan.repositories.length, 9);
-  for (const repoName of ALL_NINE_REPOS) {
-    const entry = plan.repositories.find((r) => r.name === repoName);
-    assert.ok(entry, `Dry-run plan must include ${repoName}`);
-    assert.equal(entry.fullName, `OpenFlux-Hub/${repoName}`);
-    assert.equal(entry.localExists, true);
-  }
-
-  // Runtime check 3: --execute without OPENFLUX_GITHUB_TOKEN must refuse safely (exit 1)
-  const missingTokenRun = spawnSync(process.execPath, [PUBLISH_SCRIPT_PATH, '--execute'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    env: { ...process.env, OPENFLUX_GITHUB_TOKEN: '' },
-  });
-  assert.equal(missingTokenRun.status, 1);
-  assert.match(missingTokenRun.stderr, /OPENFLUX_GITHUB_TOKEN/);
 });

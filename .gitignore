@@ -100,15 +100,14 @@ tools/probe-sync-desktop/.webview2-sdk/
 server-probe/data/
 server-probe/*.log
 
-# Local private AI skills, 3-role release relay docs & profile drafts (never push)
-.agents/skills/openflux-repo-release/
-release-links/RELEASE_RELAY_PLAYBOOK.md
-release-links/CURRENT_RELEASE_HANDOFF.md
-release-links/PROFILE_README_ONEKUTA.md
-release-links/LEGACY_MIGRATION_README.md
-release-links/ORG_PROFILE_README.md
-release-links/WEBSITE_LINKS_HANDOFF.md
-release-links/SOURCE_CLEANUP_HANDOFF.md
+# Local AI workspace rules, skills & private handoff drafts (never push)
+.agents/
+AGENTS.md
+docs/RELEASE_AND_PUSH_STANDARD.md
+docs/BETA_ROLLOUT_AND_ROLLBACK.md
+release-links/*_HANDOFF.md
+release-links/*_PLAYBOOK.md
+release-links/*_README*.md
 
 # Local stray screenshots, zips & embedded exe binaries
 QQ_*.png
