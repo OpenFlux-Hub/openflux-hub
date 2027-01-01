@@ -287,7 +287,9 @@ node source/tools/build-native-daemon.mjs
 ## 社区交流
 
 - **QQ 交流群**：**`1131310645`**（[点击一键唤起 QQ 加群](https://qm.qq.com/cgi-bin/qm/qr?k=7RG3iDSoQvmEPAic1ZzNYVLRObp4GZOK&jump_from=webapi&authKey=Xlf2ahwjHImCM02F6DctGvq6spka6sqGE3qLI/msv6ZsqKgaiOh5ol1IHVI0LmBI)）
+- **社区讨论与想法征集**：[GitHub Discussions](https://github.com/OpenFlux-Hub/openflux-hub/discussions)
 - **问题反馈与功能建议**：[GitHub Issues](https://github.com/OpenFlux-Hub/openflux-hub/issues)
+- **官方联系邮箱（商务合作 / 安全反馈 / 组织联络）**：[`contact@openflux.work`](mailto:contact@openflux.work)
 
 ---
 
@@ -304,7 +306,7 @@ node source/tools/build-native-daemon.mjs
 
 </div>
 
-> 本项目为纯粹的开源非盈利社区项目，无需购买任何激活码。官方交流渠道仅为上述 **QQ 群（1131310645）** 与 GitHub Issues，请注意甄别。
+> 本项目为纯粹的开源非盈利社区项目，无需购买任何激活码。官方交流渠道仅为上述 **QQ 群（1131310645）**、GitHub Issues / Discussions 与官方邮箱 **`contact@openflux.work`**，请注意甄别。
 
 ### 赞助致谢
 
