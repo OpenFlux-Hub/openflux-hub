@@ -212,7 +212,7 @@ export function expandLayoutSpaceLeds(layout, { spaceLedIndices = [], spaceLedCo
   const splitIdx = [];
   for (let i = 0; i < origKeys.length; i += 1) {
     const k = origKeys[i];
-    if (k && /^space_[1-3]$/i.test(String(k.id || ''))) {
+    if (k && /^space_[1-9]$/i.test(String(k.id || ''))) {
       splitIdx.push(i);
     }
   }

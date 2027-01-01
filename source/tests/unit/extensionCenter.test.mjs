@@ -18,6 +18,7 @@ import {
   filterExtensions,
   validateCustomSourceUrl,
   validateLocalExtensionManifest,
+  mergeLocalInstalledIntoRegistry,
 } from '../../src/constants/extensionRegistrySeed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -542,4 +543,104 @@ test('Zero-Emoji, security redlines, and theme variable contract gate on all own
   assert.ok(viewSource.includes('自定义仓库源'));
   assert.ok(viewSource.includes('第三方未签名仓库安全警示'));
   assert.ok(viewSource.includes('未签名开发源'));
+});
+
+test('mergeLocalInstalledIntoRegistry preserves locally imported extensions across remote registry refreshes', () => {
+  const official = [
+    { id: 'sparklink-keyboard', type: 'device', name: 'SparkLink', version: '1.0.0', verified: true, source: 'official' },
+  ];
+  const localDevEntry = {
+    id: 'razer-mouse',
+    type: 'device',
+    name: 'Razer Viper Local Dev',
+    version: '0.1.0',
+    verified: false,
+    unsigned: true,
+    source: 'local-dev',
+    sizeLabel: '本地包',
+  };
+  const installedMap = {
+    'sparklink-keyboard': { installed: true, enabled: true, version: '1.0.0', verified: true, source: 'official' },
+    'razer-mouse': { installed: true, enabled: true, version: '0.1.0', verified: false, unsigned: true, source: 'local-dev' },
+  };
+  const merged = mergeLocalInstalledIntoRegistry(official, [...official, localDevEntry], installedMap, []);
+  assert.equal(merged.length, 2);
+  assert.equal(merged.find((e) => e.id === 'razer-mouse')?.source, 'local-dev');
+
+  // Recovers metadata from registeredModules if previousRegistry was cleared
+  const recovered = mergeLocalInstalledIntoRegistry(official, official, installedMap, [
+    { manifest: { id: 'razer-mouse', type: 'device', name: 'Razer Viper', version: '0.1.0' } },
+  ]);
+  assert.equal(recovered.length, 2);
+  assert.equal(recovered.find((e) => e.id === 'razer-mouse')?.unsigned, true);
+
+  // Does not keep uninstalled local-dev entries
+  const afterUninstall = mergeLocalInstalledIntoRegistry(official, [...official, localDevEntry], {
+    'sparklink-keyboard': installedMap['sparklink-keyboard'],
+  }, []);
+  assert.equal(afterUninstall.length, 1);
+
+  // Never lets local copy override a verified official entry with same id
+  const noOverride = mergeLocalInstalledIntoRegistry(official, [...official, { ...official[0], name: 'Fake Local' }], installedMap, []);
+  assert.equal(noOverride.find((e) => e.id === 'sparklink-keyboard')?.name, 'SparkLink');
+});
+
+test('validateLocalExtensionManifest enforces exact VID:PID nativeHidFilters while keeping WebHID blocks', () => {
+  const okNative = validateLocalExtensionManifest({
+    id: 'razer-mouse',
+    type: 'device',
+    name: 'Razer Viper V3 Pro',
+    vendor: 'razer',
+    category: 'mouse',
+    version: '0.1.0',
+    sdkApiVersion: 1,
+    permissions: ['nativeHid', 'storage'],
+    nativeHidFilters: [{ vendorId: 0x1532, productId: 0x00c0, usagePage: 0x0001, usage: 0x0002 }],
+  });
+  assert.equal(okNative.valid, true);
+  assert.equal(okNative.manifest.nativeHidFilters.length, 1);
+  assert.ok(okNative.warnings.some((w) => w.includes('nativeHid')));
+
+  const missingPid = validateLocalExtensionManifest({
+    id: 'razer-mouse',
+    type: 'device',
+    name: 'Razer Wildcard',
+    vendor: 'razer',
+    category: 'mouse',
+    version: '0.1.0',
+    sdkApiVersion: 1,
+    permissions: ['nativeHid'],
+    nativeHidFilters: [{ vendorId: 0x1532 }],
+  });
+  assert.equal(missingPid.valid, false);
+  assert.ok(missingPid.errors.some((e) => e.includes('productId')));
+
+  const missingPerm = validateLocalExtensionManifest({
+    id: 'razer-mouse',
+    type: 'device',
+    name: 'Razer Missing Perm',
+    vendor: 'razer',
+    category: 'mouse',
+    version: '0.1.0',
+    sdkApiVersion: 1,
+    permissions: ['storage'],
+    nativeHidFilters: [{ vendorId: 0x1532, productId: 0x00c0 }],
+  });
+  assert.equal(missingPerm.valid, false);
+  assert.ok(missingPerm.errors.some((e) => e.includes('nativeHid')));
+
+  const blockedWebHid = validateLocalExtensionManifest({
+    id: 'razer-mouse',
+    type: 'device',
+    name: 'Razer Bad WebHID',
+    vendor: 'razer',
+    category: 'mouse',
+    version: '0.1.0',
+    sdkApiVersion: 1,
+    permissions: ['webhid', 'nativeHid'],
+    hidFilters: [{ vendorId: 0x1532, productId: 0x00c0, usagePage: 0x0001, usage: 0x0002 }],
+    nativeHidFilters: [{ vendorId: 0x1532, productId: 0x00c0 }],
+  });
+  assert.equal(blockedWebHid.valid, false);
+  assert.ok(blockedWebHid.errors.some((e) => e.includes('hidFilters[0]')));
 });

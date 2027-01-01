@@ -733,6 +733,9 @@ function validateExtensionManifest(manifest) {
     if (manifest.hidFilters !== undefined && !Array.isArray(manifest.hidFilters)) {
       errors.push('device manifest.hidFilters must be an array');
     }
+    if (manifest.nativeHidFilters !== undefined && !Array.isArray(manifest.nativeHidFilters)) {
+      errors.push('device manifest.nativeHidFilters must be an array');
+    }
     if (manifest.companionFilters !== undefined && !Array.isArray(manifest.companionFilters)) {
       errors.push('device manifest.companionFilters must be an array');
     }
@@ -1603,6 +1606,7 @@ function sanitizeRegistryExtensionItem(item, baseUrl) {
     permissions: sanitizeStringArray(item.permissions),
     vidPidHints: sanitizeObjectArray(item.vidPidHints),
     hidFilters: sanitizeObjectArray(item.hidFilters),
+    nativeHidFilters: sanitizeObjectArray(item.nativeHidFilters),
   };
 
   if (typeof item.vendor === 'string' && item.vendor.trim()) clean.vendor = item.vendor.trim();

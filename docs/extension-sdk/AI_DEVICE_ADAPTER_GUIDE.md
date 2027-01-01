@@ -456,3 +456,35 @@ export default {
 | `build-afext.mjs` 找不到入口 | 扩展目录缺少 `manifest.json` 或 `index.js` / `entry.mjs` | 确认 `manifest.entry` 指向的文件存在且位于扩展根目录内 |
 | 桌面端导入 `.afext` 显示未签名 | 本地打包未传入官方私钥 | 属正常预期；本地开发可按风险提示测试加载，合并 PR 后由组织 CI 使用官方私钥签发 |
 | 非中文界面缺少翻译 | 扩展仅提供中文文案 | 在 `manifest.i18n` 声明 `supportedLocales: ["zh-CN"]`，宿主会自动提示用户 |
+
+---
+
+## 5. 无网页驱动的纯桌面外设接入（`host.nativeHid`，v1.3.2+）
+
+对于没有官方网页驱动、配置报文挂在标准键鼠集合（如 `0x0001:0x0002`）`Feature Report` 上的外设（例如雷蛇 Viper V3 Pro 等，浏览器 WebHID 会被内核拦截），**无需修改 OpenFlux 本体，也严禁在插件中携带 `.node`/`.exe`**，直接声明受控 `nativeHid` 权限即可复用官方 Rust 守护进程 `openflux-daemon.exe` 的零权限用户态 `HidD_SetFeature` / `HidD_GetFeature` 通道：
+
+```json
+{
+  "id": "razer-mouse",
+  "type": "device",
+  "supportMode": "standalone-driver",
+  "name": "Razer Viper V3 Pro",
+  "vendor": "razer",
+  "category": "mouse",
+  "version": "0.1.0",
+  "sdkApiVersion": 1,
+  "minHubVersion": "1.3.2",
+  "entry": "./entry.mjs",
+  "permissions": ["nativeHid", "storage", "notify"],
+  "nativeHidFilters": [
+    { "vendorId": 5426, "productId": 192, "usagePage": 1, "usage": 2 }
+  ]
+}
+```
+
+关键约束：
+- `nativeHidFilters` 必须同时填写精确非零 `vendorId` 与 `productId`（严禁通配符或仅填 VID）；
+- `host.nativeHid` 枚举出的设备会附加 `transport: "native-hid"` 与 `path` 字段，传入 `session.nativeHidDevice`；
+- 对系统键鼠集合，守护进程仅允许 `dwDesiredAccess = 0` 的 `sendFeatureReport` / `getFeatureReport` / `exchangeFeatureReport`，`ReadFile`/`WriteFile` 会被硬拒绝，防键盘记录且零内核驱动/零 WinUSB 冲突；
+- 运行前请确保原厂桌面驱动（如雷云）已完全退出，避免独占抢占控制报文；
+- 校验同样执行 `node source/tools/verify-ext.mjs <ext-dir>`（6 项门禁已原生支持精确 `nativeHidFilters`）。

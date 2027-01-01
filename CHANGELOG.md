@@ -11,13 +11,29 @@
 
 ## [Unreleased]
 
+（暂无未归档条目）
+
+---
+
+## [1.3.2] - 2027-01-01
+
+构建码：`27.01.01`（Beta 候选测试包：`beta0.27.01.01`）· 完整安装包信息与 SHA-256 见 [software/更新日志.md](./software/更新日志.md) 与 [software(beta)/更新日志.md](./software(beta)/更新日志.md)。
+
 ### 新增
+- 新增受控原生 HID 通信通道（`host.nativeHid` / `permissions: ["nativeHid"]` / 精确 `nativeHidFilters`）：在官方 Rust 守护进程 `openflux-daemon.exe` 中新增零新增 Cargo 依赖的 `src/hid.rs`（动态加载 `hid.dll` / `setupapi.dll` / `kernel32.dll`），接通 `nativeDaemonManager.js`、`main.js`（策略白名单与 IPC）、`preload.js`、`ModuleRegistry.getAggregatedNativeHidPolicies()`、`HostServices.nativeHid` 与 `verify-ext.mjs` 6 项门禁；对系统键鼠集合强制仅开放 `dwDesiredAccess = 0` 的 Feature Report 收发并硬拒绝 `ReadFile` / `WriteFile`，使雷蛇 Viper V3 Pro 等纯桌面驱动外设可作为纯 JS `.afext` 插件免改本体接入，并同步更新公开开发文档。
+- 新增紧凑 75% 84 键配列 `LAYOUT_75_84`（`16+15+15+14+14+10 = 84` 键，每行 16U 全对齐，兼容 `EXXGamma75 Pro` 等星闪 75% 84 键机型），同步注册至 `SUPPORTED_KEYBOARD_LAYOUTS`、`resolveLayoutForProfile()` 与神光同步几何 `rgbDeviceLayouts.js`。
 - 在 `source/src/modules/_template/` 新增极简零业务 UI 工作区骨架模板 `KeyboardWorkspaceTemplate.jsx`（65%/75% 等比舞台与 RT 机型独有扩展位示例）与 `MouseWorkspaceTemplate.jsx`（俯视/底视 SVG 占位与 DPI/按键/宏/休眠模板），并在 `_template/README.md` 补充复用指南。
 - 新增公开开发者规范 [DEVICE_ACCEPTANCE_CHECKLIST.md](./docs/extension-sdk/DEVICE_ACCEPTANCE_CHECKLIST.md)（双向回读真写入验证、20~40 轮接力进度账本、基础 8 + 可扩展自定义模块验收表、同协议多阵列检测、前后端解耦及自定义设备外观接口）。
 
+### 修复
+- 修复本地导入的 `.afext` 扩展点击刷新或触发 60 秒自动静默刷新后从「我的扩展」列表消失（但设备仍可识别）的问题：新增 `mergeLocalInstalledIntoRegistry()` 在远端目录合并后保留已安装本地/外部扩展条目，并在 `syncExternalExtensions()` 显式标记 `source: 'local-dev'` 与保留既有启用态、卸载时同步清理本地条目；同时在 `ALLOWED_SDK_V1_PERMISSIONS` 补齐 `webserial` / `webbluetooth` / `nativeHid`。
+- 修复星闪键盘实时灯效推流（`cap:rgb.live-frame@1` / `writeLiveRgbFrame`）未调用 `findHwCoords()` 而直接使用视觉占位坐标 `row/col` 的问题，解决 `FLASH75 Pro` 等机型在 GIF 心电图灯位错位与神光同步部分按键（如 `Right Alt` / `ArrowUp`）熄灭的问题；同时补全空格多灯珠写入标识（`isSpaceLamp`）、分裂空格 `Space_1..5` 跳过与隐藏逻辑，以及 `layoutGeometry.js` 分裂空格识别正则（`space_[1-3]` -> `space_[1-9]`）。
+- 修复正式版切换至 Beta 通道时 `compareAppVersions()` 无条件提示更新导致的误推送降级问题：云端为非 `beta0.*` 版本需更高语义版本或同版更新构建码，云端为 `beta0.*` 版本需构建时间码严格大于本地正式版才提示升级，否则提示暂无更新的 Beta 测试版。
+
 ### 优化
-- 同步更新 `docs/llms.txt`、`docs/README.md` 与 `README.md`，接入多模块验收清单、工作区 UI 模板路径及主仓克隆指引。
-- 公开开发者文档深度打磨：新增 [AI_DEVICE_ADAPTER_GUIDE.md](./docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)（6 步闭环、无硬件 Mock 联调、一键总提示词与可运行最小示例）与 [docs/llms.txt](./docs/llms.txt) AI 检索索引；同步升级 `tools/ai-adapter-kit/`（含修复 `hid-fingerprint.html` 指向旧路线图链接）；清理 `docs/README.md`、`README.md`、`EXTENSION_SDK_V1.md` 与 `COMMUNITY_ORG_GUIDE.md` 中对内部历史路线图的引用，并突出 `NATIVE_DAEMON_ARCHITECTURE.md` 安全边界。
+- 公开开发者文档深度打磨：新增 [AI_DEVICE_ADAPTER_GUIDE.md](./docs/extension-sdk/AI_DEVICE_ADAPTER_GUIDE.md)（6 步闭环、无硬件 Mock 联调、一键总提示词、可运行最小示例与 `host.nativeHid` 接入说明）与 [docs/llms.txt](./docs/llms.txt) AI 检索索引；同步升级 `tools/ai-adapter-kit/`（含修复 `hid-fingerprint.html` 指向旧路线图链接）；清理 `docs/README.md`、`README.md`、`EXTENSION_SDK_V1.md` 与 `COMMUNITY_ORG_GUIDE.md` 中对内部历史路线图的引用，并突出 `NATIVE_DAEMON_ARCHITECTURE.md` 安全边界。
+- 升级「关于驱动 -> 代码与方案贡献者」数据源：首选单次拉取 Cloudflare Workers 聚合接口（`https://api.openflux.work/v1/contributors.json`，支持头像代理），失败自动回退 GitHub API 与本地 12 小时缓存；隐藏手动刷新按钮改为自动静默同步，核心作者维护账号更新为 `@onekuta`（保留英文名 `Kutaze`），并在赞助者名录底部新增感谢词。
+- 优化「软件更新」页信息行改为左对齐固定标签列；关于驱动「开发者与联系」卡片新增官方网站入口（`https://openflux.work`）并补齐三语词条；软件更新页与关于页发行版入口补齐 GitHub Releases 跳转按钮，与 CNB Releases 双通道并排展示。
 
 ---
 

@@ -1,6 +1,7 @@
 mod audio;
 mod battery;
 mod fft;
+mod hid;
 mod lighting;
 mod screen;
 mod watcher;
@@ -36,6 +37,9 @@ const CAPABILITIES: &[&str] = &[
     "lighting.openrgb_tcp",
     "battery.cache",
     "battery.low_alerts",
+    "hid.enumerate",
+    "hid.feature_report",
+    "hid.vendor_io",
 ];
 
 #[derive(Debug, Deserialize)]
@@ -328,6 +332,30 @@ fn handle_command(
         "battery.get_snapshot" => {
             reply_ok(writer, req.id, json!({ "devices": battery.snapshot(None) }));
         }
+        "hid.enumerate" => match hid::handle_enumerate(&req.payload) {
+            Ok(data) => reply_ok(writer, req.id, data),
+            Err(err) => reply_err(writer, req.id, err),
+        },
+        "hid.send_feature_report" => match hid::handle_send_feature(&req.payload) {
+            Ok(data) => reply_ok(writer, req.id, data),
+            Err(err) => reply_err(writer, req.id, err),
+        },
+        "hid.get_feature_report" => match hid::handle_get_feature(&req.payload) {
+            Ok(data) => reply_ok(writer, req.id, data),
+            Err(err) => reply_err(writer, req.id, err),
+        },
+        "hid.exchange_feature_report" => match hid::handle_exchange_feature(&req.payload) {
+            Ok(data) => reply_ok(writer, req.id, data),
+            Err(err) => reply_err(writer, req.id, err),
+        },
+        "hid.send_output_report" => match hid::handle_send_output(&req.payload) {
+            Ok(data) => reply_ok(writer, req.id, data),
+            Err(err) => reply_err(writer, req.id, err),
+        },
+        "hid.read_input_report" => match hid::handle_read_input(&req.payload) {
+            Ok(data) => reply_ok(writer, req.id, data),
+            Err(err) => reply_err(writer, req.id, err),
+        },
         "quit" => {
             lighting.stop();
             screen.stop();
@@ -417,6 +445,9 @@ mod tests {
         assert!(CAPABILITIES.contains(&"lighting.openrgb_tcp"));
         assert!(CAPABILITIES.contains(&"battery.cache"));
         assert!(CAPABILITIES.contains(&"battery.low_alerts"));
+        assert!(CAPABILITIES.contains(&"hid.enumerate"));
+        assert!(CAPABILITIES.contains(&"hid.feature_report"));
+        assert!(CAPABILITIES.contains(&"hid.vendor_io"));
     }
 
     #[test]

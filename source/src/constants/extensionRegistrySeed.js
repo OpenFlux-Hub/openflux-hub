@@ -18,6 +18,9 @@ export const OFFICIAL_SOURCE_META = Object.freeze({
 
 export const ALLOWED_SDK_V1_PERMISSIONS = Object.freeze([
   'webhid',
+  'webserial',
+  'webbluetooth',
+  'nativeHid',
   'storage',
   'blobStorage',
   'notify',
@@ -582,6 +585,60 @@ export function createDefaultInstalledState(registry = OFFICIAL_EXTENSION_REGIST
 }
 
 /**
+ * Merge locally installed / external extension metadata back into a refreshed remote
+ * registry list so refreshing cloud sources never hides installed local `.afext` packages.
+ */
+export function mergeLocalInstalledIntoRegistry(
+  remoteExtensions = [],
+  previousRegistry = [],
+  installedMap = {},
+  registeredModules = []
+) {
+  const byId = new Map();
+  for (const item of Array.isArray(remoteExtensions) ? remoteExtensions : []) {
+    if (item && item.id) byId.set(item.id, item);
+  }
+
+  const prevById = new Map();
+  for (const item of Array.isArray(previousRegistry) ? previousRegistry : []) {
+    if (item && item.id) prevById.set(item.id, item);
+  }
+
+  const modById = new Map();
+  for (const mod of Array.isArray(registeredModules) ? registeredModules : []) {
+    if (mod?.manifest?.id) modById.set(mod.manifest.id, mod);
+  }
+
+  const safeMap = installedMap && typeof installedMap === 'object' ? installedMap : {};
+  const today = new Date().toISOString().slice(0, 10);
+
+  for (const [id, st] of Object.entries(safeMap)) {
+    if (!id || !st || !st.installed || byId.has(id)) continue;
+    const prevItem = prevById.get(id);
+    const mod = modById.get(id);
+    if (!prevItem && !mod?.manifest) continue;
+
+    const base = prevItem || mod.manifest;
+    const verified = Boolean(st.verified ?? prevItem?.verified ?? false);
+    const unsigned = Boolean(st.unsigned ?? prevItem?.unsigned ?? !verified);
+    byId.set(id, {
+      ...base,
+      id,
+      version: base.version || st.version || '1.0.0',
+      verified,
+      unsigned,
+      source: prevItem?.source || st.source || (verified ? 'official' : 'local-dev'),
+      sizeLabel: prevItem?.sizeLabel || '本地包',
+      updatedAt: prevItem?.updatedAt || today,
+      description:
+        prevItem?.description || mod?.manifest?.description || '外部已安装 .afext 扩展包',
+    });
+  }
+
+  return Array.from(byId.values());
+}
+
+/**
  * Multi-dimensional pure filter for extension lists (installed view & store view).
  * @param {Array<object>} list
  * @param {{ query?: string, typeFilter?: string, statusFilter?: string, installedMap?: Record<string, object> }} options
@@ -799,9 +856,49 @@ export function validateLocalExtensionManifest(json) {
     if (data.supportMode !== undefined && !DEVICE_SUPPORT_MODES.includes(data.supportMode)) {
       errors.push(`设备插件 supportMode 必须为 ${DEVICE_SUPPORT_MODES.join(' / ')} 之一`);
     }
-    if (!Array.isArray(data.hidFilters) || data.hidFilters.length === 0) {
-      errors.push('设备插件必须声明至少一条有效的 hidFilters 规则');
-    } else {
+    const perms = Array.isArray(data.permissions) ? data.permissions : [];
+    const hasNativeHidPerm = perms.includes('nativeHid');
+    const hasNativeHidFilters = Array.isArray(data.nativeHidFilters) && data.nativeHidFilters.length > 0;
+    const hasSerialFilters = perms.includes('webserial') && Array.isArray(data.serialFilters) && data.serialFilters.length > 0;
+    const hasWebHidFilters = Array.isArray(data.hidFilters) && data.hidFilters.length > 0;
+
+    if (data.nativeHidFilters !== undefined) {
+      if (!Array.isArray(data.nativeHidFilters)) {
+        errors.push('设备插件 nativeHidFilters 必须为数组');
+      } else if (data.nativeHidFilters.length > 0 && !hasNativeHidPerm) {
+        errors.push('声明 nativeHidFilters 时必须在 permissions 中显式包含 "nativeHid"');
+      } else {
+        data.nativeHidFilters.forEach((f, idx) => {
+          if (!f || typeof f !== 'object' || Array.isArray(f)) {
+            errors.push(`nativeHidFilters[${idx}] 必须为对象`);
+            return;
+          }
+          if (typeof f.vendorId !== 'number' || !Number.isInteger(f.vendorId) || f.vendorId <= 0 || f.vendorId > 0xffff) {
+            errors.push(`nativeHidFilters[${idx}] 缺少精确的整数 vendorId (0x0001..0xFFFF)`);
+          }
+          if (typeof f.productId !== 'number' || !Number.isInteger(f.productId) || f.productId <= 0 || f.productId > 0xffff) {
+            errors.push(`nativeHidFilters[${idx}] 缺少精确的整数 productId (0x0001..0xFFFF)`);
+          }
+          if (f.usagePage !== undefined && (typeof f.usagePage !== 'number' || !Number.isInteger(f.usagePage) || f.usagePage < 0 || f.usagePage > 0xffff)) {
+            errors.push(`nativeHidFilters[${idx}].usagePage 必须为 0x0000..0xFFFF 整数`);
+          }
+          if (f.usage !== undefined && (typeof f.usage !== 'number' || !Number.isInteger(f.usage) || f.usage < 0 || f.usage > 0xffff)) {
+            errors.push(`nativeHidFilters[${idx}].usage 必须为 0x0000..0xFFFF 整数`);
+          }
+          if (f.interfaceNumber !== undefined && (typeof f.interfaceNumber !== 'number' || !Number.isInteger(f.interfaceNumber) || f.interfaceNumber < 0 || f.interfaceNumber > 255)) {
+            errors.push(`nativeHidFilters[${idx}].interfaceNumber 必须为 0..255 整数`);
+          }
+        });
+      }
+    }
+
+    if (hasNativeHidPerm && !hasNativeHidFilters) {
+      errors.push('申请 nativeHid 权限的设备插件必须声明至少一条精确 VID:PID 的 nativeHidFilters 规则');
+    }
+
+    if (!hasWebHidFilters && !hasNativeHidFilters && !hasSerialFilters) {
+      errors.push('设备插件必须声明至少一条有效的 hidFilters / nativeHidFilters / serialFilters 规则');
+    } else if (hasWebHidFilters) {
       data.hidFilters.forEach((f, idx) => {
         if (!f || typeof f !== 'object' || typeof f.vendorId !== 'number' || !Number.isInteger(f.vendorId)) {
           errors.push(`hidFilters[${idx}] 缺少合法的数值型 vendorId`);
@@ -897,9 +994,10 @@ export function validateLocalExtensionManifest(json) {
     requires: Array.isArray(data.requires) ? [...data.requires] : [],
     permissions: Array.isArray(data.permissions) ? [...data.permissions] : [],
     hidFilters: Array.isArray(data.hidFilters) ? data.hidFilters : [],
+    nativeHidFilters: Array.isArray(data.nativeHidFilters) ? data.nativeHidFilters : [],
     vidPidHints: Array.isArray(data.vidPidHints)
       ? data.vidPidHints
-      : Array.isArray(data.hidFilters)
+      : Array.isArray(data.hidFilters) && data.hidFilters.length > 0
         ? data.hidFilters
             .filter((f) => typeof f.vendorId === 'number')
             .map((f) => ({
@@ -907,10 +1005,23 @@ export function validateLocalExtensionManifest(json) {
               productId: typeof f.productId === 'number' ? f.productId : 0,
               label: `VID 0x${f.vendorId.toString(16).toUpperCase().padStart(4, '0')}`,
             }))
-        : [],
+        : Array.isArray(data.nativeHidFilters)
+          ? data.nativeHidFilters
+              .filter((f) => typeof f.vendorId === 'number')
+              .map((f) => ({
+                vendorId: f.vendorId,
+                productId: typeof f.productId === 'number' ? f.productId : 0,
+                label: `VID 0x${f.vendorId.toString(16).toUpperCase().padStart(4, '0')}`,
+              }))
+          : [],
     defaultInstalled: false,
   };
 
+  if (Array.isArray(data.permissions) && data.permissions.includes('nativeHid')) {
+    warnings.push(
+      '该扩展申请了受控原生 HID 权限（nativeHid），仅限对其声明的精确 VID:PID 发送控制报文，禁止读取原始键鼠输入流'
+    );
+  }
   warnings.push('该扩展来自未签名本地开发源，未通过官方 Ed25519 公钥验签');
 
   return {

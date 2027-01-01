@@ -38,6 +38,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   getScannedHidDevices: () => ipcRenderer.invoke('get-scanned-hid-devices'),
   syncExtensionHidFilters: (filters) => ipcRenderer.invoke('ext:sync-hid-filters', filters),
+  syncExtensionNativeHidPolicies: (policies) => ipcRenderer.invoke('ext:sync-native-hid-policies', policies),
   setHidSelectIntent: (intent) => ipcRenderer.invoke('hid:set-select-intent', intent),
   clearHidSelectIntent: () => ipcRenderer.invoke('hid:clear-select-intent'),
   setBleSelectIntent: (intent) => ipcRenderer.invoke('ble:set-select-intent', intent),
@@ -222,6 +223,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   nativeDaemonBatteryConfigure: (cfg) => ipcRenderer.invoke('native-daemon:battery-configure', cfg),
   nativeDaemonBatteryUpdate: (devices) => ipcRenderer.invoke('native-daemon:battery-update', devices),
   nativeDaemonBatterySnapshot: () => ipcRenderer.invoke('native-daemon:battery-snapshot'),
+  // 受控原生 HID 通信代理（经 openflux-daemon.exe，强制精确 VID:PID 与权限白名单）
+  nativeHidEnumerate: (payload) => ipcRenderer.invoke('native-hid:enumerate', payload),
+  nativeHidSendFeature: (payload) => ipcRenderer.invoke('native-hid:send-feature', payload),
+  nativeHidGetFeature: (payload) => ipcRenderer.invoke('native-hid:get-feature', payload),
+  nativeHidExchangeFeature: (payload) => ipcRenderer.invoke('native-hid:exchange-feature', payload),
+  nativeHidSendOutput: (payload) => ipcRenderer.invoke('native-hid:send-output', payload),
+  nativeHidReadInput: (payload) => ipcRenderer.invoke('native-hid:read-input', payload),
   rgbNetworkSendFrame: (payload) => ipcRenderer.invoke('rgb-network:send-frame', payload),
   rgbNetworkStopAll: () => ipcRenderer.invoke('rgb-network:stop-all'),
 });

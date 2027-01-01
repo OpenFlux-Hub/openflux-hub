@@ -436,6 +436,53 @@ export class ModuleRegistry {
   }
 
   /**
+   * Aggregate exact native HID policies (`nativeHidFilters`) across enabled modules
+   * that explicitly declare `"nativeHid"` in `manifest.permissions`.
+   * Both `vendorId` and `productId` must be exact non-zero integers.
+   */
+  getAggregatedNativeHidPolicies() {
+    const policies = [];
+    for (const mod of this.getEnabledDeviceModules()) {
+      const extId = mod.manifest?.id;
+      const perms = Array.isArray(mod.manifest?.permissions) ? mod.manifest.permissions : [];
+      if (!extId || !perms.includes('nativeHid')) continue;
+      const rawList = Array.isArray(mod.manifest?.nativeHidFilters)
+        ? mod.manifest.nativeHidFilters
+        : [];
+      const cleanFilters = [];
+      const seen = new Set();
+      for (const raw of rawList) {
+        if (!raw || typeof raw !== 'object') continue;
+        const vid = raw.vendorId;
+        const pid = raw.productId;
+        if (!Number.isInteger(vid) || vid <= 0 || vid > 0xffff) continue;
+        if (!Number.isInteger(pid) || pid <= 0 || pid > 0xffff) continue;
+        const clean = { vendorId: vid, productId: pid };
+        if (raw.usagePage !== undefined) {
+          if (!Number.isInteger(raw.usagePage) || raw.usagePage < 0 || raw.usagePage > 0xffff) continue;
+          clean.usagePage = raw.usagePage;
+        }
+        if (raw.usage !== undefined) {
+          if (!Number.isInteger(raw.usage) || raw.usage < 0 || raw.usage > 0xffff) continue;
+          clean.usage = raw.usage;
+        }
+        if (raw.interfaceNumber !== undefined) {
+          if (!Number.isInteger(raw.interfaceNumber) || raw.interfaceNumber < 0 || raw.interfaceNumber > 255) continue;
+          clean.interfaceNumber = raw.interfaceNumber;
+        }
+        const key = `${clean.vendorId}:${clean.productId}:${clean.usagePage ?? '*'}:${clean.usage ?? '*'}:${clean.interfaceNumber ?? '*'}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cleanFilters.push(clean);
+      }
+      if (cleanFilters.length > 0) {
+        policies.push({ extensionId: extId, nativeHidFilters: cleanFilters });
+      }
+    }
+    return policies;
+  }
+
+  /**
    * Resolve enabled feature plugin UI slot contributions matching the target slotName
    * and current device capabilities/extensionId, sorted ascending by `order`.
    *

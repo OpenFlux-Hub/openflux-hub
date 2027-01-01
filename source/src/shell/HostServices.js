@@ -458,6 +458,148 @@ export function createHostServices(extensionId, manifest, runtimeDeps = {}) {
     },
   };
 
+  // --- 9. Controlled Native HID Bridge (requires `nativeHid` + exact VID:PID nativeHidFilters) ---
+  const approvedNativeHidFilters = (Array.isArray(manifest?.nativeHidFilters) ? manifest.nativeHidFilters : [])
+    .filter(
+      (f) =>
+        f &&
+        typeof f === 'object' &&
+        Number.isInteger(f.vendorId) &&
+        f.vendorId > 0 &&
+        f.vendorId <= 0xffff &&
+        Number.isInteger(f.productId) &&
+        f.productId > 0 &&
+        f.productId <= 0xffff
+    );
+
+  const resolveNativeHidBackend = () => {
+    if (runtimeDeps.nativeHid && typeof runtimeDeps.nativeHid === 'object') {
+      return runtimeDeps.nativeHid;
+    }
+    const api = typeof globalThis !== 'undefined' ? globalThis.window?.electronAPI : null;
+    if (api && typeof api.nativeHidEnumerate === 'function') {
+      return {
+        enumerate: (payload) => api.nativeHidEnumerate(payload),
+        sendFeature: (payload) => api.nativeHidSendFeature(payload),
+        getFeature: (payload) => api.nativeHidGetFeature(payload),
+        exchangeFeature: (payload) => api.nativeHidExchangeFeature(payload),
+        sendOutput: (payload) => api.nativeHidSendOutput(payload),
+        readInput: (payload) => api.nativeHidReadInput(payload),
+      };
+    }
+    return null;
+  };
+
+  const toByteArray = (data) => {
+    if (data instanceof Uint8Array) return Array.from(data);
+    if (ArrayBuffer.isView(data)) {
+      return Array.from(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+    }
+    if (Array.isArray(data)) return data.map((v) => Number(v) & 0xff);
+    return [];
+  };
+
+  const assertNativeHidReady = () => {
+    requirePerm('nativeHid');
+    if (approvedNativeHidFilters.length === 0) {
+      throw new Error(
+        `Extension "${resolvedId}" must declare at least one exact VID:PID entry in manifest.nativeHidFilters`
+      );
+    }
+    const backend = resolveNativeHidBackend();
+    if (!backend) {
+      throw new Error('Native HID bridge is unavailable in the current environment');
+    }
+    return backend;
+  };
+
+  const nativeHid = {
+    isAvailable() {
+      return Boolean(
+        permissions.has('nativeHid') &&
+          approvedNativeHidFilters.length > 0 &&
+          resolveNativeHidBackend()
+      );
+    },
+    async enumerate(filters) {
+      const backend = assertNativeHidReady();
+      const res = await backend.enumerate({
+        extensionId: resolvedId,
+        filters: Array.isArray(filters) && filters.length > 0 ? filters : approvedNativeHidFilters,
+      });
+      if (!res?.ok) {
+        throw new Error(res?.error || 'Native HID enumerate failed');
+      }
+      return Array.isArray(res.devices) ? res.devices : [];
+    },
+    async sendFeatureReport(devicePath, reportId = 0, data = []) {
+      const backend = assertNativeHidReady();
+      const res = await backend.sendFeature({
+        extensionId: resolvedId,
+        path: String(devicePath || ''),
+        reportId: Number(reportId) || 0,
+        bytes: toByteArray(data),
+      });
+      if (!res?.ok) {
+        throw new Error(res?.error || 'Native HID sendFeatureReport failed');
+      }
+      return res;
+    },
+    async getFeatureReport(devicePath, reportId = 0, length = null) {
+      const backend = assertNativeHidReady();
+      const res = await backend.getFeature({
+        extensionId: resolvedId,
+        path: String(devicePath || ''),
+        reportId: Number(reportId) || 0,
+        length: length != null ? Number(length) : null,
+      });
+      if (!res?.ok) {
+        throw new Error(res?.error || 'Native HID getFeatureReport failed');
+      }
+      return new Uint8Array(Array.isArray(res.bytes) ? res.bytes : []);
+    },
+    async exchangeFeatureReport(devicePath, reportId = 0, data = [], delayMs = 10) {
+      const backend = assertNativeHidReady();
+      const res = await backend.exchangeFeature({
+        extensionId: resolvedId,
+        path: String(devicePath || ''),
+        reportId: Number(reportId) || 0,
+        bytes: toByteArray(data),
+        delayMs: Math.max(0, Math.min(150, Number(delayMs) || 0)),
+      });
+      if (!res?.ok) {
+        throw new Error(res?.error || 'Native HID exchangeFeatureReport failed');
+      }
+      return new Uint8Array(Array.isArray(res.bytes) ? res.bytes : []);
+    },
+    async sendOutputReport(devicePath, reportId = 0, data = [], timeoutMs = 500) {
+      const backend = assertNativeHidReady();
+      const res = await backend.sendOutput({
+        extensionId: resolvedId,
+        path: String(devicePath || ''),
+        reportId: Number(reportId) || 0,
+        bytes: toByteArray(data),
+        timeoutMs: Math.max(50, Math.min(1200, Number(timeoutMs) || 500)),
+      });
+      if (!res?.ok) {
+        throw new Error(res?.error || 'Native HID sendOutputReport failed');
+      }
+      return res;
+    },
+    async readInputReport(devicePath, timeoutMs = 500) {
+      const backend = assertNativeHidReady();
+      const res = await backend.readInput({
+        extensionId: resolvedId,
+        path: String(devicePath || ''),
+        timeoutMs: Math.max(50, Math.min(1200, Number(timeoutMs) || 500)),
+      });
+      if (!res?.ok) {
+        throw new Error(res?.error || 'Native HID readInputReport failed');
+      }
+      return new Uint8Array(Array.isArray(res.bytes) ? res.bytes : []);
+    },
+  };
+
   return {
     extensionId: resolvedId,
     requirePerm,
@@ -470,6 +612,7 @@ export function createHostServices(extensionId, manifest, runtimeDeps = {}) {
     capabilities,
     navigation,
     windowWatcher,
+    nativeHid,
   };
 }
 

@@ -544,6 +544,112 @@ export const LAYOUT_75 = [
 // 75% 铭牌/标准 81 键完全统一对齐黄金标准 LAYOUT_75
 export const LAYOUT_75_BADGE = LAYOUT_75;
 
+// ── 4.1 紧凑 75% 配列 (84 Keys, 16u 全对齐零门牙，兼容 EXXGamma75 Pro 等机型) ──
+export const LAYOUT_75_84 = [
+  // F 区 + PrtSc / Scroll / Ins (16键, 合计 16U)
+  [
+    { id: 'Escape', label: 'Esc', width: 1, x: 0, y: 0, row: 0, col: 0 },
+    { id: 'F1', label: 'F1', width: 1, x: 1, y: 0, row: 0, col: 1 },
+    { id: 'F2', label: 'F2', width: 1, x: 2, y: 0, row: 0, col: 2 },
+    { id: 'F3', label: 'F3', width: 1, x: 3, y: 0, row: 0, col: 3 },
+    { id: 'F4', label: 'F4', width: 1, x: 4, y: 0, row: 0, col: 4 },
+    { id: 'F5', label: 'F5', width: 1, x: 5, y: 0, row: 0, col: 5 },
+    { id: 'F6', label: 'F6', width: 1, x: 6, y: 0, row: 0, col: 6 },
+    { id: 'F7', label: 'F7', width: 1, x: 7, y: 0, row: 0, col: 7 },
+    { id: 'F8', label: 'F8', width: 1, x: 8, y: 0, row: 0, col: 8 },
+    { id: 'F9', label: 'F9', width: 1, x: 9, y: 0, row: 0, col: 9 },
+    { id: 'F10', label: 'F10', width: 1, x: 10, y: 0, row: 0, col: 10 },
+    { id: 'F11', label: 'F11', width: 1, x: 11, y: 0, row: 0, col: 11 },
+    { id: 'F12', label: 'F12', width: 1, x: 12, y: 0, row: 0, col: 12 },
+    { id: 'PrintScreen', label: 'PrtScr', width: 1, x: 13, y: 0, row: 0, col: 13, isNav: true },
+    { id: 'ScrollLock', label: 'Scroll', width: 1, x: 14, y: 0, row: 0, col: 14, isNav: true },
+    { id: 'Insert', label: 'Insert', width: 1, x: 15, y: 0, row: 0, col: 15, isNav: true },
+  ],
+  // 数字行 + Home (15键, 合计 16U)
+  [
+    { id: 'Backquote', label: '`', sub: '~', width: 1, x: 0, y: 1, row: 1, col: 0 },
+    { id: 'Digit1', label: '1', sub: '!', width: 1, x: 1, y: 1, row: 1, col: 1 },
+    { id: 'Digit2', label: '2', sub: '@', width: 1, x: 2, y: 1, row: 1, col: 2 },
+    { id: 'Digit3', label: '3', sub: '#', width: 1, x: 3, y: 1, row: 1, col: 3 },
+    { id: 'Digit4', label: '4', sub: '$', width: 1, x: 4, y: 1, row: 1, col: 4 },
+    { id: 'Digit5', label: '5', sub: '%', width: 1, x: 5, y: 1, row: 1, col: 5 },
+    { id: 'Digit6', label: '6', sub: '^', width: 1, x: 6, y: 1, row: 1, col: 6 },
+    { id: 'Digit7', label: '7', sub: '&', width: 1, x: 7, y: 1, row: 1, col: 7 },
+    { id: 'Digit8', label: '8', sub: '*', width: 1, x: 8, y: 1, row: 1, col: 8 },
+    { id: 'Digit9', label: '9', sub: '(', width: 1, x: 9, y: 1, row: 1, col: 9 },
+    { id: 'Digit0', label: '0', sub: ')', width: 1, x: 10, y: 1, row: 1, col: 10 },
+    { id: 'Minus', label: '-', sub: '_', width: 1, x: 11, y: 1, row: 1, col: 11 },
+    { id: 'Equal', label: '=', sub: '+', width: 1, x: 12, y: 1, row: 1, col: 12 },
+    { id: 'Backspace', label: 'Backspace', width: 2, x: 13, y: 1, row: 1, col: 13 },
+    { id: 'Home', label: 'Home', width: 1, x: 15, y: 1, row: 1, col: 14, isNav: true },
+  ],
+  // Tab 行 + Delete (15键, 合计 16U)
+  [
+    { id: 'Tab', label: 'Tab', width: 1.5, x: 0, y: 2, row: 2, col: 0 },
+    { id: 'KeyQ', label: 'Q', width: 1, x: 1.5, y: 2, row: 2, col: 1 },
+    { id: 'KeyW', label: 'W', width: 1, x: 2.5, y: 2, row: 2, col: 2 },
+    { id: 'KeyE', label: 'E', width: 1, x: 3.5, y: 2, row: 2, col: 3 },
+    { id: 'KeyR', label: 'R', width: 1, x: 4.5, y: 2, row: 2, col: 4 },
+    { id: 'KeyT', label: 'T', width: 1, x: 5.5, y: 2, row: 2, col: 5 },
+    { id: 'KeyY', label: 'Y', width: 1, x: 6.5, y: 2, row: 2, col: 6 },
+    { id: 'KeyU', label: 'U', width: 1, x: 7.5, y: 2, row: 2, col: 7 },
+    { id: 'KeyI', label: 'I', width: 1, x: 8.5, y: 2, row: 2, col: 8 },
+    { id: 'KeyO', label: 'O', width: 1, x: 9.5, y: 2, row: 2, col: 9 },
+    { id: 'KeyP', label: 'P', width: 1, x: 10.5, y: 2, row: 2, col: 10 },
+    { id: 'BracketLeft', label: '[', sub: '{', width: 1, x: 11.5, y: 2, row: 2, col: 11 },
+    { id: 'BracketRight', label: ']', sub: '}', width: 1, x: 12.5, y: 2, row: 2, col: 12 },
+    { id: 'Backslash', label: '\\', sub: '|', width: 1.5, x: 13.5, y: 2, row: 2, col: 13 },
+    { id: 'Delete', label: 'Delete', width: 1, x: 15, y: 2, row: 2, col: 14, isNav: true },
+  ],
+  // Caps 行 + PgUp (14键, 合计 16U)
+  [
+    { id: 'CapsLock', label: 'Caps', width: 1.75, x: 0, y: 3, row: 3, col: 0 },
+    { id: 'KeyA', label: 'A', width: 1, x: 1.75, y: 3, row: 3, col: 1 },
+    { id: 'KeyS', label: 'S', width: 1, x: 2.75, y: 3, row: 3, col: 2 },
+    { id: 'KeyD', label: 'D', width: 1, x: 3.75, y: 3, row: 3, col: 3 },
+    { id: 'KeyF', label: 'F', width: 1, x: 4.75, y: 3, row: 3, col: 4 },
+    { id: 'KeyG', label: 'G', width: 1, x: 5.75, y: 3, row: 3, col: 5 },
+    { id: 'KeyH', label: 'H', width: 1, x: 6.75, y: 3, row: 3, col: 6 },
+    { id: 'KeyJ', label: 'J', width: 1, x: 7.75, y: 3, row: 3, col: 7 },
+    { id: 'KeyK', label: 'K', width: 1, x: 8.75, y: 3, row: 3, col: 8 },
+    { id: 'KeyL', label: 'L', width: 1, x: 9.75, y: 3, row: 3, col: 9 },
+    { id: 'Semicolon', label: ';', sub: ':', width: 1, x: 10.75, y: 3, row: 3, col: 10 },
+    { id: 'Quote', label: "'", sub: '"', width: 1, x: 11.75, y: 3, row: 3, col: 11 },
+    { id: 'Enter', label: 'Enter', width: 2.25, x: 12.75, y: 3, row: 3, col: 13 },
+    { id: 'PageUp', label: 'PgUp', width: 1, x: 15, y: 3, row: 3, col: 14, isNav: true },
+  ],
+  // Shift 行 + 上方向 + PgDn (14键, 合计 16U)
+  [
+    { id: 'ShiftLeft', label: 'L-Shift', width: 2.25, x: 0, y: 4, row: 4, col: 0 },
+    { id: 'KeyZ', label: 'Z', width: 1, x: 2.25, y: 4, row: 4, col: 2 },
+    { id: 'KeyX', label: 'X', width: 1, x: 3.25, y: 4, row: 4, col: 3 },
+    { id: 'KeyC', label: 'C', width: 1, x: 4.25, y: 4, row: 4, col: 4 },
+    { id: 'KeyV', label: 'V', width: 1, x: 5.25, y: 4, row: 4, col: 5 },
+    { id: 'KeyB', label: 'B', width: 1, x: 6.25, y: 4, row: 4, col: 6 },
+    { id: 'KeyN', label: 'N', width: 1, x: 7.25, y: 4, row: 4, col: 7 },
+    { id: 'KeyM', label: 'M', width: 1, x: 8.25, y: 4, row: 4, col: 8 },
+    { id: 'Comma', label: ',', sub: '<', width: 1, x: 9.25, y: 4, row: 4, col: 9 },
+    { id: 'Period', label: '.', sub: '>', width: 1, x: 10.25, y: 4, row: 4, col: 10 },
+    { id: 'Slash', label: '/', sub: '?', width: 1, x: 11.25, y: 4, row: 4, col: 11 },
+    { id: 'ShiftRight', label: 'R-Shift', width: 1.75, x: 12.25, y: 4, row: 4, col: 12 },
+    { id: 'ArrowUp', label: '↑', width: 1, x: 14, y: 4, row: 4, col: 13, isArrow: true },
+    { id: 'PageDown', label: 'PgDn', width: 1, x: 15, y: 4, row: 4, col: 14, isNav: true },
+  ],
+  // 底行 (10键, 合计 16U)
+  [
+    { id: 'ControlLeft', label: 'L-Ctrl', width: 1.25, x: 0, y: 5, row: 5, col: 0 },
+    { id: 'MetaLeft', label: 'L-Win', width: 1.25, x: 1.25, y: 5, row: 5, col: 1 },
+    { id: 'AltLeft', label: 'L-Alt', width: 1.25, x: 2.5, y: 5, row: 5, col: 2 },
+    { id: 'Space', label: 'Space', width: 6.25, x: 3.75, y: 5, row: 5, col: 6 },
+    { id: 'AltRight', label: 'R-Alt', width: 1, x: 10, y: 5, row: 5, col: 9 },
+    { id: 'Fn', label: 'Fn1', width: 1, x: 11, y: 5, row: 5, col: 10 },
+    { id: 'ControlRight', label: 'R-Ctrl', width: 1, x: 12, y: 5, row: 5, col: 11 },
+    { id: 'ArrowLeft', label: '←', width: 1, x: 13, y: 5, row: 5, col: 12, isArrow: true },
+    { id: 'ArrowDown', label: '↓', width: 1, x: 14, y: 5, row: 5, col: 13, isArrow: true },
+    { id: 'ArrowRight', label: '→', width: 1, x: 15, y: 5, row: 5, col: 14, isArrow: true },
+  ],
+];
+
 // ── 4.2 田字 80 配列 (84 Keys, 17.5u, 2x2田字导航区 + 全长2.75u右Shift) ──
 export const LAYOUT_80_TIANZI = [
   // F 区 (16键：Esc + F1-F12 + Mode + PrtSc + Pause)
@@ -927,6 +1033,7 @@ export const SUPPORTED_KEYBOARD_LAYOUTS = [
   { id: '68', key: '68', name: '紧凑 68 配列 (68键)', nameEn: 'Compact 68 (68 Keys)', keyCount: 68, layout: LAYOUT_68, widthUnits: 16, heightUnits: 5 },
   { id: '75', key: '75', name: '75% 主流标准配列 (81键)', nameEn: '75% Standard (81 Keys)', keyCount: 81, layout: LAYOUT_75, widthUnits: 16, heightUnits: 6.15 },
   { id: '75_badge', key: '75_badge', name: '75% 铭牌隔离版 (81键)', nameEn: '75% Badge Blocker (81 Keys)', keyCount: 81, layout: LAYOUT_75_BADGE, widthUnits: 16, heightUnits: 6.15 },
+  { id: '75_84', key: '75_84', name: '75% 紧凑配列 (84键)', nameEn: '75% Compact (84 Keys)', keyCount: 84, layout: LAYOUT_75_84, widthUnits: 16, heightUnits: 6 },
   { id: '80_tianzi', key: '80_tianzi', name: '田字 80 紧凑版 (84键)', nameEn: '80% Compact (84 Keys)', keyCount: 84, layout: LAYOUT_80_TIANZI, widthUnits: 17.5, heightUnits: 6.15 },
   { id: '87', key: '87', name: '87 键 TKL 配列 (87键)', nameEn: '87-Key TKL (87 Keys)', keyCount: 87, layout: LAYOUT_87, widthUnits: 18.5, heightUnits: 6.15 },
   { id: '98', key: '98', name: '98 紧凑小键盘 (95键)', nameEn: '98-Key Compact (95 Keys)', keyCount: 95, layout: LAYOUT_98, widthUnits: 19.3, heightUnits: 6.3 },
@@ -952,6 +1059,7 @@ export function getLayoutBounds(layout) {
 }
 
 export function getLayoutDisplayName(layout, isEn = false) {
+  if (layout === LAYOUT_75_84) return isEn ? '75% Compact (84 Keys)' : '75% 紧凑配列 (84键)';
   const count = getKeyCountForLayout(layout);
   if (isEn) {
     if (count === 61 || count === 60) return '60% Classic (61 Keys)';
@@ -989,6 +1097,7 @@ export function getLayoutByKey(key) {
   if (kStr === '66') return LAYOUT_66;
   if (kStr === '65' || kStr === '67' || kStr.includes('blocker')) return LAYOUT_65_BLOCKER;
   if (kStr === '68') return LAYOUT_68;
+  if (kStr === '75_84' || kStr === '75_compact' || kStr.includes('gamma75')) return LAYOUT_75_84;
   if (kStr === '75_badge' || kStr === '81' || kStr.includes('badge')) return LAYOUT_75_BADGE;
   if (kStr === '75' || kStr === '82') return LAYOUT_75;
   if (kStr === '80' || kStr === '80_tianzi' || kStr === '84' || kStr.includes('tianzi')) return LAYOUT_80_TIANZI;
@@ -1075,7 +1184,20 @@ export function resolveLayoutForProfile(profile) {
   if (keyCount === 67) return LAYOUT_65_BLOCKER;
   if (keyCount === 68 || (keyCount >= 69 && keyCount <= 71)) return LAYOUT_68;
   if (keyCount === 81 || keyCount === 82) return LAYOUT_75;
-  if (keyCount === 83 || keyCount === 84) return LAYOUT_80_TIANZI;
+  if (keyCount === 83 || keyCount === 84) {
+    const rowCounts = getMatrixRowCounts(profile);
+    if (
+      (Array.isArray(rowCounts) && rowCounts.join(',') === '16,15,15,14,14,10') ||
+      lKey === '75_84' ||
+      lKey === '75_compact' ||
+      mName.includes('EXXGAMMA') ||
+      mName.includes('GAMMA75') ||
+      (mName.includes('75') && !mName.includes('TIANZI'))
+    ) {
+      return LAYOUT_75_84;
+    }
+    return LAYOUT_80_TIANZI;
+  }
   if (keyCount >= 87 && keyCount <= 89) return LAYOUT_87;
   if (keyCount >= 95 && keyCount <= 100) return LAYOUT_98;
   if (keyCount >= 104) return LAYOUT_104;

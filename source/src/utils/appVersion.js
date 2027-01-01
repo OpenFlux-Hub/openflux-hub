@@ -1,9 +1,9 @@
 // 纯 ESM 版本与构建时间码比较工具 (不依赖浏览器/Electron，供 updaterService / App / Node 单元测试共用)
 
-export const FALLBACK_APP_VERSION = '1.3.1';
-export const FALLBACK_BUILD_TIMECODE = '26.12.31';
-export const FALLBACK_BETA_VERSION = 'beta0.26.12.31';
-export const FALLBACK_BETA_TIMECODE = '26.12.31';
+export const FALLBACK_APP_VERSION = '1.3.2';
+export const FALLBACK_BUILD_TIMECODE = '27.01.01';
+export const FALLBACK_BETA_VERSION = 'beta0.27.01.01';
+export const FALLBACK_BETA_TIMECODE = '27.01.01';
 
 // 计算当前日期的默认 Beta 版本号格式：beta0.YY.MM.DD
 export function getFormattedBetaVersion(date = new Date()) {
@@ -106,11 +106,52 @@ export function compareAppVersions(cloudVer, localVer, channel = 'release', clou
   if (channel === 'beta') {
     // 场景 A：本地当前运行的是【正式稳定版】
     if (!isLocalBeta) {
+      if (!isCloudBeta) {
+        // 云端 Beta 清单指向非 beta0.* 版本（例如占位指向正式版）：仅严格更高版本或同版更新构建码才允许更新
+        const semverDiff = compareSemver(sCloud, sLocal);
+        if (semverDiff > 0) {
+          return {
+            hasUpdate: true,
+            cloudTimeCode: formatTimeCode(cloudTimeNum),
+            localTimeCode: formatTimeCode(localTimeNum),
+            isBetaUpgradeFromOfficial: true,
+          };
+        }
+        if (semverDiff === 0 && cloudTimeNum > localTimeNum) {
+          return {
+            hasUpdate: true,
+            isHotfix: true,
+            cloudTimeCode: formatTimeCode(cloudTimeNum),
+            localTimeCode: formatTimeCode(localTimeNum),
+            isBetaUpgradeFromOfficial: true,
+          };
+        }
+        return {
+          hasUpdate: false,
+          isBlockedByNewerOfficial: true,
+          reason: 'no_newer_beta',
+          blockReason: '当前已是最新，暂无更新的 Beta 测试版',
+          cloudTimeCode: formatTimeCode(cloudTimeNum),
+          localTimeCode: formatTimeCode(localTimeNum),
+        };
+      }
+
+      // 云端是 beta0.* 版本：仅当 Beta 构建时间码严格大于本地正式版时间码时才提示升级到 Beta
+      if (cloudTimeNum > localTimeNum) {
+        return {
+          hasUpdate: true,
+          cloudTimeCode: formatTimeCode(cloudTimeNum),
+          localTimeCode: formatTimeCode(localTimeNum),
+          isBetaUpgradeFromOfficial: true,
+        };
+      }
       return {
-        hasUpdate: true,
+        hasUpdate: false,
+        isBlockedByNewerOfficial: true,
+        reason: 'no_newer_beta',
+        blockReason: '当前已是最新，暂无更新的 Beta 测试版',
         cloudTimeCode: formatTimeCode(cloudTimeNum),
         localTimeCode: formatTimeCode(localTimeNum),
-        isBetaUpgradeFromOfficial: true,
       };
     }
 
