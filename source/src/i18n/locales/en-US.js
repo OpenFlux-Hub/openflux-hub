@@ -310,6 +310,7 @@ const __loc = {
     applyDbBtn: 'Apply Hot-update',
     installAppBtn: 'Install Update Now',
     browserDownloadBtn: 'Download via Browser',
+    openCnbReleases: 'Open Releases Page (CNB)',
     openReleasesBtn: 'Open Releases Page (GitHub)',
     offlineImport: 'Import Offline Database Package',
     
@@ -372,6 +373,7 @@ const __loc = {
     sponsorsComingSoon: 'Channel in preparation',
     sponsorsNotice: 'Sponsorship channels are being configured. Sponsor acknowledgments will be listed here.\nHeartfelt thanks to every geek and player supporting the OpenFlux Hub project!',
     devAndContact: 'Developer & Contact',
+    officialWebsite: 'Official Website',
     contactEmail: 'Contact Email',
     faqTitle: 'Frequently Asked Questions',
     openSourceNotice: 'Open-Source Notice',

@@ -740,6 +740,7 @@ function createWindow() {
   };
 
   let dynamicExtensionHidFilters = [];
+  const nativeHidPolicyByExtension = new Map();
   let pendingHidSelectIntent = null;
   const isForbiddenSystemInputCollection = (c) =>
     c && c.usagePage === 0x0001 && (c.usage === 0x0002 || c.usage === 0x0006);
@@ -1084,6 +1085,55 @@ function createWindow() {
       : [];
     dynamicExtensionHidFilters = safeList;
     return { success: true, count: safeList.length };
+  });
+
+  const sanitizeExactNativeHidFilter = (f) => {
+    if (!f || typeof f !== 'object') return null;
+    const vid = Number(f.vendorId);
+    const pid = Number(f.productId);
+    if (!Number.isInteger(vid) || vid <= 0 || vid > 0xffff) return null;
+    if (!Number.isInteger(pid) || pid <= 0 || pid > 0xffff) return null;
+    const clean = { vendorId: vid, productId: pid };
+    if (f.usagePage != null) {
+      const up = Number(f.usagePage);
+      if (!Number.isInteger(up) || up < 0 || up > 0xffff) return null;
+      clean.usagePage = up;
+    }
+    if (f.usage != null) {
+      const u = Number(f.usage);
+      if (!Number.isInteger(u) || u < 0 || u > 0xffff) return null;
+      clean.usage = u;
+    }
+    if (f.interfaceNumber != null) {
+      const mi = Number(f.interfaceNumber);
+      if (!Number.isInteger(mi) || mi < 0 || mi > 255) return null;
+      clean.interfaceNumber = mi;
+    }
+    return clean;
+  };
+
+  globalThis.__openfluxGetNativeHidPolicy = (extensionId) => {
+    if (typeof extensionId !== 'string' || !extensionId.trim()) return null;
+    const list = nativeHidPolicyByExtension.get(extensionId.trim());
+    return Array.isArray(list) && list.length > 0 ? list : null;
+  };
+
+  globalThis.__openfluxSanitizeNativeHidFilter = sanitizeExactNativeHidFilter;
+
+  ipcMain.handle('ext:sync-native-hid-policies', async (_event, policies = []) => {
+    nativeHidPolicyByExtension.clear();
+    if (Array.isArray(policies)) {
+      for (const entry of policies) {
+        if (!entry || typeof entry.extensionId !== 'string' || !entry.extensionId.trim()) continue;
+        const cleanFilters = (Array.isArray(entry.nativeHidFilters) ? entry.nativeHidFilters : [])
+          .map(sanitizeExactNativeHidFilter)
+          .filter(Boolean);
+        if (cleanFilters.length > 0) {
+          nativeHidPolicyByExtension.set(entry.extensionId.trim(), cleanFilters);
+        }
+      }
+    }
+    return { success: true, count: nativeHidPolicyByExtension.size };
   });
 
   // ===================== 后台深度省资源优化（隐藏/最小化暂停 GPU 与回收工作集内存） =====================
@@ -2888,6 +2938,119 @@ function registerNativeDaemonIpc() {
   });
   ipcMain.handle('native-daemon:battery-update', async (_event, devices) => nativeDaemonManager.updateBatterySnapshot(Array.isArray(devices) ? devices : []));
   ipcMain.handle('native-daemon:battery-snapshot', async () => nativeDaemonManager.getBatterySnapshot());
+
+  const resolveApprovedNativeHidFilters = (extensionId) => {
+    if (typeof globalThis.__openfluxGetNativeHidPolicy !== 'function') return null;
+    return globalThis.__openfluxGetNativeHidPolicy(extensionId);
+  };
+
+  const intersectNativeHidFilters = (requested, allowed) => {
+    if (!Array.isArray(requested) || requested.length === 0) return allowed;
+    const sanitize = globalThis.__openfluxSanitizeNativeHidFilter;
+    const out = [];
+    for (const raw of requested) {
+      const f = typeof sanitize === 'function' ? sanitize(raw) : null;
+      if (!f) continue;
+      const permitted = allowed.some(
+        (a) =>
+          a.vendorId === f.vendorId &&
+          a.productId === f.productId &&
+          (a.usagePage === undefined || f.usagePage === a.usagePage) &&
+          (a.usage === undefined || f.usage === a.usage) &&
+          (a.interfaceNumber === undefined || f.interfaceNumber === a.interfaceNumber)
+      );
+      if (permitted) out.push(f);
+    }
+    return out;
+  };
+
+  const ensureByteArray = (input) => {
+    if (Array.isArray(input)) {
+      return input.slice(0, 4096).map((v) => Math.max(0, Math.min(255, Number(v) & 0xff)));
+    }
+    if (input instanceof Uint8Array) {
+      return Array.from(input.slice(0, 4096));
+    }
+    return [];
+  };
+
+  ipcMain.handle('native-hid:enumerate', async (_event, payload = {}) => {
+    const allowed = resolveApprovedNativeHidFilters(payload.extensionId);
+    if (!allowed) {
+      return { ok: false, devices: [], error: 'Extension lacks approved nativeHid VID:PID policy' };
+    }
+    const targetFilters = intersectNativeHidFilters(payload.filters, allowed);
+    if (targetFilters.length === 0) {
+      return { ok: false, devices: [], error: 'Requested nativeHid filter is outside approved policy' };
+    }
+    return nativeDaemonManager.hidEnumerate({ filters: targetFilters });
+  });
+
+  ipcMain.handle('native-hid:send-feature', async (_event, payload = {}) => {
+    const allowed = resolveApprovedNativeHidFilters(payload.extensionId);
+    if (!allowed) {
+      return { ok: false, error: 'Extension lacks approved nativeHid VID:PID policy' };
+    }
+    return nativeDaemonManager.hidSendFeatureReport({
+      path: payload.path,
+      reportId: Number(payload.reportId) || 0,
+      bytes: ensureByteArray(payload.bytes),
+      allowedFilters: allowed,
+    });
+  });
+
+  ipcMain.handle('native-hid:get-feature', async (_event, payload = {}) => {
+    const allowed = resolveApprovedNativeHidFilters(payload.extensionId);
+    if (!allowed) {
+      return { ok: false, error: 'Extension lacks approved nativeHid VID:PID policy' };
+    }
+    return nativeDaemonManager.hidGetFeatureReport({
+      path: payload.path,
+      reportId: Number(payload.reportId) || 0,
+      length: payload.length != null ? Number(payload.length) : null,
+      allowedFilters: allowed,
+    });
+  });
+
+  ipcMain.handle('native-hid:exchange-feature', async (_event, payload = {}) => {
+    const allowed = resolveApprovedNativeHidFilters(payload.extensionId);
+    if (!allowed) {
+      return { ok: false, error: 'Extension lacks approved nativeHid VID:PID policy' };
+    }
+    return nativeDaemonManager.hidExchangeFeatureReport({
+      path: payload.path,
+      reportId: Number(payload.reportId) || 0,
+      bytes: ensureByteArray(payload.bytes),
+      delayMs: payload.delayMs != null ? Number(payload.delayMs) : 10,
+      allowedFilters: allowed,
+    });
+  });
+
+  ipcMain.handle('native-hid:send-output', async (_event, payload = {}) => {
+    const allowed = resolveApprovedNativeHidFilters(payload.extensionId);
+    if (!allowed) {
+      return { ok: false, error: 'Extension lacks approved nativeHid VID:PID policy' };
+    }
+    return nativeDaemonManager.hidSendOutputReport({
+      path: payload.path,
+      reportId: Number(payload.reportId) || 0,
+      bytes: ensureByteArray(payload.bytes),
+      timeoutMs: payload.timeoutMs != null ? Number(payload.timeoutMs) : 500,
+      allowedFilters: allowed,
+    });
+  });
+
+  ipcMain.handle('native-hid:read-input', async (_event, payload = {}) => {
+    const allowed = resolveApprovedNativeHidFilters(payload.extensionId);
+    if (!allowed) {
+      return { ok: false, error: 'Extension lacks approved nativeHid VID:PID policy' };
+    }
+    return nativeDaemonManager.hidReadInputReport({
+      path: payload.path,
+      timeoutMs: payload.timeoutMs != null ? Number(payload.timeoutMs) : 500,
+      allowedFilters: allowed,
+    });
+  });
   const rgbNetworkManager = createRgbNetworkManager();
   globalThis.__openfluxRgbNetworkManager = rgbNetworkManager;
   ipcMain.handle('rgb-network:send-frame', async (_event, payload) => rgbNetworkManager.sendFrame(payload || {}));

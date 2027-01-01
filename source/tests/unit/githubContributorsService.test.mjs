@@ -1,13 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import {
+  CLOUD_CONTRIBUTORS_API_URL,
   aggregateOrgContributors,
   fetchGithubContributors,
   getCachedContributors,
+  normalizeCloudContributorsPayload,
   normalizeGithubContributors,
+  optimizeGithubAvatarUrl,
   resetContributorsSessionValidation,
+  sanitizeContributorHtmlUrl,
 } from '../../src/services/githubContributorsService.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function installMemoryLocalStorage() {
   const store = new Map();
@@ -72,6 +82,7 @@ test('fetchGithubContributors aggregates org repos, persists org ETag, and reval
   const calls = [];
   const firstResult = await fetchGithubContributors({
     bypassCooldown: true,
+    cloudApiUrl: '',
     fetchImpl: async (url, init) => {
       calls.push({ url, headers: init.headers });
       if (url.includes('/orgs/OpenFlux-Hub/repos')) {
@@ -126,6 +137,7 @@ test('fetchGithubContributors aggregates org repos, persists org ETag, and reval
   calls.length = 0;
   const secondResult = await fetchGithubContributors({
     bypassCooldown: true,
+    cloudApiUrl: '',
     fetchImpl: async (url, init) => {
       calls.push({ url, headers: init.headers });
       return { ok: false, status: 304, headers: { get: () => null } };
@@ -147,6 +159,7 @@ test('fetchGithubContributors trips rate-limit circuit breaker and degrades grac
   const rateLimitedEmpty = await fetchGithubContributors({
     forceRefresh: true,
     bypassCooldown: true,
+    cloudApiUrl: '',
     fetchImpl: async () => ({ ok: false, status: 403, headers: { get: () => null } }),
   });
   assert.equal(rateLimitedEmpty.status, 'rate_limited');
@@ -158,6 +171,7 @@ test('fetchGithubContributors trips rate-limit circuit breaker and degrades grac
   const partialRateLimit = await fetchGithubContributors({
     forceRefresh: true,
     bypassCooldown: true,
+    cloudApiUrl: '',
     fetchImpl: async (url) => {
       if (url.includes('/orgs/OpenFlux-Hub/repos')) {
         return { ok: true, status: 200, headers: { get: () => null }, json: async () => repos };
@@ -175,6 +189,7 @@ test('fetchGithubContributors trips rate-limit circuit breaker and degrades grac
   await fetchGithubContributors({
     forceRefresh: true,
     bypassCooldown: true,
+    cloudApiUrl: '',
     fetchImpl: async (url) => {
       if (url.includes('/orgs/OpenFlux-Hub/repos')) {
         return { ok: true, status: 200, headers: { get: () => '"v3"' }, json: async () => [{ name: 'openflux-hub', fork: false, size: 10 }] };
@@ -192,4 +207,125 @@ test('fetchGithubContributors trips rate-limit circuit breaker and degrades grac
   });
   assert.equal(cachedAfterErr.status, 'cached');
   assert.equal(cachedAfterErr.contributors[0].login, 'Kutaze');
+});
+
+test('fetchGithubContributors prefers Cloudflare Workers endpoint in 1 request, validates URLs, and falls back to GitHub API and cache', async () => {
+  installMemoryLocalStorage();
+  resetContributorsSessionValidation();
+
+  // 头像代理 URL 与个人主页 URL 白名单校验
+  assert.equal(
+    optimizeGithubAvatarUrl('https://api.openflux.work/v1/contributors/avatar/347344715'),
+    'https://api.openflux.work/v1/contributors/avatar/347344715'
+  );
+  assert.equal(
+    optimizeGithubAvatarUrl('https://avatars.githubusercontent.com/u/347344715?v=4'),
+    'https://avatars.githubusercontent.com/u/347344715?v=4&s=80'
+  );
+  assert.equal(optimizeGithubAvatarUrl('https://evil.example.com/avatar.png'), '');
+  assert.equal(optimizeGithubAvatarUrl('https://api.openflux.work/api/admin'), '');
+  assert.equal(sanitizeContributorHtmlUrl('https://github.com/onekuta', 'onekuta'), 'https://github.com/onekuta');
+  assert.equal(sanitizeContributorHtmlUrl('https://evil.example.com/onekuta', 'onekuta'), 'https://github.com/onekuta');
+
+  // 1. 首选命中 Cloudflare Workers 接口，仅发起 1 次请求
+  const calls = [];
+  const cloudResult = await fetchGithubContributors({
+    bypassCooldown: true,
+    fetchImpl: async (url) => {
+      calls.push(url);
+      assert.equal(url, CLOUD_CONTRIBUTORS_API_URL);
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({
+          schemaVersion: 2,
+          org: 'OpenFlux-Hub',
+          scope: 'org',
+          repoCount: 11,
+          updatedAt: '2026-12-31T13:28:49.162Z',
+          contributors: [
+            {
+              id: '372259642',
+              login: 'estrellakuta',
+              avatarUrl: 'https://api.openflux.work/v1/contributors/avatar/372259642',
+              htmlUrl: 'https://github.com/estrellakuta',
+              contributions: 114,
+              repoCount: 11,
+              repos: ['openflux-hub'],
+            },
+            {
+              id: '347344715',
+              login: 'onekuta',
+              avatarUrl: 'https://api.openflux.work/v1/contributors/avatar/347344715',
+              htmlUrl: 'https://github.com/onekuta',
+              contributions: 12,
+              repoCount: 1,
+              repos: ['openflux-hub'],
+            },
+          ],
+        }),
+      };
+    },
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(cloudResult.status, 'live');
+  assert.equal(cloudResult.repoCount, 11);
+  assert.equal(cloudResult.totalCount, 2);
+  assert.equal(cloudResult.contributors[0].avatarUrl, 'https://api.openflux.work/v1/contributors/avatar/372259642');
+  assert.equal(cloudResult.contributors[1].htmlUrl, 'https://github.com/onekuta');
+
+  // 2. 空列表应回退 GitHub API
+  assert.equal(normalizeCloudContributorsPayload({ contributors: [] }), null);
+  resetContributorsSessionValidation();
+  const fallbackCalls = [];
+  const fallbackRes = await fetchGithubContributors({
+    bypassCooldown: true,
+    fetchImpl: async (url) => {
+      fallbackCalls.push(url);
+      if (url === CLOUD_CONTRIBUTORS_API_URL) {
+        return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({ contributors: [] }) };
+      }
+      if (url.includes('/orgs/OpenFlux-Hub/repos')) {
+        return { ok: true, status: 200, headers: { get: () => null }, json: async () => [{ name: 'openflux-hub', fork: false, size: 10 }] };
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => [{ id: 347344715, login: 'onekuta', type: 'User', contributions: 15 }],
+      };
+    },
+  });
+  assert.equal(fallbackCalls[0], CLOUD_CONTRIBUTORS_API_URL);
+  assert.ok(fallbackCalls.some((u) => u.includes('api.github.com/orgs/OpenFlux-Hub/repos')));
+  assert.equal(fallbackRes.status, 'live');
+  assert.equal(fallbackRes.contributors[0].login, 'onekuta');
+
+  // 3. 首选与 GitHub API 全部失败时自动回退本地缓存
+  resetContributorsSessionValidation();
+  const cachedRes = await fetchGithubContributors({
+    bypassCooldown: true,
+    fetchImpl: async () => {
+      throw new Error('offline');
+    },
+  });
+  assert.equal(cachedRes.status, 'cached');
+  assert.equal(cachedRes.contributors[0].login, 'onekuta');
+});
+
+test('GlobalSettingsModal sponsors thank-you note, author @onekuta handle, auto-sync contributors, and zero emoji', () => {
+  const modalSrc = fs.readFileSync(
+    path.resolve(__dirname, '../../src/components/GlobalSettingsModal.jsx'),
+    'utf8'
+  );
+  assert.match(modalSrc, /data-testid="sponsors-thank-you"/);
+  assert.match(modalSrc, /感谢每一份支持，OpenFlux Hub 因你们而更好/);
+  assert.match(modalSrc, /https:\/\/github\.com\/onekuta/);
+  assert.match(modalSrc, /@onekuta/);
+  assert.match(modalSrc, /Kutaze/);
+  assert.doesNotMatch(modalSrc, /刷新 GitHub 贡献者列表/);
+  assert.match(modalSrc, /contributorsFeed\.contributors\.length <= 6/);
+  assert.match(modalSrc, /@\$\{c\.login\} · \$\{c\.contributions\} 次提交 · \$\{c\.repoCount\} 仓/);
 });

@@ -70,6 +70,9 @@
   - 已在 `source/native/openflux-daemon/src/lighting.rs` 落地声明式灯效合成器与仅绑定 `127.0.0.1` 的 OpenRGB SDK v3 TCP 客户端；窗口进入托盘深度休眠时自动由守护进程接管，唤醒窗口立即归还渲染层。
 - [x] **Phase 5：无线外设电量缓存与低电监控保活**
   - 已在 `source/native/openflux-daemon/src/battery.rs` 落地真实电量原子落盘缓存、15 分钟冷却与 +5% 滞回低电告警，并接入 `trayBatteryService.js` 启动秒读回填。
+- [x] **Phase 5.5：受控原生 HID 通信代理（`src/hid.rs` · `host.nativeHid`）**
+  - 零新增 Cargo 依赖，通过动态加载 `hid.dll` / `setupapi.dll` / `kernel32.dll` 提供用户态 `hid.enumerate`、`hid.send_feature_report`、`hid.get_feature_report`、`hid.exchange_feature_report`、`hid.send_output_report` 与 `hid.read_input_report`（零 WinUSB、零内核驱动、零 USB SN 采集）。
+  - 强制精确 `vendorId + productId` 策略校验；系统键鼠集合（`0x0001:0x0002`/`0x0004`/`0x0005`/`0x0006`）仅允许 `dwDesiredAccess = 0` Feature Report 收发，物理级硬拒绝 `ReadFile` / `WriteFile`；仅厂商私有页（`>= 0xFF00` 或 `0x0001:0x0000`）允许带 `<= 1200ms` 超时熔断的 Overlapped 读写。
 - [ ] **Phase 6：UI 壳层解耦红利（可选）**
   - 核心能力全部下沉后，可按需评估更轻量桌面壳层（如 WebView2 体系），React 界面层零重写。
 

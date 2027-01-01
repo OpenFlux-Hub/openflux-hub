@@ -450,6 +450,151 @@ function createNativeDaemonManager(options = {}) {
     }
   };
 
+  // Per-path serial queue for controlled native HID operations (prevents interleaved SetFeature/GetFeature)
+  const hidQueues = new Map();
+  const runHidSerial = (key, fn) => {
+    const queueKey = String(key || '__default__').toLowerCase();
+    const prev = hidQueues.get(queueKey) || Promise.resolve();
+    const next = prev.catch(() => {}).then(fn);
+    const tail = next.finally(() => {
+      if (hidQueues.get(queueKey) === tail) {
+        hidQueues.delete(queueKey);
+      }
+    });
+    hidQueues.set(queueKey, tail);
+    return next;
+  };
+
+  const clampHidTimeout = (ms, fallback = 1200) => {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n <= 0) return fallback;
+    return Math.max(50, Math.min(1200, Math.round(n)));
+  };
+
+  const hidEnumerate = async ({ filters = [] } = {}) => {
+    if (!isAvailable()) {
+      return { ok: false, available: false, devices: [], error: 'openflux-daemon.exe 未打包' };
+    }
+    try {
+      const data = await request('hid.enumerate', { filters }, 2500);
+      return {
+        ok: true,
+        available: true,
+        devices: Array.isArray(data?.devices) ? data.devices : [],
+      };
+    } catch (err) {
+      return { ok: false, available: true, devices: [], error: err?.message || String(err) };
+    }
+  };
+
+  const hidSendFeatureReport = async ({ path: devPath, reportId = 0, bytes = [], allowedFilters = [] } = {}) => {
+    if (!isAvailable()) {
+      return { ok: false, available: false, error: 'openflux-daemon.exe 未打包' };
+    }
+    return runHidSerial(devPath, async () => {
+      try {
+        const data = await request(
+          'hid.send_feature_report',
+          { path: devPath, reportId: Number(reportId) || 0, bytes, allowedFilters },
+          1200
+        );
+        return { ok: true, available: true, ...(data || {}) };
+      } catch (err) {
+        return { ok: false, available: true, error: err?.message || String(err) };
+      }
+    });
+  };
+
+  const hidGetFeatureReport = async ({ path: devPath, reportId = 0, length = null, allowedFilters = [] } = {}) => {
+    if (!isAvailable()) {
+      return { ok: false, available: false, error: 'openflux-daemon.exe 未打包' };
+    }
+    return runHidSerial(devPath, async () => {
+      try {
+        const payload = { path: devPath, reportId: Number(reportId) || 0, allowedFilters };
+        if (Number.isInteger(length) && length > 0) payload.length = length;
+        const data = await request('hid.get_feature_report', payload, 1200);
+        return { ok: true, available: true, ...(data || {}) };
+      } catch (err) {
+        return { ok: false, available: true, error: err?.message || String(err) };
+      }
+    });
+  };
+
+  const hidExchangeFeatureReport = async ({
+    path: devPath,
+    reportId = 0,
+    bytes = [],
+    delayMs = 10,
+    allowedFilters = [],
+  } = {}) => {
+    if (!isAvailable()) {
+      return { ok: false, available: false, error: 'openflux-daemon.exe 未打包' };
+    }
+    return runHidSerial(devPath, async () => {
+      try {
+        const data = await request(
+          'hid.exchange_feature_report',
+          {
+            path: devPath,
+            reportId: Number(reportId) || 0,
+            bytes,
+            delayMs: Math.max(0, Math.min(150, Number(delayMs) || 0)),
+            allowedFilters,
+          },
+          1200
+        );
+        return { ok: true, available: true, ...(data || {}) };
+      } catch (err) {
+        return { ok: false, available: true, error: err?.message || String(err) };
+      }
+    });
+  };
+
+  const hidSendOutputReport = async ({
+    path: devPath,
+    reportId = 0,
+    bytes = [],
+    timeoutMs = 500,
+    allowedFilters = [],
+  } = {}) => {
+    if (!isAvailable()) {
+      return { ok: false, available: false, error: 'openflux-daemon.exe 未打包' };
+    }
+    const safeTimeout = clampHidTimeout(timeoutMs, 500);
+    return runHidSerial(devPath, async () => {
+      try {
+        const data = await request(
+          'hid.send_output_report',
+          { path: devPath, reportId: Number(reportId) || 0, bytes, timeoutMs: safeTimeout, allowedFilters },
+          1200
+        );
+        return { ok: true, available: true, ...(data || {}) };
+      } catch (err) {
+        return { ok: false, available: true, error: err?.message || String(err) };
+      }
+    });
+  };
+
+  const hidReadInputReport = async ({ path: devPath, timeoutMs = 500, allowedFilters = [] } = {}) => {
+    if (!isAvailable()) {
+      return { ok: false, available: false, error: 'openflux-daemon.exe 未打包' };
+    }
+    const safeTimeout = clampHidTimeout(timeoutMs, 500);
+    return runHidSerial(devPath, async () => {
+      try {
+        const data = await request(
+          'hid.read_input_report',
+          { path: devPath, timeoutMs: safeTimeout, allowedFilters },
+          Math.max(safeTimeout + 300, 1200)
+        );
+        return { ok: true, available: true, ...(data || {}) };
+      } catch (err) {
+        return { ok: false, available: true, error: err?.message || String(err) };
+      }
+    });
+  };
+
   const setWindowVisible = (visible) => {
     windowVisible = Boolean(visible);
   };
@@ -503,6 +648,12 @@ function createNativeDaemonManager(options = {}) {
     configureBattery,
     updateBatterySnapshot,
     getBatterySnapshot,
+    hidEnumerate,
+    hidSendFeatureReport,
+    hidGetFeatureReport,
+    hidExchangeFeatureReport,
+    hidSendOutputReport,
+    hidReadInputReport,
     setWindowVisible,
     dispose,
   };

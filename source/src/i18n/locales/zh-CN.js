@@ -310,6 +310,7 @@ const __loc = {
     applyDbBtn: '一键热更数据库',
     installAppBtn: '一键覆盖安装',
     browserDownloadBtn: '浏览器下载',
+    openCnbReleases: '打开发行版下载页 (CNB Releases)',
     openReleasesBtn: '打开发行版下载页 (GitHub Releases)',
     offlineImport: '导入离线适配库包',
     
@@ -372,6 +373,7 @@ const __loc = {
     sponsorsComingSoon: '爱发电渠道筹备中',
     sponsorsNotice: '爱发电赞助渠道正在配置对接中，赞助者名录将在开通后同步上线展示。\n衷心感谢每一位关注与支持 OpenFlux Hub 开源项目的极客玩家！',
     devAndContact: '开发者与联系',
+    officialWebsite: '官方网站',
     contactEmail: '联系邮箱',
     faqTitle: '常见问题解答',
     openSourceNotice: '开源声明',

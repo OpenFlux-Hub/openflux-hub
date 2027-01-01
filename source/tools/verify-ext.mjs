@@ -39,6 +39,7 @@ export const ALLOWED_PERMISSIONS = Object.freeze([
   'webhid',
   'webserial',
   'webbluetooth',
+  'nativeHid',
   'storage',
   'blobStorage',
   'notify',
@@ -887,6 +888,61 @@ function validateHidFilterArray(filters, fieldName, details, warnings) {
   }
 }
 
+function validateNativeHidFilterArray(filters, fieldName, details, warnings) {
+  if (!Array.isArray(filters)) {
+    details.push(`device manifest.${fieldName} must be an array`);
+    return;
+  }
+  for (let i = 0; i < filters.length; i += 1) {
+    const filter = filters[i];
+    const label = `${fieldName}[${i}]`;
+    if (!filter || typeof filter !== 'object' || Array.isArray(filter)) {
+      details.push(`${label} must be a non-null object`);
+      continue;
+    }
+    const presentKeys = Object.keys(filter);
+    if (presentKeys.length === 0) {
+      details.push(`${label} must not be an empty wildcard object {}`);
+      continue;
+    }
+    if (
+      typeof filter.vendorId !== 'number' ||
+      !Number.isInteger(filter.vendorId) ||
+      filter.vendorId <= 0 ||
+      filter.vendorId > 0xffff
+    ) {
+      details.push(`${label}.vendorId must be an exact non-zero integer in 0x0001..0xFFFF`);
+    }
+    if (
+      typeof filter.productId !== 'number' ||
+      !Number.isInteger(filter.productId) ||
+      filter.productId <= 0 ||
+      filter.productId > 0xffff
+    ) {
+      details.push(`${label}.productId must be an exact non-zero integer in 0x0001..0xFFFF`);
+    }
+    for (const optKey of ['usagePage', 'usage']) {
+      if (filter[optKey] !== undefined) {
+        const v = filter[optKey];
+        if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 0xffff) {
+          details.push(`${label}.${optKey} must be an integer in 0x0000..0xFFFF (received: ${String(v)})`);
+        }
+      }
+    }
+    if (filter.interfaceNumber !== undefined) {
+      const mi = filter.interfaceNumber;
+      if (typeof mi !== 'number' || !Number.isInteger(mi) || mi < 0 || mi > 255) {
+        details.push(`${label}.interfaceNumber must be an integer in 0..255 (received: ${String(mi)})`);
+      }
+    }
+    if (isBlockedSystemCollection(filter)) {
+      warnings.push(
+        `${label} targets system input collection 0x0001:0x${filter.usage.toString(16).toUpperCase().padStart(4, '0')}: daemon strictly restricts access to zero-access Feature Reports only (Input capture is hard-blocked)`
+      );
+    }
+  }
+}
+
 function runHidFiltersCheck(manifest, warnings) {
   if (!manifest || manifest.type !== 'device') {
     return {
@@ -899,12 +955,25 @@ function runHidFiltersCheck(manifest, warnings) {
   }
 
   const details = [];
-  const { hidFilters, companionFilters, serialFilters, permissions } = manifest;
+  const { hidFilters, companionFilters, serialFilters, nativeHidFilters, permissions } = manifest;
+  const perms = Array.isArray(permissions) ? permissions : [];
+  const hasNativeHidPerm = perms.includes('nativeHid');
+  const hasNativeHidFilters = Array.isArray(nativeHidFilters) && nativeHidFilters.length > 0;
   const isWebSerialDevice =
-    Array.isArray(permissions) &&
-    permissions.includes('webserial') &&
+    perms.includes('webserial') &&
     Array.isArray(serialFilters) &&
     serialFilters.length > 0;
+
+  if (nativeHidFilters !== undefined) {
+    if (!hasNativeHidPerm && hasNativeHidFilters) {
+      details.push('device manifest declares nativeHidFilters without "nativeHid" in manifest.permissions');
+    }
+    validateNativeHidFilterArray(nativeHidFilters, 'nativeHidFilters', details, warnings);
+  }
+
+  if (hasNativeHidPerm && !hasNativeHidFilters) {
+    details.push('device manifest with "nativeHid" permission must declare a non-empty nativeHidFilters array');
+  }
 
   if (isWebSerialDevice) {
     for (let i = 0; i < serialFilters.length; i += 1) {
@@ -941,6 +1010,33 @@ function runHidFiltersCheck(manifest, warnings) {
         details.length > 0
           ? details
           : [`Validated ${serialFilters.length} serialFilter(s) for WebSerial device`],
+    };
+  }
+
+  if (hasNativeHidPerm) {
+    if (Array.isArray(hidFilters) && hidFilters.length > 0) {
+      validateHidFilterArray(hidFilters, 'hidFilters', details, warnings);
+    }
+    if (companionFilters !== undefined) {
+      if (!Array.isArray(companionFilters)) {
+        details.push('device manifest.companionFilters must be an array when provided');
+      } else {
+        validateHidFilterArray(companionFilters, 'companionFilters', details, warnings);
+      }
+    }
+    return {
+      id: 'hid-filters',
+      title: 'WebHID / NativeHID Static Filters',
+      pass: details.length === 0,
+      details:
+        details.length > 0
+          ? details
+          : [
+              `Validated ${nativeHidFilters?.length || 0} exact nativeHidFilter(s)` +
+                (Array.isArray(hidFilters) && hidFilters.length > 0
+                  ? ` and ${hidFilters.length} hidFilter(s)`
+                  : ''),
+            ],
     };
   }
 

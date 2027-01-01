@@ -50,7 +50,7 @@ flowchart TB
 ## 1. 设计边界与六条安全铁律（SDK v1 Scope）
 
 ### 1.1 能力边界
-- **纯 WebHID 硬边界**：`sdkApiVersion: 1` 仅支持标准浏览器 WebHID 与 Web API（Canvas 2D、`ImageDecoder`、WebAudio 解码等）。**严禁**携带 Windows 原生 `.node` 二进制模块、DLL 或可执行文件（USB 音频类原生桥接留待 v2 由基座受控提供）。
+- **纯 JS 插件沙盒 + 受控传输层**：`sdkApiVersion: 1` 支持标准浏览器 WebHID / WebSerial / WebBluetooth，并在 `v1.3.2` 起额外提供经官方 `openflux-daemon.exe` 托管的受控 **`host.nativeHid` 通道**（专为仅支持桌面端 Feature Report 的外设设计，如雷蛇 Viper V3 Pro 等）。**严禁**插件自行携带 Windows 原生 `.node` 二进制模块、DLL 或可执行文件，也严禁使用 WinUSB 替换驱动。
 - **按「品牌 × 品类」拆包**：同一品牌的键盘、鼠标拆分为独立扩展包；伴随附属配件（如迈从 `MagDock` 磁吸灯效底座）归属其宿主主设备所在品类扩展包，不占首页独立主卡片。
 - **0 内置驱动纯空壳终态**：包括星闪（`sparklink-keyboard`）在内的所有品牌均遵循完全对等的 SDK v1 契约，不设任何特权私有 API。
 
@@ -110,14 +110,15 @@ OpenFlux Hub 不强制所有设备扩展采用“大而全”的单一模板，�
 | `vendor` | `string` | `device` | 是 | 品牌标识（如 `"sparklink"`、`"mchose"`、`"atk"`） |
 | `category` | `"keyboard" \| "mouse" \| "pad" \| "headset" \| "speaker" \| "controller" \| "lighting" \| "other"` | `device` | 是 | 主设备品类（决定首页品类筛选归属，现已原生支持耳机、音箱、手柄、灯具等非键盘外设） |
 | `i18n` | `{ locales: string[], fallback?: string }` | 全部 | 否 | 声明扩展实际已适配的界面语言（如 `{ "locales": ["zh-CN", "en-US", "ja-JP"] }`）；若未声明或缺少当前系统语言，`verify-ext.mjs` 会给出非阻塞提醒，且宿主会在非中文界面自动显示「此扩展仅提供简体中文界面」备注徽标 |
-| `hidFilters` | `HidFilter[]` | `device` | 是 | 主设备 WebHID 静态过滤表（供 Electron 动态白名单聚合） |
+| `hidFilters` | `HidFilter[]` | `device` | 条件 | 主设备 WebHID 静态过滤表（纯 `nativeHid` 或纯 `webserial` 设备可省略；仍严禁 `0x0001:0x0002` / `0x0001:0x0006`） |
+| `nativeHidFilters` | `NativeHidFilter[]` | `device` | 条件 | 仅限声明 `permissions: ["nativeHid"]` 时使用，必须同时指定精确非零 `vendorId` 与 `productId`（可选 `usagePage` / `usage` / `interfaceNumber`） |
 | `companionFilters` | `CompanionHidFilter[]` | `device` | 否 | 附属配件过滤表（如 `{ vendorId, productId, usagePage, role: "dock" }`） |
 | `provides` | `string[]` | `device` | 否 | 声明向能力总线提供的能力 ID 列表（如 `["cap:rgb.live-frame@1"]`）；允许省略或为空数组 `[]`（模式 B 纯独立驱动完全合法，不强制对接任何跨品牌插件） |
 | `supportMode` | `"capability-only" \| "standalone-driver" \| "full-driver"` | `device` | 否 | 可选展示标签：用于商店标注支持等级，并引导宿主为 `capability-only` 扩展渲染通用轻量能力概览页；省略时按是否存在 `WorkspaceComponent` 与 `provides` 自动推导 |
 | `requires` | `string[]` | `feature` | 否 | 声明依赖的标准或自定义能力 ID 列表（满足任一或全部由 `matchMode` 控制） |
 | `targetExtensions` | `string[]` | `feature` | 否 | 可选：仅绑定到特定设备扩展 ID（定向专属插件） |
 | `contributes` | `ContributesSpec` | `feature` | 否 | 声明要注入的界面挂载槽（见第 6 节） |
-| `permissions` | `Permission[]` | 全部 | 是 | 最小权限声明：`webhid`、`webserial`、`webbluetooth`、`storage`、`blobStorage`、`notify`、`windowWatcher`、`audioSpectrum` |
+| `permissions` | `Permission[]` | 全部 | 是 | 最小权限声明：`webhid`、`webserial`、`webbluetooth`、`nativeHid`、`storage`、`blobStorage`、`notify`、`windowWatcher`、`audioSpectrum` |
 | `author` | `string` | 全部 | 是 | 作者或维护团队名称 |
 | `license` | `string` | 全部 | 是 | SPDX 开源协议标识（推荐 `"MIT"`） |
 
@@ -419,6 +420,7 @@ export default {
 | `host.capabilities` | 默认开放 | 能力总线客户端：查询设备能力、跨设备检索、申请/释放独占能力租约 |
 | `host.windowWatcher` | `windowWatcher` | 只读订阅 Rust `astraflux-watcher.exe` 上报的前台进程名与已安装应用列表（供自动切板载插件使用） |
 | `host.audioSpectrum` | `audioSpectrum` | 订阅宿主经由 Rust `openflux-daemon.exe`（WASAPI 按软件内录）或 WebAudio 提供的 FFT 频谱能量数组（仅 32/64 段能量值，绝不暴露原始音频流） |
+| `host.nativeHid` | `nativeHid` | 经官方 Rust `openflux-daemon.exe` 受控代理纯用户态 HID 通信（零内核驱动、零 WinUSB），适用于无官方网页驱动、依赖 Feature Report 的外设（如雷蛇 Viper V3 Pro）。必须同时声明精确 `vendorId + productId` 的 `nativeHidFilters`；对系统键鼠集合（`0x0001:0x0002`/`0x0004`/`0x0005`/`0x0006`）**强制仅开放零权限（`dwDesiredAccess = 0`）Feature Report 收发，物理级禁止 `ReadFile`/`WriteFile` 原始输入流**。提供：`isAvailable()`、`enumerate(filters?)`、`sendFeatureReport(path, reportId, data)`、`getFeatureReport(path, reportId, length?)`、`exchangeFeatureReport(path, reportId, data, delayMs?)`、`sendOutputReport(path, reportId, data, timeoutMs?)`、`readInputReport(path, timeoutMs?)`（串行队列，`<= 1200ms` 超时熔断）。 |
 | `host.navigation` | 默认开放 | 返回首页、跳转到扩展管理/扩展仓库、打开指定设备驱动页 |
 
 ---
@@ -629,7 +631,7 @@ OpenFlux Hub 的 UI 骨架**并非硬写死**。主应用与所有遵循 SDK v1 
 | 现象 / 报错 | 原因与解决方法 |
 | :--- | :--- |
 | `E_HOST_PERMISSION_DENIED` | 调用了未在 `manifest.permissions` 声明的宿主服务（如 `storage` / `notify` / `webhid`），补齐权限后重新打包 |
-| `Unknown or forbidden permission "hid"` | 权限名须为 **`webhid`**（串口为 `webserial`，蓝牙为 `webbluetooth`），不是 `hid` |
+| `Unknown or forbidden permission "hid"` | 权限名须为 **`webhid`**（串口为 `webserial`，蓝牙为 `webbluetooth`，受控原生 HID 为 `nativeHid`），不是 `hid` |
 | `hid-filters` 门禁拦截 | 不可使用空通配 `{}`，也不可申请系统键鼠输入采集页 `0x0001:0x0002` 或 `0x0001:0x0006` |
 | `mock-truth` 门禁拦截 | `mockDevices` 不得包含真实 USB 序列号；纯有线设备必须声明 `hasBattery: false, batteryPercent: null` |
 | `anti-collision` 门禁拦截 | `match()` 必须纯同步且不得误命中 `HARDWARE_CONTROL_MATRIX` 中的他牌设备描述符 |

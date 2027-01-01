@@ -17,6 +17,7 @@ const CONCURRENCY_LIMIT = 4;
 
 export const GITHUB_ORG_NAME = 'OpenFlux-Hub';
 export const GITHUB_REPO_SLUG = `${GITHUB_ORG_NAME}/openflux-hub`;
+export const CLOUD_CONTRIBUTORS_API_URL = 'https://api.openflux.work/v1/contributors.json';
 export const GITHUB_ORG_REPOS_API_URL = `https://api.github.com/orgs/${GITHUB_ORG_NAME}/repos?type=public&sort=pushed&per_page=30`;
 export const GITHUB_ORG_PAGE_URL = `https://github.com/${GITHUB_ORG_NAME}`;
 export const GITHUB_CONTRIBUTORS_PAGE_URL = `https://github.com/${GITHUB_REPO_SLUG}/graphs/contributors`;
@@ -54,13 +55,33 @@ export function optimizeGithubAvatarUrl(rawUrl) {
   if (!/^https:\/\//i.test(trimmed)) return '';
   try {
     const parsed = new URL(trimmed);
-    if (parsed.hostname.toLowerCase() === 'avatars.githubusercontent.com') {
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'api.openflux.work' && parsed.pathname.startsWith('/v1/contributors/avatar/')) {
+      return parsed.toString();
+    }
+    if (host === 'avatars.githubusercontent.com') {
       parsed.searchParams.set('s', '80');
       return parsed.toString();
     }
-    return parsed.toString();
+    return '';
   } catch {
     return '';
+  }
+}
+
+export function sanitizeContributorHtmlUrl(rawUrl, login) {
+  const fallback = `https://github.com/${encodeURIComponent(login)}`;
+  if (typeof rawUrl !== 'string') return fallback;
+  const trimmed = rawUrl.trim();
+  if (!/^https:\/\//i.test(trimmed)) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' && parsed.hostname.toLowerCase() === 'github.com') {
+      return parsed.toString();
+    }
+    return fallback;
+  } catch {
+    return fallback;
   }
 }
 
@@ -74,11 +95,8 @@ export function normalizeGithubContributors(rawList) {
     if (item.type === 'Bot' || BOT_LOGIN_RE.test(login) || BOT_PREFIX_RE.test(login)) {
       continue;
     }
-    const htmlUrl =
-      typeof item.html_url === 'string' && /^https:\/\//i.test(item.html_url.trim())
-        ? item.html_url.trim()
-        : `https://github.com/${encodeURIComponent(login)}`;
-    const avatarUrl = optimizeGithubAvatarUrl(item.avatar_url || '');
+    const htmlUrl = sanitizeContributorHtmlUrl(item.html_url || item.htmlUrl, login);
+    const avatarUrl = optimizeGithubAvatarUrl(item.avatar_url || item.avatarUrl || '');
     const contributions = Math.max(0, Number.parseInt(item.contributions, 10) || 0);
     normalized.push({
       id: item.id != null ? String(item.id) : login.toLowerCase(),
@@ -90,6 +108,75 @@ export function normalizeGithubContributors(rawList) {
   }
   normalized.sort((a, b) => b.contributions - a.contributions || a.login.localeCompare(b.login));
   return normalized;
+}
+
+export function normalizeCloudContributorsPayload(payload) {
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.contributors)) {
+    return null;
+  }
+  const byLogin = new Map();
+  for (const item of payload.contributors) {
+    if (!item || typeof item !== 'object') continue;
+    const login = typeof item.login === 'string' ? item.login.trim() : '';
+    if (!login) continue;
+    if (item.type === 'Bot' || BOT_LOGIN_RE.test(login) || BOT_PREFIX_RE.test(login)) {
+      continue;
+    }
+    const key = login.toLowerCase();
+    const avatarUrl =
+      optimizeGithubAvatarUrl(item.avatarUrl || item.avatar_url || '') ||
+      optimizeGithubAvatarUrl(item.githubAvatarUrl || '');
+    const htmlUrl = sanitizeContributorHtmlUrl(item.htmlUrl || item.html_url, login);
+    const contributions = Math.max(0, Number.parseInt(item.contributions, 10) || 0);
+    const repos = Array.isArray(item.repos)
+      ? item.repos
+          .map((r) => (typeof r === 'string' ? r.trim() : ''))
+          .filter(Boolean)
+      : [];
+    const parsedRepoCount = Number.parseInt(item.repoCount, 10);
+    const repoCount = Number.isFinite(parsedRepoCount) && parsedRepoCount > 0
+      ? Math.max(parsedRepoCount, repos.length)
+      : repos.length;
+    if (!byLogin.has(key)) {
+      byLogin.set(key, {
+        id: item.id != null ? String(item.id) : key,
+        login,
+        avatarUrl,
+        htmlUrl,
+        contributions,
+        repos,
+        repoCount,
+      });
+    } else {
+      const existing = byLogin.get(key);
+      existing.contributions = Math.max(existing.contributions, contributions);
+      if (!existing.avatarUrl && avatarUrl) existing.avatarUrl = avatarUrl;
+      if (!existing.htmlUrl && htmlUrl) existing.htmlUrl = htmlUrl;
+      for (const r of repos) {
+        if (!existing.repos.includes(r)) existing.repos.push(r);
+      }
+      existing.repoCount = Math.max(existing.repoCount, existing.repos.length, repoCount);
+    }
+  }
+  const merged = Array.from(byLogin.values());
+  if (merged.length === 0) return null;
+  merged.sort(
+    (a, b) =>
+      b.contributions - a.contributions ||
+      b.repoCount - a.repoCount ||
+      a.login.localeCompare(b.login)
+  );
+  const parsedTotalRepos = Number.parseInt(payload.repoCount, 10);
+  return {
+    schemaVersion: 2,
+    org: typeof payload.org === 'string' && payload.org.trim() ? payload.org.trim() : GITHUB_ORG_NAME,
+    scope: typeof payload.scope === 'string' && payload.scope.trim() ? payload.scope.trim() : 'org',
+    repoCount: Number.isFinite(parsedTotalRepos) && parsedTotalRepos >= 0 ? parsedTotalRepos : 0,
+    status: 'live',
+    updatedAt: typeof payload.updatedAt === 'string' && payload.updatedAt.trim() ? payload.updatedAt.trim() : new Date().toISOString(),
+    totalCount: merged.length,
+    contributors: merged,
+  };
 }
 
 export function aggregateOrgContributors(repoResults) {
@@ -211,6 +298,7 @@ export async function fetchGithubContributors({
   forceRefresh = false,
   bypassCooldown = false,
   fetchImpl = globalThis.fetch,
+  cloudApiUrl = CLOUD_CONTRIBUTORS_API_URL,
 } = {}) {
   const now = Date.now();
   const cached = getCachedContributors();
@@ -247,6 +335,31 @@ export async function fetchGithubContributors({
 
   inFlightFetch = (async () => {
     try {
+      // 1. 首选 Cloudflare Workers 全组织聚合接口（单次请求、6 小时 KV 缓存，国内直连不撞限流）
+      if (typeof cloudApiUrl === 'string' && cloudApiUrl.trim()) {
+        try {
+          const cloudResponse = await fetchWithTimeout(fetchImpl, cloudApiUrl.trim(), {
+            Accept: 'application/json',
+          });
+          if (cloudResponse && cloudResponse.ok) {
+            const cloudPayload = await cloudResponse.json();
+            const normalizedCloud = normalizeCloudContributorsPayload(cloudPayload);
+            if (normalizedCloud && normalizedCloud.contributors.length > 0) {
+              validatedInCurrentSession = true;
+              saveCachedContributors({
+                data: normalizedCloud,
+                etag: cached?.etag || null,
+                fetchedAt: Date.now(),
+              });
+              return normalizedCloud;
+            }
+          }
+        } catch {
+          // 首选聚合接口失败或超时时静默回退 GitHub API
+        }
+      }
+
+      // 2. 回退至 GitHub 官方组织 API 逐仓聚合（支持 ETag 304 与限流熔断）
       const orgResponse = await fetchWithTimeout(fetchImpl, GITHUB_ORG_REPOS_API_URL, orgHeaders);
 
       if (orgResponse.status === 304 && cached?.data) {

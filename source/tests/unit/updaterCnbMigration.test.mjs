@@ -214,3 +214,19 @@ test('sponsorService feed order keeps lightweight cloud server first with CNB ah
   assert.ok(DEFAULT_SPONSOR_FEED_URLS[2].includes('raw.githubusercontent.com'));
   assert.ok(DEFAULT_SPONSOR_FEED_URLS[3].includes('gitee.com'));
 });
+
+test('GlobalSettingsModal exposes both CNB Releases and GitHub Releases navigation buttons', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const modalSrc = fs.readFileSync(path.resolve(dir, '../../src/components/GlobalSettingsModal.jsx'), 'utf8');
+  assert.match(modalSrc, /GITHUB_RELEASES_PAGE/);
+  assert.match(modalSrc, /data-testid="updates-open-cnb-releases"/);
+  assert.match(modalSrc, /data-testid="updates-open-github-releases"/);
+  assert.match(modalSrc, /openExternal\(GITHUB_RELEASES_PAGE,/);
+  assert.match(modalSrc, /data-testid="about-official-website"/);
+  assert.match(modalSrc, /openExternal\('https:\/\/openflux\.work',/);
+  assert.match(modalSrc, /data-testid="updates-version-meta-box"/);
+  assert.match(modalSrc, /min-w-\[104px\] shrink-0/);
+});

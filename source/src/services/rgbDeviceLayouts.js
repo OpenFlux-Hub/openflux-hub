@@ -13,6 +13,7 @@ import {
   LAYOUT_66_STD,
   LAYOUT_68,
   LAYOUT_75,
+  LAYOUT_75_84,
   LAYOUT_87,
   LAYOUT_98,
   LAYOUT_104,
@@ -48,6 +49,7 @@ const LAYOUT_KEY_MAP = Object.freeze({
   '66_std': LAYOUT_66_STD,
   68: LAYOUT_68,
   75: LAYOUT_75,
+  '75_84': LAYOUT_75_84,
   87: LAYOUT_87,
   98: LAYOUT_98,
   104: LAYOUT_104,
@@ -85,6 +87,7 @@ function inferLayoutKey(deviceNode = {}) {
   if (/jet\s*75/.test(explicit)) return 'jet75';
   if (/zero\s*75/.test(explicit)) return 'zero75x';
   if (/mix\s*87/.test(explicit)) return 'mix87';
+  if (/75_84|75_compact|gamma\s*75/.test(explicit)) return '75_84';
   if (/75/.test(explicit)) return '75';
   if (/66/.test(explicit)) return '66';
   if (/68|65/.test(explicit)) return '68';
@@ -110,6 +113,7 @@ function inferLayoutKey(deviceNode = {}) {
   if (name.includes('k99')) return 'k99v3';
   if (name.includes('su66') || name.includes('66')) return '66';
   if (name.includes('es68') || name.includes('68') || name.includes('65')) return '68';
+  if (name.includes('exxgamma') || name.includes('gamma75') || name.includes('gamma 75')) return '75_84';
   if (name.includes('75')) return '75';
   if (name.includes('87')) return '87';
   if (name.includes('98')) return '98';

@@ -180,6 +180,7 @@ import {
   OFFICIAL_SOURCE_META,
   createDefaultInstalledState,
   isCapabilityOnlyDeviceModule,
+  mergeLocalInstalledIntoRegistry,
 } from './constants/extensionRegistrySeed.js';
 import {
   resolveInitialSafeMode,
@@ -810,6 +811,8 @@ export default function App() {
     });
     return base;
   });
+  const extensionInstalledMapRef = useRef(extensionInstalledMap);
+  extensionInstalledMapRef.current = extensionInstalledMap;
 
   // 顶栏动态功能插件启用态与槽位解析（关闭或卸载后立即移除入口并停止后台任务）
   const isAutoSwitchPluginEnabled = Boolean(
@@ -1046,7 +1049,7 @@ export default function App() {
           next[item.id] = {
             ...(next[item.id] || {}),
             installed: true,
-            enabled: true,
+            enabled: next[item.id]?.enabled !== false,
             version: item.version || next[item.id]?.version || '1.0.0',
             verified: Boolean(item.verified),
             unsigned: Boolean(item.unsigned),
@@ -1065,6 +1068,7 @@ export default function App() {
               ...mod.manifest,
               verified: Boolean(item.verified),
               unsigned: Boolean(item.unsigned),
+              source: item.verified ? 'official' : 'local-dev',
               sizeLabel: '本地包',
               updatedAt: new Date().toISOString().slice(0, 10),
               description: mod.manifest.description || '外部已安装 .afext 扩展包',
@@ -1281,7 +1285,52 @@ export default function App() {
         }
       }
 
-      const discovered = await deviceHubManager.discoverDevices(rawWebHid, null, {
+      const nativePolicies = moduleRegistry.getAggregatedNativeHidPolicies();
+      if (window.electronAPI?.syncExtensionNativeHidPolicies) {
+        try {
+          await window.electronAPI.syncExtensionNativeHidPolicies(nativePolicies);
+        } catch {
+          // ignore IPC error
+        }
+      }
+
+      const rawNativeHid = [];
+      if (window.electronAPI?.nativeHidEnumerate && nativePolicies.length > 0) {
+        const seenNativePaths = new Set();
+        for (const pol of nativePolicies) {
+          try {
+            const natRes = await window.electronAPI.nativeHidEnumerate({
+              extensionId: pol.extensionId,
+              filters: pol.nativeHidFilters,
+            });
+            if (natRes?.ok && Array.isArray(natRes.devices)) {
+              for (const dev of natRes.devices) {
+                if (!dev || !dev.path || seenNativePaths.has(dev.path)) continue;
+                seenNativePaths.add(dev.path);
+                rawNativeHid.push({
+                  ...dev,
+                  transport: 'native-hid',
+                  nativeHidPath: dev.path,
+                  collections: [
+                    {
+                      usagePage: dev.usagePage,
+                      usage: dev.usage,
+                    },
+                  ],
+                });
+              }
+            }
+          } catch {
+            // ignore native HID enumeration failure for single extension
+          }
+        }
+      }
+
+      const combinedDevices = [...rawWebHid, ...rawNativeHid];
+      const probeHostFactory = (extId, extManifest) =>
+        createHostServices(extId, extManifest || { id: extId, permissions: [] }, { capabilityBus });
+
+      const discovered = await deviceHubManager.discoverDevices(combinedDevices, probeHostFactory, {
         deviceModules: enabledNonSparklinkMods,
         probeTimeoutMs: 1800,
       });
@@ -1294,13 +1343,19 @@ export default function App() {
         }
         if (mod && !item?.isMock && typeof mod.createCapabilityProviders === 'function' && item.deviceKey) {
           try {
+            const capHost = createHostServices(
+              item.extensionId,
+              mod.manifest || { id: item.extensionId, permissions: [] },
+              { capabilityBus }
+            );
             const providers = mod.createCapabilityProviders(
               {
                 deviceSummary: item,
                 hidDevice: item.hidDevice || null,
+                nativeHidDevice: item.rawDevice?.transport === 'native-hid' ? item.rawDevice : null,
                 companions: Array.isArray(item.companions) ? item.companions : [],
               },
-              null
+              capHost
             );
             if (providers && typeof providers === 'object') {
               capabilityBus.registerDeviceCapabilities(item.deviceKey, providers);
@@ -1345,11 +1400,13 @@ export default function App() {
 
   useEffect(() => {
     const filters = moduleRegistry.getAggregatedHidFilters();
-    Promise.resolve(window.electronAPI?.syncExtensionHidFilters?.(filters))
-      .catch(() => {})
-      .finally(() => {
-        refreshExtensionDevices({ allowRequestAuth: true }).catch(() => {});
-      });
+    const nativePolicies = moduleRegistry.getAggregatedNativeHidPolicies();
+    Promise.allSettled([
+      Promise.resolve(window.electronAPI?.syncExtensionHidFilters?.(filters)),
+      Promise.resolve(window.electronAPI?.syncExtensionNativeHidPolicies?.(nativePolicies)),
+    ]).finally(() => {
+      refreshExtensionDevices({ allowRequestAuth: true }).catch(() => {});
+    });
   }, [extensionRevision, extensionInstalledMap, refreshExtensionDevices]);
 
   const openExtensionsCenter = useCallback((subView = 'installed') => {
@@ -1515,6 +1572,12 @@ export default function App() {
         delete next[extId];
         return next;
       });
+      const isOfficialSeed = OFFICIAL_EXTENSION_REGISTRY.extensions.some((e) => e.id === extId);
+      if (!isOfficialSeed) {
+        setRegistryExtensions((prev) =>
+          prev.filter((e) => !(e?.id === extId && e.source === 'local-dev'))
+        );
+      }
       if (activeExtensionSession?.extensionId === extId) {
         setActiveExtensionSession(null);
         setCurrentView('home');
@@ -1692,10 +1755,20 @@ export default function App() {
     });
 
     const mergedList = Array.from(byId.values());
-    setRegistryExtensions(mergedList);
+    let finalCount = mergedList.length;
+    setRegistryExtensions((prev) => {
+      const nextList = mergeLocalInstalledIntoRegistry(
+        mergedList,
+        prev,
+        extensionInstalledMapRef.current,
+        moduleRegistry.getAll()
+      );
+      finalCount = nextList.length;
+      return nextList;
+    });
     return {
       ok: true,
-      count: mergedList.length,
+      count: finalCount,
       remoteSuccessCount,
       offlineFallback: remoteSuccessCount === 0,
       officialOk: Boolean(officialRes?.ok),
@@ -6524,10 +6597,13 @@ export default function App() {
           const colorEntries = [];
           const nextUiColors = {};
           for (let i = 0; i < flatKeys.length && i < total; i += 1) {
+            const keyObj = flatKeys[i];
             const hex = toHex(rgbUint8Array[i * 3], rgbUint8Array[i * 3 + 1], rgbUint8Array[i * 3 + 2]);
-            nextUiColors[flatKeys[i].id] = hex;
-            if (flatKeys[i].row != null && flatKeys[i].col != null) {
-              colorEntries.push({ row: flatKeys[i].row, col: flatKeys[i].col, hex });
+            nextUiColors[keyObj.id] = hex;
+            if (spaceMultiLampEnabled && /^Space_[1-5]$/.test(keyObj.id)) continue;
+            const hw = findHwCoords(keyObj.id) || keyObj;
+            if (hw && hw.row != null && hw.col != null) {
+              colorEntries.push({ row: hw.row, col: hw.col, hex, keyId: keyObj.id });
             }
           }
           if (
@@ -6545,7 +6621,14 @@ export default function App() {
               nextUiColors[`SpaceLamp_${lampIdx}`] = hex;
               const hw = findSpaceLampCoords(lampIdx);
               if (hw && hw.row != null && hw.col != null) {
-                colorEntries.push({ row: hw.row, col: hw.col, hex });
+                colorEntries.push({
+                  row: hw.row,
+                  col: hw.col,
+                  hex,
+                  keyId: `SpaceLamp_${lampIdx}`,
+                  isSpaceLamp: true,
+                  lampIndex: lampIdx,
+                });
               }
             }
           }
@@ -6566,7 +6649,7 @@ export default function App() {
     return () => {
       capabilityBus.unregisterDevice(sparklinkDeviceKey);
     };
-  }, [effectiveIsConnected, sparklinkDeviceKey, ACTIVE_LAYOUT, KEY_COUNT]);
+  }, [effectiveIsConnected, sparklinkDeviceKey, ACTIVE_LAYOUT, KEY_COUNT, findHwCoords, spaceMultiLampEnabled]);
 
   const sparklinkLightingSubTabs = useMemo(() => {
     if (currentView !== 'device') return [];
@@ -8860,6 +8943,9 @@ export default function App() {
                   session={{
                     deviceSummary: summary,
                     hidDevice: summary.hidDevice || null,
+                    nativeHidDevice:
+                      summary.nativeHidDevice ||
+                      (summary.rawDevice?.transport === 'native-hid' ? summary.rawDevice : null),
                     isMock: Boolean(summary.isMock),
                     protocolFamily: summary.protocolFamily,
                     vendorId: summary.vendorId,
@@ -9689,7 +9775,7 @@ export default function App() {
                     // 分裂空格机型（Space_1/2/3 三段）在灯光页同样有 5 颗独立灯珠：
                     // 以第一段为锚点整体铺开 5 灯，后两段让位不再单独渲染（触发页仍按三段独立）。
                     const isSpaceLampAnchor = spaceMultiLampEnabled && (k.id === 'Space' || k.id === 'Space_1');
-                    if (spaceMultiLampEnabled && (k.id === 'Space_2' || k.id === 'Space_3')) {
+                    if (spaceMultiLampEnabled && /^Space_[2-5]$/.test(k.id)) {
                       return null;
                     }
                     if (isSpaceLampAnchor) {

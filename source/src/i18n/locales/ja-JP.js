@@ -310,6 +310,7 @@ const __loc = {
     applyDbBtn: 'データベースを即時更新',
     installAppBtn: '今すぐアップデート',
     browserDownloadBtn: 'ブラウザでダウンロード',
+    openCnbReleases: 'CNB Releases を開く',
     openReleasesBtn: 'GitHub Releases を開く',
     offlineImport: 'オフラインライブラリをインポート',
 
@@ -372,6 +373,7 @@ const __loc = {
     sponsorsComingSoon: '支援チャンネル準備中',
     sponsorsNotice: 'スポンサー支援チャンネルを準備中です。開設後、支援者リストをこちらに掲載いたします。\nOpenFlux Hub を応援してくださるすべてのユーザーの皆様に心より感謝申し上げます！',
     devAndContact: '開発者・連絡先',
+    officialWebsite: '公式サイト',
     contactEmail: '連絡先メール',
     faqTitle: 'よくある質問 (FAQ)',
     openSourceNotice: 'オープンソース表記',

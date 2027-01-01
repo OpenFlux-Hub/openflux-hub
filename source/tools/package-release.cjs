@@ -229,16 +229,18 @@ async function main() {
   const buildDateStr = `${now.getFullYear()}-${mm}-${dd}`;
 
   const defaultReleaseChangelog =
-    `1. 【修复扩展安装报错】Electron 主进程改用 net.request 手动逐跳重定向，彻底修复新用户安装插件报错 Redirect was cancelled（完整保留 Windows 系统代理与 SSRF / 防降级校验）。\n` +
-    `2. 【CNB 优先直连加速】扩展市场索引与 .afext 下载默认优先走腾讯云 CNB 国内高速源并自动回退 GitHub；自定义仓库查重覆盖全部官方镜像地址。\n` +
-    `3. 【主仓解耦与工程治理】主仓彻底解耦 source/src/modules/ 跨模块依赖，补齐 jszip 依赖并达成公开仓云端 CI 兼容，归档 438 个旧逆向/切片脚本并清理保留源码 Emoji。\n` +
-    `4. 【安装包瘦身与体验精修】repack.js 改为纯净直打 app.asar 并清除构建期残留的 node_modules / app.asar.unpacked，升级 10 项对称开源鸣谢卡，微调 MagDock 徽标间距并隔离 DevLab 内置调试口令。`;
+    `1. 【星闪配列兼容】新增紧凑 75% 84 键配列 LAYOUT_75_84（16+15+15+14+14+10 = 84 键，每行 16U 全对齐），覆盖 EXXGamma75 Pro 等机型并同步注册神光同步几何。\n` +
+    `2. 【修复灯位错位与两灯不亮】writeLiveRgbFrame 改用 findHwCoords() 真实硬件矩阵坐标并补全 Space_1..5 跳过与 isSpaceLamp 标记，修复 layoutGeometry.js 分裂空格识别正则至 9 段，解决 FLASH75 Pro 等机型 GIF 心电图错位与神光同步 Right Alt / ArrowUp 熄灭问题。\n` +
+    `3. 【关于驱动与更新体验】贡献者首选单次拉取 api.openflux.work/v1/contributors.json（静默自动同步，支持回退 GitHub API 与本地缓存），核心作者更新为 @onekuta，新增赞助感谢词、官网与 GitHub Releases 并排入口，软件更新页信息行改为左对齐固定标签列。\n` +
+    `4. 【Beta 防降级与开发者生态】修复正式版切换 Beta 通道的误降级问题；新增 AI 一键适配指南、llms.txt 检索索引与极简键盘/鼠标 UI 工作区骨架模板。\n` +
+    `5. 【受控原生 HID 通道与扩展刷新修复】通过官方 Rust 守护进程 openflux-daemon.exe 新增 host.nativeHid（用户态 Feature Report 与 Vendor 通道，零内核驱动、零 WinUSB、精确 VID+PID 校验与 <=1200ms 熔断），支持雷蛇 Viper V3 Pro 等纯桌面驱动外设免改本体插件化接入；同时修复本地导入 .afext 扩展执行「刷新源」后从「我的扩展」列表消失的问题并补全 webserial / webbluetooth / nativeHid 权限声明校验。`;
 
   const betaChangelogSummary =
     `【OpenFlux Hub Beta ${version.replace(/^beta/i, '')}】\n` +
-    `1. 【修复扩展安装报错】net.request 手动逐跳重定向修复 Redirect was cancelled，默认优先腾讯云 CNB 国内高速源。\n` +
-    `2. 【主仓解耦与 CI 兼容】解耦 source/src/modules/ 跨模块依赖、补齐 jszip 依赖并完成公开仓 CI 兼容。\n` +
-    `3. 【鸣谢墙与细节精修】升级 10 项开源鸣谢卡、微调 MagDock 徽标间距并隔离 DevLab 解锁口令。`;
+    `1. 【星闪配列兼容】新增紧凑 75% 84 键配列（EXXGamma75 Pro），同步接入神光同步几何。\n` +
+    `2. 【修复灯位错位与两灯不亮】writeLiveRgbFrame 改用 findHwCoords() 真实硬件坐标并支持 5 段分裂空格折叠，修复 FLASH75 Pro GIF 心电图错位与神光同步 Right Alt / ArrowUp 熄灭。\n` +
+    `3. 【关于驱动与通道优化】接入 Cloudflare Workers 组织贡献者聚合源（自动同步）、补齐官网与 GitHub Releases 入口、修复 Beta 通道误降级并更新极简 UI 模板。\n` +
+    `4. 【受控原生 HID 通道与扩展刷新修复】新增 host.nativeHid 安全桥接纯桌面驱动外设（如雷蛇 Viper V3 Pro），并修复本地导入 .afext 扩展刷新源后从「我的扩展」列表消失的问题。`;
 
   const changelogText = isBeta ? betaChangelogSummary : defaultReleaseChangelog;
 
@@ -258,10 +260,11 @@ async function main() {
 
 ## 本次改动摘要
 
-1. **【Rust 原生守护进程】**：\`openflux-daemon.exe\` 统一接管前台监测、WASAPI 按软件内录、DXGI/GDI 原生屏幕取色、离窗 OpenRGB 推流与无线电量缓存。
-2. **【神光同步与画布轮播】**：支持单图层/画布轮播、音乐节拍切段、蓝框自由变换、5 灯珠空格寻址及按已启用插件动态追加模拟演示外设。
-3. **【多协议扩展生态】**：拆分 8 个独立 \`.afext\` 扩展包（星闪 / 迈从键鼠 / VIA / ZMK / 自动切板载 / GIF 灯效 / 神光同步）与官方扩展市场索引。
-4. **【迈从完善与桌面体验】**：修复 GLW 休眠时长同步与宏指令库板载槽位分配，修复运行时 \`build-info.json\` 版本同步，接入 \`OpenFlux-Hub\` 组织全仓贡献者头像墙与 12 家 AI MCP 客户端预设。
+1. **【星闪配列兼容】**：新增紧凑 75% 84 键配列 \`LAYOUT_75_84\`（\`16+15+15+14+14+10 = 84\` 键，每行 16U 全对齐），覆盖 \`EXXGamma75 Pro\` 等机型并同步接入神光同步几何。
+2. **【修复灯位错位与两灯不亮】**：\`writeLiveRgbFrame\` 改用 \`findHwCoords()\` 真实硬件矩阵坐标并补全 \`Space_1..5\` 跳过与 \`isSpaceLamp\` 标记；\`layoutGeometry.js\` 分裂空格识别正则扩展至 \`space_[1-9]\`，解决 \`FLASH75 Pro\` GIF 心电图错位及神光同步 \`Right Alt\` / \`ArrowUp\` 熄灭。
+3. **【贡献者聚合源与界面精修】**：首选单次拉取 \`https://api.openflux.work/v1/contributors.json\`（失败自动回退 GitHub API 与本地缓存），隐藏手动刷新改为静默自动同步；核心维护账号切换为 \`@onekuta\`，新增赞助感谢词、官网与 GitHub Releases 并排入口；软件更新信息行改为左对齐固定标签列。
+4. **【Beta 防降级与开发者生态】**：修复正式版切至 Beta 通道时 \`compareAppVersions()\` 误推送降级的问题；新增 \`AI_DEVICE_ADAPTER_GUIDE.md\`、\`docs/llms.txt\` 与极简键盘/鼠标 UI 骨架模板。
+5. **【受控原生 HID 通道与扩展刷新修复】**：通过官方 Rust 守护进程 \`openflux-daemon.exe\` 新增 \`host.nativeHid\`（用户态 Feature Report 与 Vendor 通道，零内核驱动、零 WinUSB、精确 VID+PID 校验与 <=1200ms 熔断），支持雷蛇 Viper V3 Pro 等纯桌面驱动外设免改本体插件化接入；同时修复本地导入 \`.afext\` 扩展执行「刷新源」后从「我的扩展」列表消失的问题并补全 \`webserial\` / \`webbluetooth\` / \`nativeHid\` 权限声明校验。
 
 ---
 
@@ -283,10 +286,11 @@ async function main() {
 
 ## 本次改动摘要
 
-1. **【修复扩展安装报错】**：Electron 主进程改用 \`net.request\` 手动逐跳重定向（\`createElectronManualRedirectFetch\`），彻底修复新用户从扩展市场安装插件报错 \`Redirect was cancelled\`，同时保留 Windows 系统代理与 SSRF / 防降级校验。
-2. **【CNB 优先直连加速】**：扩展市场索引与 \`.afext\` 下载默认优先走腾讯云 CNB 国内高速源，异常时自动回退 GitHub；自定义仓库查重覆盖全部内置官方镜像地址。
-3. **【主仓解耦与工程治理】**：主仓彻底解耦 \`source/src/modules/\` 跨模块依赖，补齐 \`jszip\` 运行时依赖，适配外部目录测试保障云端 CI 兼容，并归档 438 个旧逆向与一次性脚本。
-4. **【安装包瘦身与体验精修】**：\`repack.js\` 改为纯净直打 \`app.asar\` 并清除历史残留的构建期 \`node_modules/\`、重复 \`device_db.json\` 与 \`app.asar.unpacked/\`；升级「关于驱动」10 项对称开源项目与核心依赖鸣谢卡；微调神光同步底部 \`MagDock\` 缩略图间距避免压住 \`L2\` 徽标；隔离前端 DevLab 内置调试口令与云端管理密钥。
+1. **【星闪配列兼容】**：新增紧凑 75% 84 键配列 \`LAYOUT_75_84\`（\`16+15+15+14+14+10 = 84\` 键，每行 16U 全对齐），覆盖 \`EXXGamma75 Pro\` 等机型并同步注册神光同步几何。
+2. **【修复灯位错位与两灯不亮】**：\`writeLiveRgbFrame\` 改用 \`findHwCoords()\` 真实硬件矩阵坐标并补全 \`Space_1..5\` 跳过与 \`isSpaceLamp\` 标记；\`layoutGeometry.js\` 分裂空格识别正则扩展至 \`space_[1-9]\`，解决 \`FLASH75 Pro\` GIF 心电图错位与神光同步 \`Right Alt\` / \`ArrowUp\` 熄灭问题。
+3. **【贡献者聚合源与界面精修】**：首选单次拉取 \`https://api.openflux.work/v1/contributors.json\`（失败自动回退 GitHub API 与本地缓存），隐藏手动刷新改为静默自动同步；核心维护账号更新为 \`@onekuta\`，新增赞助感谢词、官网（\`https://openflux.work\`）与 GitHub Releases 并排入口；软件更新页信息行改为左对齐固定标签列。
+4. **【Beta 防降级与开发者生态】**：修复正式版切换至 Beta 通道时的误降级问题；新增 \`AI_DEVICE_ADAPTER_GUIDE.md\`、\`docs/llms.txt\` 与极简键盘/鼠标 UI 工作区骨架模板。
+5. **【受控原生 HID 通道与扩展刷新修复】**：通过官方 Rust 守护进程 \`openflux-daemon.exe\` 新增 \`host.nativeHid\`（用户态 Feature Report 与 Vendor 通道，零内核驱动、零 WinUSB、精确 VID+PID 校验与 <=1200ms 熔断），支持雷蛇 Viper V3 Pro 等纯桌面驱动外设免改本体插件化接入；同时修复本地导入 \`.afext\` 扩展执行「刷新源」后从「我的扩展」列表消失的问题并补全 \`webserial\` / \`webbluetooth\` / \`nativeHid\` 权限声明校验。
 
 ---
 

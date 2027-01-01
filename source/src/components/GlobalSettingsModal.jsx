@@ -59,6 +59,7 @@ import {
   KeyRound,
   Eye,
   EyeOff,
+  Globe,
 } from 'lucide-react';
 import {
   buildFallbackMcpStatus,
@@ -83,7 +84,7 @@ import { useToast } from './ToastProvider';
 import { useI18n } from '../i18n/LanguageContext';
 import { useTheme } from '../theme/ThemeContext';
 import CustomSelect from './CustomSelect';
-import { updaterService, CNB_RELEASES_PAGE } from '../services/updaterService';
+import { updaterService, CNB_RELEASES_PAGE, GITHUB_RELEASES_PAGE } from '../services/updaterService';
 import {
   fetchAfdianSponsors,
   getCachedSponsors,
@@ -342,12 +343,48 @@ const CHANGELOG_CAT_KEY_MAP = {
 // Beta 测试版专属更新记录
 const BETA_CHANGELOG = [
   {
-    version: 'beta0.26.12.31',
-    buildTimeCode: '26.12.31',
-    date: '2026/12/31',
+    version: 'beta0.27.01.01',
+    buildTimeCode: '27.01.01',
+    date: '2027/01/01',
     isCurrent: true,
     channel: 'beta',
     tag: '最新Beta测试版',
+    tagColor: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
+    summary: 'OpenFlux Hub v1.3.2 候选测试版：新增受控原生 HID 通道 host.nativeHid、修复本地导入 .afext 扩展刷新消失、新增 EXXGamma75 Pro 紧凑 75% 84 键配列、修复 FLASH75 Pro 等星闪键盘 GIF 心电图错位与神光同步两灯不亮、升级组织贡献者聚合源、修复 Beta 通道误降级并补齐官网与 GitHub Releases 入口',
+    sections: [
+      {
+        category: '受控原生 HID 通道与扩展中心修复',
+        color: 'text-sky-400',
+        items: [
+          '【受控原生 HID 通道 host.nativeHid】通过官方 Rust 守护进程 openflux-daemon.exe 安全桥接用户态 HidD_SetFeature / HidD_GetFeature 与 Vendor 通道（零内核驱动、零 WinUSB、强制精确 VID+PID 校验与 <=1200ms 熔断），让雷蛇 Viper V3 Pro 等纯桌面驱动外设无需修改宿主本体即可通过 .afext 插件原生接入',
+          '【修复本地 .afext 扩展刷新消失】修复扩展中心执行「刷新源」后本地导入的 .afext 扩展从「我的扩展」列表消失的问题，保留本地安装状态并补全 webserial / webbluetooth / nativeHid 权限声明校验'
+        ]
+      },
+      {
+        category: '星闪配列兼容与灯位修复',
+        color: 'text-indigo-400',
+        items: [
+          '【新增 75% 紧凑 84 键配列】支持 EXXGamma75 Pro 等 16+15+15+14+14+10 零门牙 84 键配列，同步接入神光同步几何解析',
+          '【修复实时灯效坐标错位】writeLiveRgbFrame 改用 findHwCoords() 真实硬件矩阵坐标，并补齐 5 段分裂空格折叠与 isSpaceLamp 标记，解决 GIF 心电图错位及神光同步 Right Alt / ArrowUp 熄灭'
+        ]
+      },
+      {
+        category: '关于驱动、更新通道与文档生态',
+        color: 'text-emerald-400',
+        items: [
+          '【贡献者聚合源与入口补齐】首选单次拉取 api.openflux.work/v1/contributors.json（静默自动同步），维护者账号切换为 @onekuta，新增赞助感谢词、官网与 GitHub Releases 入口',
+          '【Beta 防降级与体验精修】修复正式版切 Beta 通道时的误降级提示，左对齐软件更新信息行，新增 AI 一键适配指南、llms.txt 与极简键盘/鼠标 UI 骨架模板'
+        ]
+      }
+    ]
+  },
+  {
+    version: 'beta0.26.12.31',
+    buildTimeCode: '26.12.31',
+    date: '2026/12/31',
+    isCurrent: false,
+    channel: 'beta',
+    tag: 'Beta测试版',
     tagColor: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
     summary: 'OpenFlux Hub v1.3.1 热修复与架构精修：修复扩展安装 Redirect was cancelled 报错并默认优先腾讯云 CNB 国内高速源，完成主仓与 modules 解耦、补齐 jszip 依赖与云端 CI 兼容，升级 10 项对称开源鸣谢卡并微调 MagDock 间距',
     sections: [
@@ -547,12 +584,48 @@ const BETA_CHANGELOG = [
 // 正式稳定版专属更新记录 (绝不混杂 Beta 版本)
 const RELEASE_CHANGELOG = [
   {
-    version: 'v1.3.1',
-    buildTimeCode: '26.12.31',
-    date: '2026/12/31',
+    version: 'v1.3.2',
+    buildTimeCode: '27.01.01',
+    date: '2027/01/01',
     isCurrent: true,
     channel: 'release',
     tag: '最新稳定版',
+    tagColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
+    summary: '受控原生 HID 通道、扩展刷新修复、星闪配列兼容与生态体验升级：新增 host.nativeHid 支持纯桌面驱动外设插件化接入，修复本地 .afext 刷新消失，新增紧凑 75% 84 键配列（EXXGamma75 Pro），修复 FLASH75 Pro 等机型 GIF 心电图错位与神光同步部分按键熄灭，升级组织贡献者聚合源并修复 Beta 通道误降级',
+    sections: [
+      {
+        category: '受控原生 HID 通道与扩展中心修复',
+        color: 'text-sky-400',
+        items: [
+          '【受控原生 HID 通道 host.nativeHid】通过官方 Rust 守护进程 openflux-daemon.exe 安全桥接用户态 HidD_SetFeature / HidD_GetFeature 与 Vendor 通道（零内核驱动、零 WinUSB、强制精确 VID+PID 校验与 <=1200ms 熔断），让雷蛇 Viper V3 Pro 等纯桌面驱动外设无需修改宿主本体即可通过 .afext 插件原生接入',
+          '【修复本地 .afext 扩展刷新消失】修复扩展中心执行「刷新源」后本地导入的 .afext 扩展从「我的扩展」列表消失的问题，保留本地安装状态并补全 webserial / webbluetooth / nativeHid 权限声明校验'
+        ]
+      },
+      {
+        category: '星闪配列兼容与灯位修复',
+        color: 'text-indigo-400',
+        items: [
+          '【新增 75% 紧凑 84 键配列】新增 LAYOUT_75_84（16+15+15+14+14+10 = 84 键，每行 16U 全对齐），覆盖 EXXGamma75 Pro 等机型并同步注册神光同步几何',
+          '【修复实时灯效坐标错位】writeLiveRgbFrame 改用 findHwCoords() 真实硬件矩阵坐标并补全 Space_1..5 跳过与 isSpaceLamp 标记；修复 layoutGeometry.js 分裂空格识别正则至 9 段'
+        ]
+      },
+      {
+        category: '关于驱动、更新通道与开发者生态',
+        color: 'text-emerald-400',
+        items: [
+          '【贡献者聚合源与入口补齐】首选单次拉取 Cloudflare Workers 聚合接口（api.openflux.work/v1/contributors.json）并自动回退 GitHub API / 本地缓存；隐藏手动刷新改为自动静默同步，维护者更新为 @onekuta，新增赞助感谢词、官网与 GitHub Releases 并排入口',
+          '【Beta 防降级与文档模板】修复正式版切换 Beta 通道的误降级问题，软件更新信息行改为左对齐固定标签列；新增 AI 一键适配指南、llms.txt 与极简键盘/鼠标 UI 工作区骨架模板'
+        ]
+      }
+    ]
+  },
+  {
+    version: 'v1.3.1',
+    buildTimeCode: '26.12.31',
+    date: '2026/12/31',
+    isCurrent: false,
+    channel: 'release',
+    tag: '稳定版',
     tagColor: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
     summary: '关键热修复与生态精修版本：修复新用户安装扩展报错 Redirect was cancelled，默认优先腾讯云 CNB 国内高速源，完成主仓与扩展模块彻底解耦、补齐 jszip 依赖、升级 10 项开源鸣谢墙并修复 MagDock 徽标间距',
     sections: [
@@ -1134,7 +1207,6 @@ export default function GlobalSettingsModal({
   const [sponsorFeed, setSponsorFeed] = useState(() => getCachedSponsors()?.data || getDefaultSponsorState());
   const [showAllSponsors, setShowAllSponsors] = useState(false);
   const [contributorsFeed, setContributorsFeed] = useState(() => getCachedContributors()?.data || getDefaultContributorsState());
-  const [contributorsLoading, setContributorsLoading] = useState(false);
   const [showAllContributors, setShowAllContributors] = useState(false);
 
   const refreshSponsors = React.useCallback(async (forceRefresh = false, bypassCooldown = false) => {
@@ -1143,13 +1215,8 @@ export default function GlobalSettingsModal({
   }, []);
 
   const refreshContributors = React.useCallback(async (forceRefresh = false, bypassCooldown = false) => {
-    setContributorsLoading(true);
-    try {
-      const next = await fetchGithubContributors({ forceRefresh, bypassCooldown });
-      setContributorsFeed(next);
-    } finally {
-      setContributorsLoading(false);
-    }
+    const next = await fetchGithubContributors({ forceRefresh, bypassCooldown });
+    setContributorsFeed(next);
   }, []);
 
   useEffect(() => {
@@ -4048,15 +4115,18 @@ export default function GlobalSettingsModal({
                       </p>
 
                       {/* 状态徽标展示 */}
-                      <div className="p-2.5 rounded-[var(--radius-in-card-10)] bg-[var(--surface-card)]/70 border border-[var(--border-hairline)] space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[var(--text-tertiary)]">{t('settings.currentAppVersion', '当前驱动版本')}</span>
+                      <div
+                        data-testid="updates-version-meta-box"
+                        className="p-2.5 rounded-[var(--radius-in-card-10)] bg-[var(--surface-card)]/70 border border-[var(--border-hairline)] space-y-2 text-xs"
+                      >
+                        <div className="flex items-center gap-4">
+                          <span className="min-w-[104px] shrink-0 text-[var(--text-tertiary)]">{t('settings.currentAppVersion', '当前驱动版本')}</span>
                           <span className="font-mono font-semibold text-sky-500">
                             {updaterService.isCurrentVersionBeta() ? updaterService.getCurrentAppVersion() : `v${updaterService.getCurrentAppVersion()}`}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[var(--text-tertiary)]">{t('settings.releaseChannel', '发行渠道')}</span>
+                        <div className="flex items-center gap-4 flex-wrap">
+                          <span className="min-w-[104px] shrink-0 text-[var(--text-tertiary)]">{t('settings.releaseChannel', '发行渠道')}</span>
                           {updaterService.isCurrentInstalledBeta() ? (
                             <div className="flex items-center space-x-2">
                               <span className="px-2.5 py-0.5 rounded-[var(--radius-pill)] text-[11px] font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 inline-flex items-center gap-1">
@@ -4311,14 +4381,27 @@ export default function GlobalSettingsModal({
                         <span>{isCheckingApp ? t('settings.queryingVersion', '正在查询版本...') : (updateChannel === 'beta' ? t('settings.checkBetaAppBtn', '检查并更新 Beta 测试客户端') : t('settings.checkAppBtn', '检查并更新驱动客户端'))}</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => openExternal(CNB_RELEASES_PAGE, t('settings.extLabelCnbReleases', 'CNB Releases 发行版'))}
-                        className="af-press w-full py-2 bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)] font-semibold text-xs rounded-[var(--radius-control)] transition-[background-color,scale] cursor-pointer flex items-center justify-center space-x-1.5"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 text-[var(--text-tertiary)]" />
-                        <span>{t('settings.openCnbReleases', '打开发行版下载页 (CNB Releases)')}</span>
-                      </button>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="updates-open-cnb-releases"
+                          onClick={() => openExternal(CNB_RELEASES_PAGE, t('settings.extLabelCnbReleases', 'CNB Releases 发行版'))}
+                          className="af-press w-full py-2 px-3 bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)] font-semibold text-xs rounded-[var(--radius-control)] transition-[background-color,scale] cursor-pointer flex items-center justify-center space-x-1.5"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0" />
+                          <span className="truncate">{t('settings.openCnbReleases', '打开发行版下载页 (CNB Releases)')}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid="updates-open-github-releases"
+                          onClick={() => openExternal(GITHUB_RELEASES_PAGE, t('settings.extLabelGithubReleases', 'GitHub Releases 发行版'))}
+                          className="af-press w-full py-2 px-3 bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)] font-semibold text-xs rounded-[var(--radius-control)] transition-[background-color,scale] cursor-pointer flex items-center justify-center space-x-1.5"
+                        >
+                          <GithubIcon className="w-3.5 h-3.5 text-[var(--text-tertiary)] shrink-0" />
+                          <span className="truncate">{t('settings.openReleasesBtn', '打开发行版下载页 (GitHub Releases)')}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -5778,6 +5861,14 @@ export default function GlobalSettingsModal({
                           </p>
                         </div>
                       )}
+
+                      <p
+                        data-testid="sponsors-thank-you"
+                        className="pt-1.5 text-center text-[11px] text-[var(--text-tertiary)] flex items-center justify-center gap-1.5"
+                      >
+                        <span>感谢每一份支持，OpenFlux Hub 因你们而更好</span>
+                        <Heart className="w-3 h-3 text-rose-500 fill-rose-500/80 shrink-0" />
+                      </p>
                     </div>
                   </div>
 
@@ -6059,14 +6150,25 @@ export default function GlobalSettingsModal({
                           <span>{t('settings.locateCurrentLog', '定位当前更新日志')}</span>
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => openExternal(CNB_RELEASES_PAGE, 'CNB Releases')}
-                          className="text-[var(--text-secondary)] hover:text-[var(--accent-color)] transition-colors flex items-center space-x-1 cursor-pointer text-[10px]"
-                        >
-                          <span>{t('settings.openReleasePage', '打开发布页')}</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openExternal(CNB_RELEASES_PAGE, 'CNB Releases')}
+                            className="text-[var(--text-secondary)] hover:text-[var(--accent-color)] transition-colors flex items-center space-x-1 cursor-pointer text-[10px]"
+                          >
+                            <span>{t('settings.openReleasePage', '打开发布页')} (CNB)</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openExternal(GITHUB_RELEASES_PAGE, 'GitHub Releases')}
+                            className="text-[var(--text-secondary)] hover:text-[var(--accent-color)] transition-colors flex items-center space-x-1 cursor-pointer text-[10px]"
+                          >
+                            <span>GitHub Releases</span>
+                            <GithubIcon className="w-3 h-3" />
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -6104,6 +6206,22 @@ export default function GlobalSettingsModal({
 
                       {/* 联系通道列表 */}
                       <div className="space-y-1.5 mt-3">
+                        <button
+                          type="button"
+                          data-testid="about-official-website"
+                          onClick={() => openExternal('https://openflux.work', t('settings.officialWebsite', '官方网站'))}
+                          className="w-full px-2.5 py-1.5 rounded-[var(--radius-control)] bg-[var(--surface-card)]/60 hover:bg-[var(--surface-card)] border border-[var(--border-hairline)] flex items-center justify-between text-left transition-colors cursor-pointer group"
+                        >
+                          <div className="flex items-center space-x-2 min-w-0">
+                            <Globe className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                            <div className="min-w-0">
+                              <span className="text-[10px] text-[var(--text-tertiary)] block">{t('settings.officialWebsite', '官方网站')}</span>
+                              <span className="text-[11px] font-medium text-[var(--text-primary)] font-mono truncate block">openflux.work</span>
+                            </div>
+                          </div>
+                          <ExternalLink className="w-3 h-3 text-[var(--text-tertiary)] group-hover:text-sky-500 shrink-0 ml-1 transition-colors" />
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => openExternal('mailto:time3207486260@outlook.com', t('settings.contactEmail', '联系邮箱'))}
@@ -6227,15 +6345,6 @@ export default function GlobalSettingsModal({
                               ? `本地缓存 · ${contributorsFeed.totalCount} 位`
                               : '核心维护'}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => void refreshContributors(true, false)}
-                          disabled={contributorsLoading}
-                          title="刷新 GitHub 贡献者列表"
-                          className="af-press w-6 h-6 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
-                        >
-                          <RefreshCw className={`w-3 h-3 ${contributorsLoading ? 'animate-spin' : ''}`} />
-                        </button>
                       </div>
                     </div>
 
@@ -6245,7 +6354,7 @@ export default function GlobalSettingsModal({
                         核心作者与维护者
                       </span>
                       <div
-                        onClick={() => openExternal('https://github.com/OpenFlux-Hub', `${t('settings.authorDisplayName', '乐禾泽')} (Kutaze)`)}
+                        onClick={() => openExternal('https://github.com/onekuta', `${t('settings.authorDisplayName', '乐禾泽')} (Kutaze · @onekuta)`)}
                         className="p-2.5 rounded-[var(--radius-subcard)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-card)] border border-[var(--border-hairline)] flex flex-col gap-1.5 transition-colors cursor-pointer group"
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -6256,11 +6365,12 @@ export default function GlobalSettingsModal({
                               className="w-8 h-8 rounded-full border border-[var(--accent-color)]/40 object-cover shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="flex items-center space-x-1">
+                              <div className="flex items-center space-x-1.5">
                                 <span className="text-xs font-semibold text-[var(--text-primary)] truncate">{t('settings.authorDisplayName', '乐禾泽')}</span>
+                                <span className="text-[10.5px] font-medium text-[var(--text-secondary)] shrink-0">Kutaze</span>
                                 <span className="text-[9px] px-1.5 py-0.2 rounded-[var(--radius-pill)] bg-[var(--accent-color)] text-[var(--accent-text)] font-semibold shrink-0">{t('settings.authorBadge', '作者')}</span>
                               </div>
-                              <p className="text-[10px] text-[var(--text-tertiary)] font-mono truncate">@Kutaze</p>
+                              <p className="text-[10px] text-[var(--text-tertiary)] font-mono truncate">@onekuta</p>
                             </div>
                           </div>
                           <ExternalLink className="w-3.5 h-3.5 text-[var(--text-tertiary)] group-hover:text-[var(--accent-color)] shrink-0 transition-colors" />
@@ -6289,7 +6399,7 @@ export default function GlobalSettingsModal({
                       </div>
 
                       {contributorsFeed?.contributors?.length > 0 ? (
-                        contributorsFeed.contributors.length < 6 ? (
+                        contributorsFeed.contributors.length <= 6 ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {contributorsFeed.contributors.map((c) => (
                               <button
@@ -6297,9 +6407,9 @@ export default function GlobalSettingsModal({
                                 type="button"
                                 onClick={() => openExternal(c.htmlUrl, `@${c.login}`)}
                                 title={
-                                  c.repos?.length > 1
-                                    ? `${c.login} · ${c.contributions} 次提交（${c.repos.join(', ')}）`
-                                    : `${c.login} · ${c.contributions} 次提交`
+                                  c.repoCount > 0
+                                    ? `@${c.login} · ${c.contributions} 次提交 · ${c.repoCount} 仓`
+                                    : `@${c.login} · ${c.contributions} 次提交`
                                 }
                                 className="af-press p-2 rounded-[var(--radius-subcard)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-card)] border border-[var(--border-hairline)] flex items-center justify-between gap-2 text-left cursor-pointer group min-w-0"
                               >
@@ -6308,7 +6418,7 @@ export default function GlobalSettingsModal({
                                   <div className="min-w-0">
                                     <span className="text-[11px] font-semibold text-[var(--text-primary)] block truncate">@{c.login}</span>
                                     <span className="text-[9.5px] font-mono text-[var(--text-tertiary)] block truncate">
-                                      {c.repoCount > 1 ? `${c.contributions} 次提交 · ${c.repoCount} 仓` : `${c.contributions} 次提交`}
+                                      {c.repoCount > 0 ? `${c.contributions} 次提交 · ${c.repoCount} 仓` : `${c.contributions} 次提交`}
                                     </span>
                                   </div>
                                 </div>
@@ -6328,9 +6438,9 @@ export default function GlobalSettingsModal({
                                   type="button"
                                   onClick={() => openExternal(c.htmlUrl, `@${c.login}`)}
                                   title={
-                                    c.repos?.length > 1
-                                      ? `${c.login} · ${c.contributions} 次提交（${c.repos.join(', ')}）`
-                                      : `${c.login} · ${c.contributions} 次提交`
+                                    c.repoCount > 0
+                                      ? `@${c.login} · ${c.contributions} 次提交 · ${c.repoCount} 仓`
+                                      : `@${c.login} · ${c.contributions} 次提交`
                                   }
                                   className="rounded-full p-0.5 border border-transparent hover:border-[var(--accent-color)] transition-transform hover:scale-110 cursor-pointer"
                                 >
@@ -6357,7 +6467,7 @@ export default function GlobalSettingsModal({
                         <div className="px-3 py-2.5 rounded-[var(--radius-subcard)] bg-[var(--surface-card)]/60 border border-dashed border-[var(--border-hairline)] flex flex-col gap-2">
                           <p className="text-[10.5px] text-[var(--text-secondary)] leading-relaxed">
                             {contributorsFeed?.status === 'rate_limited'
-                              ? '当前 GitHub API 触发临时限流，稍后可点击右上角刷新重试；离线时会自动保留本地缓存。'
+                              ? '当前同步接口暂时受限，稍后重新进入本页将自动静默同步；离线时会自动保留本地缓存。'
                               : '来自 OpenFlux-Hub 组织下全部公开仓库（主程序、扩展市场与各驱动插件）的 PR 贡献者头像将自动聚合去重并本地缓存。'}
                           </p>
                           <div>
