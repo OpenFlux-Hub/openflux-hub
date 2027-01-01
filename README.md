@@ -25,12 +25,19 @@
   <p>面向多品牌磁轴键盘与电竞外设打造的轻量开源桌面基座：设备驱动与进阶功能全面插件化按需分发，即装即用、独立启停、卸载零残留。</p>
 
   <p>
+    <strong>简体中文</strong> ·
+    <a href="README.zh-TW.md">繁體中文</a> ·
+    <a href="README.en.md">English</a> ·
+    <a href="README.ja.md">日本語</a>
+  </p>
+
+  <p>
     <img src="docs/assets/readme-hero-poster.png" alt="OpenFlux Hub 实机界面宣传海报（扩展仓库 / 磁轴触发 / 多品牌神光同步）" width="100%" />
   </p>
 </div>
 
 > [!TIP]
-> **绿色纯净底座 · 零全家桶冗余**：OpenFlux Hub 主程序仅作为 **「0 内置驱动」轻量底座** ，专注底座运行时、主题渲染、安全验签与软件本体更新；所有品牌的硬件设备支持与跨品牌进阶玩法均以独立 `.afext` 插件扩展包按需分发——插上什么设备装什么扩展，即装即用、独立启停、卸载零残留。
+> **绿色纯净底座 · 零全家桶冗余**：OpenFlux Hub 主程序仅作为 **「0 内置驱动」轻量底座**，专注底座运行时、主题渲染、安全验签与软件本体更新；所有品牌的硬件设备支持与跨品牌进阶玩法均以独立 `.afext` 插件扩展包按需分发——插上什么设备装什么扩展，即装即用、独立启停、卸载零残留。
 
 ---
 
@@ -43,11 +50,11 @@
   </tr>
   <tr>
     <td>
-      <img src="docs/assets/v2-home-light.png" alt="OpenFlux Hub v2.0.0 浅色液态玻璃主界面" width="100%" />
+      <img src="docs/assets/v2-home-light.png" alt="OpenFlux Hub 浅色液态玻璃主界面" width="100%" />
       <p>默认浅色液态玻璃 2.0 光学材质，呈现纯净底座空态引导、已挂载设备概览与全局状态坞。</p>
     </td>
     <td>
-      <img src="docs/assets/v2-home-dark.png" alt="OpenFlux Hub v2.0.0 深色曜石极客主界面" width="100%" />
+      <img src="docs/assets/v2-home-dark.png" alt="OpenFlux Hub 深色曜石极客主界面" width="100%" />
       <p>深浅双模主题与动态壁纸独立联动切换，兼顾低光暗场沉浸调校与清晰可读性。</p>
     </td>
   </tr>
@@ -105,7 +112,7 @@
 | **双类型插件与能力总线** | 设备扩展（`ext-*`）与跨品牌功能扩展（`feat-*`）通过 Capability Bus 互通，独占流通道由单租约互斥仲裁防冲突 |
 | **严格安全门禁与签名校验** | 官方扩展强制 `SHA-256 + Ed25519` 验签，通过 6 项 `verify-ext` 安全门禁，严禁 `.node` 原生二进制与刷固件指令 |
 | **液态玻璃 2.0 与外观中心** | 超椭圆光学材质、深浅双模自动切换与动态/视频壁纸库，UI 语义与皮肤引擎解耦（`@openflux/ui-kit`） |
-| **WebHID 纯净直连与真实性铁律** | 免装系统内核驱动，拒绝虚构电量、假开关与虚假品牌套用，异常超时自动熔断 |
+| **WebHID / NativeHID 直连与真实性铁律** | 免装系统内核驱动，拒绝虚构电量、假开关与虚假品牌套用，异常超时自动熔断 |
 | **社区 AI 协同适配流水线** | 配套零安装硬件指纹探针与 5 步 AI 适配规范，降低社区新增外设扩展的开发门槛 |
 
 ---
@@ -116,7 +123,7 @@ OpenFlux Hub 将**硬件协议**、**跨品牌功能**与**桌面底座运行时
 
 ```mermaid
 flowchart LR
-  HW["外设硬件 (WebHID)"] <--> EXT["设备扩展 (ext-*)"]
+  HW["外设硬件 (WebHID / NativeHID)"] <--> EXT["设备扩展 (ext-*)"]
   EXT <-->|"注册/暴露能力"| BUS["Capability Bus 能力总线"]
   BUS <-->|"单租约互斥仲裁"| FEAT["功能扩展 (feat-*)"]
 
@@ -164,18 +171,18 @@ OpenFlux Hub 采用**核心底座 + 独立扩展分仓**拓扑，各品牌设备
 
 | 分发通道 | 适用环境 | 说明 |
 | :--- | :--- | :--- |
-| **[GitHub Releases (`v2.0.0`)](https://github.com/OpenFlux-Hub/openflux-hub/releases)** | 全球网络 | 官方正式版主程序底座安装包与完整版本更新日志 |
-| **国内高速镜像（腾讯云 CNB）** | 国内网络 | [CNB 主程序镜像](https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases) · [CNB 扩展包镜像](https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases) — 大体积安装包与 `.afext` 扩展包经由 **腾讯云 CNB（`cnb.cool`）** 分发，轻量 JSON 索引清单通过独立轻量服务器高速缓存加速 |
+| **[GitHub Releases（Latest）](https://github.com/OpenFlux-Hub/openflux-hub/releases/latest)** | 全球网络 | 官方正式版主程序底座安装包与完整版本更新日志 |
+| **国内高速镜像（腾讯云 CNB）** | 国内网络 | [CNB 主程序镜像](https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases) · [CNB 扩展包镜像](https://cnb.cool/OpenFlux-Hub/extension-registry/-/releases) — 大体积安装包与 `.afext` 扩展包经由 **腾讯云 CNB（`cnb.cool`）** 分发，轻量 JSON 索引清单通过边缘缓存加速 |
 
 ### 1. 安装主程序底座（Windows 10 / 11）
 
 #### 方式一：使用安装向导（推荐）
-1. 前往 [GitHub Releases](https://github.com/OpenFlux-Hub/openflux-hub/releases) 或 [CNB 主程序镜像](https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases) 下载最新 `v2.0.0` 安装包（`OpenFlux-Hub_Setup_v2.0.0.exe`）。
+1. 前往 [GitHub Releases](https://github.com/OpenFlux-Hub/openflux-hub/releases/latest) 或 [CNB 主程序镜像](https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases) 下载最新正式版安装包（`OpenFlux-Hub_Setup_v*.exe`）。
 2. 双击运行安装向导，按提示选择安装目录并完成安装。
 3. 启动 **OpenFlux Hub**，即可进入「0 内置驱动」纯净底座主界面。
 
 #### 方式二：使用绿色免安装便携版
-1. 在 Releases 页面下载对应的便携版 `.zip` 压缩包。
+1. 在 Releases 页面下载对应的便携版 `.zip` 压缩包（如有提供）。
 2. 解压至本地任意目录（建议避免包含特殊权限的 `C:\Program Files\`）。
 3. 直接双击运行其中的 `OpenFlux Hub.exe`，无需安装步骤，删除目录即可移除主程序。
 
@@ -212,7 +219,7 @@ OpenFlux Hub 采用**核心底座 + 独立扩展分仓**拓扑，各品牌设备
 
 ## 开发者指南
 
-> 以下内容面向开发者、扩展作者或希望自行从源码编译与验证的用户。完整在线文档亦可访问 [openflux.work/zh-hans/docs/](https://openflux.work/zh-hans/docs/)。
+> 以下内容面向开发者、扩展作者或希望自行从源码编译与验证的用户。完整在线文档亦可访问 [docs.openflux.work](https://docs.openflux.work/)。
 
 ### 目录结构
 
