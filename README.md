@@ -1,25 +1,31 @@
 <div align="center">
-  <img src="logo/logo.png" width="84" height="84" alt="OpenFlux Hub Logo" />
-  <h1>OpenFlux Hub</h1>
-  <p><strong>模块化电竞外设开源底座 · 0 内置驱动 · 插件化按需扩展 · 液态玻璃2.0</strong></p>
-  <p>面向多品牌磁轴键盘与电竞外设打造的轻量桌面基座：设备驱动与进阶功能全面插件化按需分发，即装即用、独立启停、卸载零残留。</p>
+  <img src="docs/assets/readme-banner.png" alt="OpenFlux Hub — 开源跨品牌模块化外设驱动底座" width="100%" />
+
   <p>
-    <a href="https://github.com/OpenFlux-Hub/openflux-hub/releases"><img src="https://img.shields.io/badge/Release-v2.0.0-2563eb?style=flat-square" height="20" alt="Release v2.0.0" /></a>
+    <a href="https://openflux.work/">官方网站</a> ·
+    <a href="https://docs.openflux.work/">开发者文档</a> ·
+    <a href="#界面预览">界面预览</a> ·
+    <a href="#核心特性">核心特性</a> ·
+    <a href="#架构总览">架构总览</a> ·
+    <a href="#扩展生态与多仓结构">扩展生态</a> ·
+    <a href="#下载与安装">下载与安装</a> ·
+    <a href="#社区交流">社区交流</a> ·
+    <a href="#赞赏与支持">赞赏与支持</a>
+  </p>
+
+  <p>
+    <a href="https://github.com/OpenFlux-Hub/openflux-hub/releases/latest"><img src="https://img.shields.io/github/v/release/OpenFlux-Hub/openflux-hub?style=flat-square&color=111318&label=Release" height="20" alt="Latest Release" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-16a34a?style=flat-square" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Platform-Windows_10_%7C_11-475569?style=flat-square" height="20" alt="Windows 10 | 11" />
-    <img src="https://img.shields.io/badge/WebHID-Direct-0284c7?style=flat-square" height="20" alt="WebHID Direct" />
+    <img src="https://img.shields.io/badge/Hardware-WebHID_%7C_NativeHID-0284c7?style=flat-square" height="20" alt="WebHID and NativeHID" />
     <a href="docs/extension-sdk/EXTENSION_SDK_V1.md"><img src="https://img.shields.io/badge/Extension_SDK-v1-0d9488?style=flat-square" height="20" alt="Extension SDK v1" /></a>
     <a href="https://qm.qq.com/cgi-bin/qm/qr?k=7RG3iDSoQvmEPAic1ZzNYVLRObp4GZOK&jump_from=webapi&authKey=Xlf2ahwjHImCM02F6DctGvq6spka6sqGE3qLI/msv6ZsqKgaiOh5ol1IHVI0LmBI"><img src="https://img.shields.io/badge/QQ群-1131310645-12b7f5?style=flat-square" height="20" alt="QQ 群 1131310645" /></a>
   </p>
+
+  <p>面向多品牌磁轴键盘与电竞外设打造的轻量开源桌面基座：设备驱动与进阶功能全面插件化按需分发，即装即用、独立启停、卸载零残留。</p>
+
   <p>
-    <a href="#界面预览">界面预览</a> |
-    <a href="#核心特性">核心特性</a> |
-    <a href="#架构总览">架构总览</a> |
-    <a href="#扩展生态与多仓结构">扩展生态</a> |
-    <a href="#下载与安装">下载与安装</a> |
-    <a href="#开发者指南">开发者指南</a> |
-    <a href="#社区交流">社区交流</a> |
-    <a href="#赞赏与支持">赞赏与支持</a>
+    <img src="docs/assets/readme-hero-poster.png" alt="OpenFlux Hub 实机界面宣传海报（扩展仓库 / 磁轴触发 / 多品牌神光同步）" width="100%" />
   </p>
 </div>
 
