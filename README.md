@@ -310,10 +310,10 @@ node source/tools/build-native-daemon.mjs
 
 ### 赞助致谢
 
-感谢每一位支持 OpenFlux Hub 持续维护的赞助者。
+感谢每一位支持 OpenFlux Hub 持续维护的赞助者，点击下方头像墙前往官网查看[完整赞助者名录](https://openflux.work/zh-hans/#/sponsor)。
 
 <div align="center">
-  <a href="https://afdian.com/a/Kutaze" target="_blank" rel="noopener noreferrer">
+  <a href="https://openflux.work/zh-hans/#/sponsor" target="_blank" rel="noopener noreferrer">
     <img src="https://api.openflux.work/v1/sponsors.svg" alt="OpenFlux Hub Sponsors" />
   </a>
 </div>
