@@ -1,12 +1,12 @@
 {
   "manifestVersion": "1.4.1",
-  "libVersion": "2026.12.07.1",
+  "libVersion": "2027.01.02.1",
   "libDownloadUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/device_database.spkdb",
   "axisDownloadUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/axis_database.json",
   "githubDownloadUrl": "https://gitee.com/Kutaze/openflux-hub/raw/main/database/device_database.spkdb",
   "githubAxisDownloadUrl": "https://raw.githubusercontent.com/OpenFlux-Hub/openflux-hub/main/database/axis_database.json",
   "totalDevices": 638,
-  "totalAxes": 286,
-  "libChangelog": "新增适配星瞳磁轴的支持",
-  "updatedAt": "2026-12-30T16:50:00.000Z"
+  "totalAxes": 287,
+  "libChangelog": "实采校准 EXXGamma75 Pro（0x1CA6:0x1C4E，84 键紧凑 75%、27 颗装饰灯、5 灯空格、1000Hz、20 款认证轴体）与 FLASH75 Pro（0x1CA6:0x1A10，82 键、18 颗装饰灯）；新增认证磁轴「暴风磁轴」（ID 1266）",
+  "updatedAt": "2027-01-02T09:38:05.571Z"
 }

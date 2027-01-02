@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T09:31:21.050Z",
+  "generatedAt": "2027-01-02T09:38:24.038Z",
   "project": {
     "name": "OpenFlux Hub",
     "license": "MIT",
@@ -70,11 +70,11 @@
       }
     },
     "database": {
-      "libVersion": "2026.12.07.1",
+      "libVersion": "2027.01.02.1",
       "totalDevices": 638,
-      "sizeBytes": 1991050,
-      "sizeLabel": "1.90 MB",
-      "sha256": "864055f7ec5c9ce63f5b74c10f9a58784c29c34f99163852150d23a58f504234",
+      "sizeBytes": 1815839,
+      "sizeLabel": "1.73 MB",
+      "sha256": "f83d0c443b86d520b6eade4b47ebac9d348ac7ee6c02bc6e82c0a8868b31f6b3",
       "downloadUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/database-latest/device_database.spkdb",
       "giteeFallbackUrl": "https://gitee.com/Kutaze/openflux-hub/raw/main/database/device_database.spkdb",
       "status": "live",
