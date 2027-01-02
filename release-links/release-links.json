@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T08:10:08.899Z",
+  "generatedAt": "2027-01-02T09:31:21.050Z",
   "project": {
     "name": "OpenFlux Hub",
     "license": "MIT",
@@ -28,42 +28,42 @@
     }
   },
   "desktop": {
-    "version": "v1.3.2",
-    "rawVersion": "1.3.2",
-    "buildTimeCode": "27.01.01",
-    "buildDate": "2027-01-01",
+    "version": "v1.3.3",
+    "rawVersion": "1.3.3",
+    "buildTimeCode": "27.01.02",
+    "buildDate": "2027-01-02",
     "channel": "release",
     "prerelease": false,
-    "fileName": "OpenFlux-Hub_Setup_v1.3.2.exe",
-    "fileSizeBytes": 104046348,
+    "fileName": "OpenFlux-Hub_Setup_v1.3.3.exe",
+    "fileSizeBytes": 104051436,
     "fileSizeLabel": "99.23 MB",
-    "sha256": "e9147ea1db6c065b871f2a4fb16912f1dabe7d794b44ccf59a8c5bcff5068a3e",
-    "verifyCommand": "Get-FileHash -Algorithm SHA256 \".\\OpenFlux-Hub_Setup_v1.3.2.exe\"",
+    "sha256": "6be1ea324662f023a7043eee6de33cd9b8e6e43fd947878236a487d872da8a6a",
+    "verifyCommand": "Get-FileHash -Algorithm SHA256 \".\\OpenFlux-Hub_Setup_v1.3.3.exe\"",
     "localPaths": {
-      "installer": "installers/release/V1.3.2/OpenFlux-Hub_Setup_v1.3.2.exe",
-      "manifest": "installers/release/V1.3.2/manifest.json",
-      "sha256File": "installers/release/V1.3.2/SHA256.txt",
-      "changelogMd": "installers/release/V1.3.2/更新日志.md"
+      "installer": "installers/release/V1.3.3/OpenFlux-Hub_Setup_v1.3.3.exe",
+      "manifest": "installers/release/V1.3.3/manifest.json",
+      "sha256File": "installers/release/V1.3.3/SHA256.txt",
+      "changelogMd": "installers/release/V1.3.3/更新日志.md"
     },
-    "releasePageUrl": "https://github.com/OpenFlux-Hub/openflux-hub/releases/tag/v1.3.2",
+    "releasePageUrl": "https://github.com/OpenFlux-Hub/openflux-hub/releases/tag/v1.3.3",
     "cnbReleasesPageUrl": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases",
     "channels": {
       "github": {
         "label": "GitHub Official Release",
-        "url": "https://github.com/OpenFlux-Hub/openflux-hub/releases/download/v1.3.2/OpenFlux-Hub_Setup_v1.3.2.exe",
+        "url": "https://github.com/OpenFlux-Hub/openflux-hub/releases/download/v1.3.3/OpenFlux-Hub_Setup_v1.3.3.exe",
         "status": "live",
         "httpStatus": 206
       },
       "githubCdn": {
         "label": "GitHub CDN Proxy (gh-fast.top)",
-        "url": "https://gh-fast.top/https://github.com/OpenFlux-Hub/openflux-hub/releases/download/v1.3.2/OpenFlux-Hub_Setup_v1.3.2.exe",
+        "url": "https://gh-fast.top/https://github.com/OpenFlux-Hub/openflux-hub/releases/download/v1.3.3/OpenFlux-Hub_Setup_v1.3.3.exe",
         "status": "live",
         "httpStatus": 206,
         "note": "Optional 3rd-tier public proxy backup behind CNB and GitHub official channels."
       },
       "cnb": {
         "label": "Tencent Cloud CNB Mirror",
-        "url": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/v1.3.2/OpenFlux-Hub_Setup_v1.3.2.exe",
+        "url": "https://cnb.cool/OpenFlux-Hub/openflux-hub/-/releases/download/v1.3.3/OpenFlux-Hub_Setup_v1.3.3.exe",
         "status": "live",
         "httpStatus": 206,
         "note": "Login-free China high-speed Release Asset mirror (supports anonymous Range GET)."
@@ -104,27 +104,27 @@
         "legacyRedirectDatabaseManifest": "https://gitee.com/Kutaze/astra-flux-hub/raw/main/database/manifest.json"
       }
     },
-    "changelogSummary": "1. 【星闪配列兼容】新增紧凑 75% 84 键配列 LAYOUT_75_84（16+15+15+14+14+10 = 84 键，每行 16U 全对齐），覆盖 EXXGamma75 Pro 等机型并同步注册神光同步几何。\n2. 【修复灯位错位与两灯不亮】writeLiveRgbFrame 改用 findHwCoords() 真实硬件矩阵坐标并补全 Space_1..5 跳过与 isSpaceLamp 标记，修复 layoutGeometry.js 分裂空格识别正则至 9 段，解决 FLASH75 Pro 等机型 GIF 心电图错位与神光同步 Right Alt / ArrowUp 熄灭问题。\n3. 【关于驱动与更新体验】贡献者首选单次拉取 api.openflux.work/v1/contributors.json（静默自动同步，支持回退 GitHub API 与本地缓存），核心作者更新为 @onekuta，新增赞助感谢词、官网与 GitHub Releases 并排入口，软件更新页信息行改为左对齐固定标签列。\n4. 【Beta 防降级与开发者生态】修复正式版切换 Beta 通道的误降级问题；新增 AI 一键适配指南、llms.txt 检索索引与极简键盘/鼠标 UI 工作区骨架模板。\n5. 【受控原生 HID 通道与扩展刷新修复】通过官方 Rust 守护进程 openflux-daemon.exe 新增 host.nativeHid（用户态 Feature Report 与 Vendor 通道，零内核驱动、零 WinUSB、精确 VID+PID 校验与 <=1200ms 熔断），支持雷蛇 Viper V3 Pro 等纯桌面驱动外设免改本体插件化接入；同时修复本地导入 .afext 扩展执行「刷新源」后从「我的扩展」列表消失的问题并补全 webserial / webbluetooth / nativeHid 权限声明校验。",
+    "changelogSummary": "1. 【星闪新机兼容与硬件探测升级】新增星闪 FLASH75 Pro（0x1CA6:0x1A10，82 键 75% 配列、18 颗装饰灯带、七星轴）完整兼容并修复原点 Esc 误滤除；修复 Su66 Max 等设备探测超时与 SDK flushQueue 死锁；硬件探测页升级为按物理设备聚合、多接口顺序采样与单报告全接口合包。\n2. 【装饰灯修复与多灯区路由】修复星闪 getLightingArea().count（灯效模式数）误作灯珠数的问题，统一按 rows*cols 解析真实灯珠（Su66 Max 38 颗、FLASH75 Pro 18 颗），支持 Decorate1..5 动态路由、多包写入 await 与纯顺序均衡折行展示，并移除主键盘顶部遗留底灯横条。\n3. 【双灯保护与分裂空格 5 灯对齐】修复神光同步与 GIF 灯效关闭双灯键盘上灯位的问题（禁止对双灯主键盘误发 SingleLighting OpenDown）；修复三段分裂空格（Su66 Max）5 颗灯珠挤在左侧单键的问题，按物理宽度均匀归属 2+1+2。\n4. 【神光同步退出回退、重启自恢复与后台保活】持久化 desiredRunning 与强退脏记录 dirtyLiveDevices（含 preLiveColors 快照），统一拦截托盘退出/关闭按钮/Alt+F4 优雅恢复板载灯效（清罩 6x21 isCustom:false + Base 唤醒，超时放宽至 2800ms/3200ms），重启软件自动恢复神光同步；修复后台音乐律动最小化冻帧与外部 .afext 插件顶栏入口消失问题。\n5. 【界面精修与云端在线安装器】修复「灯光配置」偶发下半部空白、2D 调色盘拾色圆环裁切变形、「装饰灯1」左列溢出与 5 模式排版、顶栏「自动切板载」文案、托盘右键悬浮窗底部空隙过大（26px -> 12px）；新增原生 WPF 轻量云端在线安装器并更新官方联系邮箱 contact@openflux.work。",
     "changelogItems": [
       {
-        "title": "星闪配列兼容",
-        "detail": "新增紧凑 75% 84 键配列 `LAYOUT_75_84`（`16+15+15+14+14+10 = 84` 键，每行 16U 全对齐），覆盖 `EXXGamma75 Pro` 等机型并同步注册神光同步几何。"
+        "title": "星闪新机兼容与硬件探测升级",
+        "detail": "新增星闪 `FLASH75 Pro`（`0x1CA6:0x1A10`，82 键 75% 配列、18 颗装饰灯带、默认七星轴）完整兼容并修复第 0 行第 0 列原点 `Esc` 键误滤除；修复 `Su66 Max` 等设备深度探测超时与官方 SDK `flushQueue` 死锁；硬件探测页升级为按物理设备聚合、多接口顺序采样与单报告全接口合包（防重复回传）。"
       },
       {
-        "title": "修复灯位错位与两灯不亮",
-        "detail": "`writeLiveRgbFrame` 改用 `findHwCoords()` 真实硬件矩阵坐标并补全 `Space_1..5` 跳过与 `isSpaceLamp` 标记；`layoutGeometry.js` 分裂空格识别正则扩展至 `space_[1-9]`，解决 `FLASH75 Pro` GIF 心电图错位与神光同步 `Right Alt` / `ArrowUp` 熄灭问题。"
+        "title": "装饰灯修复与多灯区路由",
+        "detail": "修复星闪 `getLightingArea().count`（内置灯效模式数）误作物理灯珠数的问题，统一按 `rows * cols` 解析真实灯珠（`Su66 Max` 38 颗、`FLASH75 Pro` 18 颗）；打通 `Decorate1~5` 多区动态路由、多包异步等待与纯顺序均衡折行展示，并移除主键盘顶部遗留底灯横条。"
       },
       {
-        "title": "贡献者聚合源与界面精修",
-        "detail": "首选单次拉取 `https://api.openflux.work/v1/contributors.json`（失败自动回退 GitHub API 与本地缓存），隐藏手动刷新改为静默自动同步；核心维护账号更新为 `@onekuta`，新增赞助感谢词、官网（`https://openflux.work`）与 GitHub Releases 并排入口；软件更新页信息行改为左对齐固定标签列。"
+        "title": "双灯保护与分裂空格 5 灯对齐",
+        "detail": "修复神光同步与 GIF 灯效关闭双灯键盘上灯位的问题（禁止对双灯主键盘误发 `SingleLighting OpenDown`）；修复三段分裂空格（`Su66 Max`）5 颗灯珠挤在左侧单键的问题，按物理宽度均匀归属 `2 + 1 + 2`。"
       },
       {
-        "title": "Beta 防降级与开发者生态",
-        "detail": "修复正式版切换至 Beta 通道时的误降级问题；新增 `AI_DEVICE_ADAPTER_GUIDE.md`、`docs/llms.txt` 与极简键盘/鼠标 UI 工作区骨架模板。"
+        "title": "神光同步退出回退、重启自恢复与后台保活",
+        "detail": "持久化 `desiredRunning` 与强退脏记录 `dirtyLiveDevices`（含 `preLiveColors` 快照）；统一拦截托盘退出 / 关闭按钮 / `Alt+F4` 优雅恢复板载灯效（全 6x21 矩阵 `isCustom: false` 清罩 + `Base` 唤醒，超时放宽至 `2800ms / 3200ms`），重启软件自动恢复神光同步；修复后台音乐律动最小化冻帧与外部 `.afext` 插件顶栏入口消失问题。"
       },
       {
-        "title": "受控原生 HID 通道与扩展刷新修复",
-        "detail": "通过官方 Rust 守护进程 `openflux-daemon.exe` 新增 `host.nativeHid`（用户态 Feature Report 与 Vendor 通道，零内核驱动、零 WinUSB、精确 VID+PID 校验与 <=1200ms 熔断），支持雷蛇 Viper V3 Pro 等纯桌面驱动外设免改本体插件化接入；同时修复本地导入 `.afext` 扩展执行「刷新源」后从「我的扩展」列表消失的问题并补全 `webserial` / `webbluetooth` / `nativeHid` 权限声明校验。"
+        "title": "界面精修与云端在线安装器",
+        "detail": "修复「灯光配置」偶发下半部空白、2D 调色盘拾色圆环裁切变形、「装饰灯1」左列溢出与 5 模式排版、顶栏「自动切板载」文案、托盘右键悬浮窗底部空隙过大（`26px -> 12px`）；新增原生 WPF 轻量云端在线安装器（`OpenFlux-Hub_OnlineSetup.exe`）并更新官方联系邮箱 `contact@openflux.work`。"
       }
     ]
   },
