@@ -1,8 +1,8 @@
 {
-  "version": "2026.10.24",
-  "exportedAt": "2026-12-07T18:35:19.374Z",
-  "total": 286,
-  "officialCount": 286,
+  "version": "2027.01.02.1",
+  "exportedAt": "2027-01-02T09:38:05.571Z",
+  "total": 287,
+  "officialCount": 287,
   "axes": [
     {
       "id": 1219,
@@ -6193,6 +6193,29 @@
       "badge": "官方认证",
       "recommendedAP": 0.35,
       "description": "官方鉴权 天际线轴(3.5mm) 磁轴，行程 3.5mm",
+      "isOfficial": true,
+      "verified": true
+    },
+    {
+      "id": 1266,
+      "hardwareAxisId": 1266,
+      "axisV2Id": 20256,
+      "axisRangeMax": 3450,
+      "axisCoefficient": 20224,
+      "name": "暴风磁轴",
+      "shortName": "暴风磁轴",
+      "brand": "轴体",
+      "typeName": "轴体",
+      "type_name": "轴体",
+      "maxTravel": 3.45,
+      "travel": 3.45,
+      "driveRange": 3.25,
+      "deadzone": 0.2,
+      "color": "#3b82f6",
+      "imageUrl": null,
+      "badge": "官方认证",
+      "recommendedAP": 0.35,
+      "description": "轴体 暴风磁轴 磁轴，行程 3.45mm",
       "isOfficial": true,
       "verified": true
     }
